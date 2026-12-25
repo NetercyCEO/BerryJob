@@ -1,0 +1,47 @@
+# Progress Tracker
+
+Update this file after every completed feature.
+
+---
+
+## Current Status
+
+**Phase:** Baseline Complete (Phases 1–5)
+**Last completed:** 17 Application Tracker Real Data (`/tracker`)
+**Next:** Customization phase (UI redesign, deployment to Vercel + connect `muse.ai`, live testing with Adzuna NL)
+
+---
+
+## Progress
+
+### Phase 1 — Foundation (Supabase + OAuth 2.1)
+
+- [x] 01 Homepage
+- [x] 02 Auth (Google OAuth + Supabase OAuth 2.1 Consent & RFC 9728 discovery)
+- [x] 03 Database Schema & Storage RLS (Applied to live Supabase `flzgmwbzsmqtedivrryj`, incl. migration `006_drop_muse_key_columns`)
+
+### Phase 2 — Profile & Muse MCP Connector
+
+- [x] 04 Profile Page — Full UI (`MuseConnectorCard`, `ResumeSection`, `ProfileForm`)
+- [x] 05 Profile & Resume Save Logic
+- [x] 06 Muse MCP Server (`/api/mcp` with 9 tools + `get_profile_and_resume` / `update_profile`)
+- [x] 07 Deterministic Base Resume PDF Generation + Muse `generate_resume_pdf` MCP tool
+
+### Phase 3 — Find Jobs (Netherlands + MBO Internships)
+
+- [x] 08 Find Jobs Page — Full UI (Resume-synced title, Stage & MBO toggles)
+- [x] 09 Adzuna NL Discovery & Baseline Scoring (`/api/agent/find` + MCP `search_nl_jobs` / `save_scored_jobs`)
+- [x] 10 Filter + Sort + Pagination (`/api/jobs`)
+
+### Phase 4 — Job Details, Company Research & Tailoring
+
+- [x] 11 Job Details Page — Full UI (`/find-jobs/[id]`)
+- [x] 12 Company Research Dossier Display + Muse MCP Prompt (`fetch_company_pages` / `save_company_research`)
+- [x] 13 Per-Job Tailored Resume PDF & Cover Letter (`/api/resume/tailor` + `TailorResumeCard`)
+
+### Phase 5 — Dashboard & Application Kanban
+
+- [x] 14 Dashboard Page — Full UI
+- [x] 15 Dashboard Real Data (DB-driven KPIs, Recent Activity, 3 Recharts charts)
+- [x] 16 Application Tracker Kanban — Full UI (`/tracker`)
+- [x] 17 Application Tracker Real Data (`actions/jobs.ts` drag-and-drop + status dropdown + notes)

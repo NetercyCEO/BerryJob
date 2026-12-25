@@ -1,0 +1,117 @@
+"use client";
+
+import Link from "next/link";
+import { useState, useTransition } from "react";
+import { ArrowLeft, ChevronDown, ExternalLink, Loader2 } from "lucide-react";
+
+import { updateApplicationStatus } from "@/actions/jobs";
+import type { ApplicationStatus } from "@/types";
+
+const STATUS_OPTIONS: Array<{ value: ApplicationStatus; label: string }> = [
+  { value: "new", label: "New" },
+  { value: "saved", label: "Saved" },
+  { value: "applied", label: "Applied" },
+  { value: "interview", label: "Interview" },
+  { value: "offer", label: "Offer" },
+  { value: "rejected", label: "Rejected" },
+];
+
+type Props = {
+  jobId?: string;
+  initialStatus?: ApplicationStatus;
+  applyUrl?: string | null;
+  company?: string;
+  showBackLink?: boolean;
+  showStatusSelector?: boolean;
+  showApplyButton?: boolean;
+};
+
+export function JobActions({
+  jobId,
+  initialStatus = "new",
+  applyUrl,
+  company = "this company",
+  showBackLink = false,
+  showStatusSelector = false,
+  showApplyButton = false,
+}: Props) {
+  const [status, setStatus] = useState<ApplicationStatus>(initialStatus);
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  function handleStatusChange(next: ApplicationStatus) {
+    if (!jobId) return;
+    setStatus(next);
+    setSavedMsg(null);
+
+    startTransition(async () => {
+      const res = await updateApplicationStatus(jobId, next);
+      if (res.success) {
+        setSavedMsg("Status updated");
+        setTimeout(() => setSavedMsg(null), 1800);
+      }
+    });
+  }
+
+  return (
+    <>
+      {(showBackLink || showStatusSelector) && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {showBackLink ? (
+            <Link
+              href="/find-jobs"
+              className="inline-flex items-center gap-2 text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to Jobs
+            </Link>
+          ) : (
+            <span />
+          )}
+
+          {showStatusSelector && jobId && (
+            <div className="flex items-center gap-2">
+              {savedMsg && (
+                <span className="text-xs font-medium text-success">
+                  {savedMsg}
+                </span>
+              )}
+              {isPending && (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-text-muted" />
+              )}
+              <div className="relative">
+                <select
+                  aria-label="Application status"
+                  value={status}
+                  onChange={(e) =>
+                    handleStatusChange(e.target.value as ApplicationStatus)
+                  }
+                  className="appearance-none rounded-lg border border-border bg-surface py-1.5 pl-3 pr-8 text-xs font-medium text-text-primary focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                >
+                  {STATUS_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      Tracker: {opt.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {showApplyButton && applyUrl && (
+        <a
+          href={applyUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-3 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90"
+        >
+          Apply Now at {company}
+          <ExternalLink className="h-4 w-4" />
+        </a>
+      )}
+    </>
+  );
+}
