@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const GEMINI_USAGE_PREFIX = "GEMINI_USAGE:";
-export const DEFAULT_FREE_DAILY_REQUEST_LIMIT = 500;
+export const DEFAULT_FREE_DAILY_REQUEST_LIMIT = 100;
 
 export function getFreeDailyRequestLimit(): number {
   const raw = process.env.GEMINI_FREE_DAILY_LIMIT?.trim();

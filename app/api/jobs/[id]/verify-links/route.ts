@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth";
-import { findLiveJobLinksWithGoogleSearch } from "@/lib/gemini";
+import {
+  findLiveJobLinksWithGoogleSearch,
+  GeminiRateLimitError,
+} from "@/lib/gemini";
 import { createClient } from "@/lib/supabase/server";
 import type { Job } from "@/types";
 
@@ -188,6 +191,17 @@ export async function POST(
       },
     });
   } catch (err) {
+    if (err instanceof GeminiRateLimitError) {
+      return NextResponse.json({
+        success: true,
+        data: {
+          grounded: false,
+          summary: "",
+          note: err.message,
+          links: [],
+        },
+      });
+    }
     console.warn("[api/jobs/verify-links] grounding fallback:", err);
     return NextResponse.json({
       success: true,

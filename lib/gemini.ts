@@ -3,7 +3,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 import type { AdzunaJob } from "@/lib/adzuna";
-import { recordGeminiUsage } from "@/lib/gemini-usage";
+import {
+  getFreeDailyRequestLimit,
+  getTodayGeminiUsage,
+  recordGeminiUsage,
+} from "@/lib/gemini-usage";
 import type { CompanyResearchDossier, Job, Profile } from "@/types";
 
 export type GeminiUsageContext = {
@@ -82,6 +86,19 @@ export async function generateStructuredJson<T>({
 }): Promise<T> {
   const ai = getClient();
   const model = getGeminiModel();
+
+  if (usageContext) {
+    const dailyLimit = getFreeDailyRequestLimit();
+    const today = await getTodayGeminiUsage(
+      usageContext.supabase,
+      usageContext.userId,
+    );
+    if (today.requestsToday >= dailyLimit) {
+      throw new GeminiRateLimitError(
+        `Daily free-tier safety limit (${dailyLimit} requests/day) reached. Resets at midnight PT.`,
+      );
+    }
+  }
 
   try {
     const interaction = await ai.interactions.create({
@@ -586,6 +603,19 @@ export async function findLiveJobLinksWithGoogleSearch(
 ): Promise<GroundedJobSearchResult> {
   const ai = getClient();
   const model = getGeminiModel();
+
+  if (usageContext) {
+    const dailyLimit = getFreeDailyRequestLimit();
+    const today = await getTodayGeminiUsage(
+      usageContext.supabase,
+      usageContext.userId,
+    );
+    if (today.requestsToday >= dailyLimit) {
+      throw new GeminiRateLimitError(
+        `Daily free-tier safety limit (${dailyLimit} requests/day) reached. Resets at midnight PT.`,
+      );
+    }
+  }
 
   try {
     const interaction = await ai.interactions.create({
