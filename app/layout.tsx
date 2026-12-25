@@ -30,20 +30,43 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ?? "https://berryjob.vercel.app",
   ),
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   title: "BerryJob",
   description: "Find your next Dutch role, effortlessly.",
   openGraph: {
     title: "BerryJob",
     description: "Find your next Dutch role, effortlessly.",
-    url: "/",
+    url: "https://berryjob.vercel.app/",
     siteName: "BerryJob",
     type: "website",
     locale: "en_US",
+    images: [
+      {
+        url: "/og-image.jpg",
+        secureUrl: "https://berryjob.vercel.app/og-image.jpg",
+        width: 1200,
+        height: 630,
+        type: "image/jpeg",
+        alt: "BerryJob — 3D red berry mark",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "BerryJob",
     description: "Find your next Dutch role, effortlessly.",
+    images: [
+      {
+        url: "/og-image.jpg",
+        alt: "BerryJob — 3D red berry mark",
+      },
+    ],
   },
   manifest: "/manifest.webmanifest",
   applicationName: "BerryJob",
