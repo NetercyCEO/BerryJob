@@ -83,7 +83,6 @@ export default async function JobDetailsPage({ params }: Props) {
         />
 
         <ApplyOptionsCard
-          jobId={job.id}
           title={job.title ?? ""}
           company={company}
           location={job.location}
