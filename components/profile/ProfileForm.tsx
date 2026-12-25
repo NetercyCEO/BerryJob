@@ -268,7 +268,7 @@ export function ProfileForm({ profile }: Props) {
         </h2>
         <p className="mt-0.5 text-sm text-text-secondary">
           Used for Netherlands job matching, MBO internship eligibility checks,
-          and Muse AI resume tailoring.
+          and AI resume tailoring.
         </p>
       </div>
 

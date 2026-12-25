@@ -34,15 +34,8 @@ Files: `components/homepage/Hero.tsx`, `HowItWorks.tsx`, `Features.tsx`, `Succes
 
 File: `components/auth/LoginCard.tsx`
 - Two-panel shell: `rounded-[24px] border border-border bg-surface shadow-card`.
-- Left panel: `landing-hero-glow`, warm NL job search badge, built-in Muse assistant highlight (no API keys or setup jargon).
+- Left panel: `landing-hero-glow`, warm NL job search badge, built-in AI assistant highlight (no API keys or setup jargon).
 - Right panel: Email/password Sign in, Sign up, and Magic Link tabs powered by Supabase Email Auth + inline status/error banners.
-
-### OAuthConsentCard
-
-File: `components/auth/OAuthConsentCard.tsx`
-- Single centered card (`max-w-lg rounded-2xl border border-border bg-surface p-8 shadow-card`).
-- Friendly "Connect to BerryJob" heading, plain-language bullet list of what Muse can do, big **Approve & Connect** / **Not now** buttons.
-- Technical scopes & redirect URI tucked inside a collapsed `<details>` (`Technical details`).
 ### ProfileAttentionBanner
 
 File: `components/profile/ProfileAttentionBanner.tsx`
@@ -50,19 +43,11 @@ File: `components/profile/ProfileAttentionBanner.tsx`
 - Missing-field badges: `rounded-sm bg-warning px-2 py-0.5 text-xs font-medium text-warning-foreground`.
 - Returns `null` at 100% completion.
 
-### MuseConnectorCard
-
-File: `components/profile/MuseConnectorCard.tsx`
-- Outer card: `rounded-2xl border border-border bg-surface p-6 shadow-card`.
-- Zero-jargon 1-click onboarding: single primary **Connect to Muse** button (`bg-accent text-accent-foreground`) synchronously copies the setup prompt AND opens `https://muse.ai/` in a new tab, then reveals a calm 2-step guide box (`bg-accent-muted`).
-- When connected (`supabase.auth.oauth.listGrants()` returns grants): green `Connected` badge (`bg-success-lightest text-success-foreground`), **Open Muse** primary link, and **Disconnect** button. Fails silently if `listGrants()` errors.
-- Collapsed `<details>` (`Advanced setup details`) holds the raw MCP server URL, copy buttons, 9 tool badges, and per-client revoke controls.
-
 ### ResumeSection
 
 File: `components/profile/ResumeSection.tsx`
 - Dashed drag-and-drop zone: switches `border-border bg-surface-secondary` -> `border-accent bg-accent-muted` while dragging.
-- Action row: **Auto-fill Profile with Muse** (`bg-accent text-accent-foreground`, copies prompt + opens `https://muse.ai/` in one click) + **Generate Base Resume PDF** (secondary button).
+- Action row: **Auto-fill Profile from Resume** (`bg-accent text-accent-foreground`, calls `POST /api/profile/extract` via Gemini 3.5 Flash-Lite + refreshes profile) + **Generate Base Resume PDF** (secondary button, guarded against overwriting an uploaded resume when profile is empty).
 
 ### ProfileForm
 
@@ -74,14 +59,13 @@ File: `components/profile/ProfileForm.tsx`
 ### ProfilePageClient
 
 File: `components/profile/ProfilePageClient.tsx`
-- Thin client wrapper using `useRef<ProfileFormHandle>` connecting `MuseConnectorCard`, `ResumeSection`, and `ProfileForm`.
+- Thin client wrapper rendering `ResumeSection` and `ProfileForm` (`key={profile?.updated_at ?? "empty"}` so `router.refresh()` immediately hydrates extracted fields).
 ### Job Details Components
 
-Files: `components/job-details/{JobActions,JobInfo,MatchScore,JobDescription,CopyMusePromptButton,CompanyResearch,TailorResumeCard}.tsx`
+Files: `components/job-details/{JobActions,JobInfo,MatchScore,JobDescription,CompanyResearch,TailorResumeCard}.tsx`
 - Centered narrow layout (`max-w-[820px]`), cards use `rounded-2xl border border-border bg-surface p-6 shadow-card`.
-- `CopyMusePromptButton`: 1-click button that synchronously copies the prompt and opens `https://muse.ai/` in a new tab (optional `openMuse`, default `true`), showing `Opened Muse! Just paste` confirmation.
-- `CompanyResearch` renders all 9 dossier fields (`companyOverview`, `whyThisRole`, `techStack`, `yourEdge`, `gapsToAddress`, `culture`, `smartQuestions`, `interviewPrep`, `sources`) + `CopyMusePromptButton` (`Research with Muse` / `Refresh with Muse`).
-- `TailorResumeCard` runs `POST /api/resume/tailor`, displays tailored badge & PDF link, opens Muse via `CopyMusePromptButton` (`Tailor with Muse`), and edits/saves cover letters.
+- `CompanyResearch` (client component): 1-click **Research Company** / **Refresh Research** button calling `POST /api/jobs/[id]/research`, rendering all 9 dossier fields (`companyOverview`, `whyThisRole`, `techStack`, `yourEdge`, `gapsToAddress`, `culture`, `smartQuestions`, `interviewPrep`, `sources`).
+- `TailorResumeCard`: 1-click **Tailor Resume & Cover Letter** button calling `POST /api/resume/tailor`, immediately populating the cover letter textarea, opening the tailored PDF, and displaying the tailored badge.
 
 ### Dashboard Components
 

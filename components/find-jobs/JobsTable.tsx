@@ -63,8 +63,8 @@ export function JobsTable({ jobs, isLoading = false }: Props) {
           No jobs found yet
         </h2>
         <p className="mt-1 text-sm text-text-muted">
-          Run a Netherlands job search above or ask Muse to discover and score
-          matching roles for you.
+          Run a Netherlands job search above to discover and score matching
+          roles.
         </p>
       </div>
     );

@@ -12,12 +12,10 @@ import {
 } from "lucide-react";
 
 import { saveCoverLetter } from "@/actions/jobs";
-import { CopyMusePromptButton } from "@/components/job-details/CopyMusePromptButton";
 
 type Props = {
   jobId: string;
   company: string;
-  title: string;
   isTailored: boolean;
   tailoredMatchScore: number | null;
   initialCoverLetter: string | null;
@@ -26,7 +24,6 @@ type Props = {
 export function TailorResumeCard({
   jobId,
   company,
-  title,
   isTailored,
   tailoredMatchScore,
   initialCoverLetter,
@@ -39,8 +36,6 @@ export function TailorResumeCard({
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
   const [isTailoring, startTailorTransition] = useTransition();
   const [isSavingLetter, startSaveTransition] = useTransition();
-
-  const tailorPrompt = `Use my BerryJob MCP connector: call get_profile_and_resume and list_jobs (find jobId="${jobId}" — ${title} at ${company}). Write a tailored professional summary, achievement-focused work_experience bullets, a concise tailored cover_letter, and an updated tailored_match_score. Then call generate_resume_pdf with jobId="${jobId}", summary, work_experience, cover_letter, and tailored_match_score.`;
 
   function handleGenerateTailored() {
     setTailorError(null);
@@ -56,11 +51,16 @@ export function TailorResumeCard({
         const json = (await res.json()) as {
           success: boolean;
           error?: string;
+          data?: { coverLetter?: string };
         };
 
         if (!res.ok || !json.success) {
           setTailorError(json.error ?? "Failed to generate tailored resume.");
           return;
+        }
+
+        if (json.data?.coverLetter) {
+          setCoverLetter(json.data.coverLetter);
         }
 
         setTailorSuccess(true);
@@ -136,13 +136,10 @@ export function TailorResumeCard({
           ) : (
             <Sparkles className="h-4 w-4" />
           )}
-          {isTailored ? "Regenerate Tailored PDF" : "Generate Tailored PDF"}
+          {isTailored
+            ? "Regenerate Tailored CV & Letter"
+            : "Tailor Resume & Cover Letter"}
         </button>
-
-        <CopyMusePromptButton
-          label="Tailor with Muse"
-          prompt={tailorPrompt}
-        />
 
         {isTailored && (
           <a
@@ -162,7 +159,7 @@ export function TailorResumeCard({
       )}
       {tailorSuccess && (
         <p className="mt-3 text-sm text-success">
-          Tailored resume PDF generated and saved.
+          Tailored resume PDF and cover letter generated and saved.
         </p>
       )}
 
@@ -211,7 +208,7 @@ export function TailorResumeCard({
           rows={8}
           value={coverLetter}
           onChange={(e) => setCoverLetter(e.target.value)}
-          placeholder="Click 'Generate Tailored PDF' for a quick starter draft, or click 'Tailor with Muse' for a fully customized cover letter."
+          placeholder="Click 'Tailor Resume & Cover Letter' above to generate a custom cover letter for this role."
           className="w-full rounded-xl border border-border bg-surface-secondary px-4 py-3 text-sm leading-6 text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
         />
         {saveMsg && <p className="mt-2 text-xs text-success">{saveMsg}</p>}

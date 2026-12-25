@@ -26,8 +26,8 @@ Read in this exact order before any implementation:
 
 - Never use hardcoded hex values or raw Tailwind color classes (`bg-purple-500`, `text-gray-600`). Use `@theme` tokens from `context/ui-tokens.md`.
 - Update `context/progress-tracker.md` and `context/ui-registry.md` after every completed feature.
-- Never reintroduce PostHog, LinkedIn integrations, Browserbase/Stagehand, or platform-wide OpenAI keys.
-- NikooJob uses zero LLM API keys: users connect `https://muse.ai/` to `/api/mcp` via official MCP + Supabase OAuth 2.1 (`/oauth/consent` + `/.well-known/oauth-protected-resource`).
+- Never reintroduce PostHog, LinkedIn integrations, Browserbase/Stagehand, Muse MCP, or platform-wide OpenAI keys.
+- BerryJob uses server-side Google Gemini Flash-Lite (`@google/genai`, default `gemini-3.5-flash-lite`, configurable via `GEMINI_MODEL`) powered by a single `GEMINI_API_KEY` env var — zero copy-pasting or external chat connectors for end users.
 - Always scope Supabase database queries to the authenticated user's ID (backed by RLS).
 - Always import `pdf-parse` from `pdf-parse/lib/pdf-parse.js` (pinned at `1.1.1`).
 - If the same issue persists after one corrective attempt, stop and run `/recover`.

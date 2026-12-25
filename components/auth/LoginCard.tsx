@@ -139,12 +139,12 @@ export function LoginCard({ error, next }: Props) {
               Made for your NL job search
             </div>
             <h1 className="mt-8 max-w-xl text-[clamp(2.2rem,4.5vw,3.9rem)] font-semibold leading-[0.98] tracking-[-0.04em] text-text-slate">
-              Sign in and connect BerryJob to Muse.
+              Sign in and let BerryJob AI do the heavy lifting.
             </h1>
             <p className="mt-6 max-w-lg text-base leading-7 text-text-secondary">
               Discover Netherlands jobs and MBO-eligible internships, research
               companies, generate tailored PDF resumes, and manage your Kanban
-              tracker directly from muse.ai.
+              tracker — all inside BerryJob.
             </p>
           </div>
 
@@ -152,10 +152,10 @@ export function LoginCard({ error, next }: Props) {
             <Sparkles className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
             <p className="text-xs leading-5 text-text-secondary">
               <span className="font-semibold text-text-primary">
-                Built-in Muse Assistant:
+                Built-in AI Assistant:
               </span>{" "}
-              No API keys or setup codes needed. Sign in, tap Connect to Muse on
-              your Profile, and start chatting.
+              No setup or API keys needed — just sign in, upload your resume,
+              and find matching Dutch jobs &amp; MBO internships.
             </p>
           </div>
         </div>

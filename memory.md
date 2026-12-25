@@ -2,16 +2,17 @@
 
 ## Current State
 
-- **Rebranded NikooJob → BerryJob** with warm berry `@theme` tokens (`#b8296a` / `#fce7f3` / `#faf7fa`), custom berry SVG logo, updated copy, prompts, MCP server name (`berryjob-mcp`), and scraper User-Agent.
-- **1-Click Non-Technical Muse UX Complete**:
-  - `MuseConnectorCard` uses a single **Connect to Muse** button that synchronously copies the setup prompt and opens `https://muse.ai/` in a new tab, then reveals a calm 2-step guide. Technical MCP URL, tool list, and revoke controls are tucked into a collapsed `<details>` (`Advanced setup details`). `listGrants()` errors fail silently.
-  - All Muse action buttons (`CopyMusePromptButton`, `ResumeSection`, `SearchControls`, `CompanyResearch`, `TailorResumeCard`) copy the prompt and open `https://muse.ai/` in one click with friendly labels (`Auto-fill Profile with Muse`, `Search with Muse`, `Research with Muse`, `Tailor with Muse`).
-  - `LoginCard`, `OAuthConsentCard`, `Hero`, and `Features` scrubbed of developer/BYOK jargon (`OAuth 2.1`, `MCP`, `Supabase`, `BYOK Muse AI key`).
+- **Switched from Muse MCP → Native 1-Click Google Gemini 3.5 Flash-Lite (`@google/genai` `3.12.0`)**:
+  - Removed all Muse/MCP files (`app/api/mcp/route.ts`, `app/.well-known/oauth-protected-resource/route.ts`, `app/oauth/consent/page.tsx`, `OAuthConsentCard.tsx`, `MuseConnectorCard.tsx`, `CopyMusePromptButton.tsx`).
+  - Deleted the Muse dynamic OAuth client and consent rows from Supabase (`flzgmwbzsmqtedivrryj` now has 0 rows in `auth.oauth_clients` and `auth.oauth_consents`).
+  - Added centralized [lib/gemini.ts](file:///d:/Desktop/App/NikooJob/lib/gemini.ts) (`gemini-3.5-flash-lite`, configurable via `GEMINI_MODEL`, `store: false`, strict JSON Schema + Zod validation, 429 handling).
+  - Added `POST /api/profile/extract` (PDF → Gemini → `profiles` auto-fill) and `POST /api/jobs/[id]/research` (scraper → Gemini → 9-field `company_research`).
+  - Upgraded `POST /api/agent/find` (Gemini batch scoring + MBO classification with baseline fallback), `POST /api/resume/generate` (safety guard preventing blank overwrite + Gemini polish fallback), and `POST /api/resume/tailor` (Gemini tailored CV + cover letter + updated score with deterministic fallback).
 - **Live Production**: `https://berryjob.vercel.app` (linked to private GitHub repo `https://github.com/NetercyCEO/BerryJob`, auto-deploys on push to `main`).
-- **Backend & Auth**: Live Supabase project `flzgmwbzsmqtedivrryj` (`eu-west-1`) with 6 migrations applied, RLS enabled, private `resumes` bucket, zero security advisor issues, Supabase Email Auth (Password + Sign up + Magic Link), and Supabase OAuth 2.1 Server Consent (`/oauth/consent`) + RFC 9728 metadata discovery (`/.well-known/oauth-protected-resource`).
-- **AI Connector**: Official Streamable HTTP Remote MCP Server (`/api/mcp`) with 9 tools for `https://muse.ai/`. Zero LLM API keys anywhere.
+- **Backend & Auth**: Live Supabase project `flzgmwbzsmqtedivrryj` (`eu-west-1`) with RLS enabled, private `resumes` bucket, zero security advisor issues, and Supabase Email Auth (Password + Sign up + Magic Link).
 
-## Next Session
+## Pending User Actions
 
-- Confirm Supabase OAuth Server toggle **Allow Dynamic OAuth Apps** is ON and Site URL / Redirect URL point to `https://berryjob.vercel.app`.
-- Walk through end-to-end BerryJob + Muse chat testing on `https://berryjob.vercel.app`.
+1. Toggle **Enable the Supabase OAuth Server** OFF at `https://supabase.com/dashboard/project/flzgmwbzsmqtedivrryj/auth/oauth-server`.
+2. Send the cleanup prompt to Muse to remove the BerryJob connector from Muse.
+3. Add `GEMINI_API_KEY` (from `https://aistudio.google.com/apikey`) to Vercel (`Production` + `Preview`) and redeploy to activate all 1-click AI features.

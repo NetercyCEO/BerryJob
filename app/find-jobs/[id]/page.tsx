@@ -34,7 +34,6 @@ export default async function JobDetailsPage({ params }: Props) {
   }
 
   const company = job.company ?? "this company";
-  const title = job.title ?? "this role";
   const applyUrl = job.external_apply_url ?? job.source_url;
 
   return (
@@ -71,14 +70,12 @@ export default async function JobDetailsPage({ params }: Props) {
         <CompanyResearch
           company={company}
           jobId={job.id}
-          title={title}
           research={job.company_research}
         />
 
         <TailorResumeCard
           jobId={job.id}
           company={company}
-          title={title}
           isTailored={job.is_tailored}
           tailoredMatchScore={job.tailored_match_score}
           initialCoverLetter={job.cover_letter}

@@ -88,7 +88,7 @@ export function MatchScore({
           </div>
           <p className="text-sm leading-6 text-text-secondary">
             {mboNotes ??
-              "Ask Muse to analyze the full job post to confirm MBO eligibility."}
+              "Check the job post details to confirm MBO eligibility."}
           </p>
         </section>
       )}

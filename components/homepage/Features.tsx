@@ -12,9 +12,9 @@ const featureItems = [
       "BerryJob fetches the employer's public pages and turns them into a 9-field briefing: tech stack, culture, your edge, gaps, and smart interview questions.",
   },
   {
-    title: "Chat directly with Muse",
+    title: "Built-in 1-click AI",
     description:
-      "Connect your Muse assistant in one click—no API keys or technical setup required.",
+      "Auto-fill your profile, score matches, research employers, and tailor PDF resumes right inside BerryJob—no external apps or copy-pasting.",
   },
 ];
 
@@ -74,7 +74,7 @@ export function Features() {
 
               <div className="flex items-center gap-2 rounded-xl border border-border bg-info-lightest px-4 py-3 text-xs font-medium text-info-foreground">
                 <Sparkles className="h-4 w-4" />
-                Works directly with your Muse assistant
+                Powered by built-in BerryJob AI
               </div>
             </div>
           </div>

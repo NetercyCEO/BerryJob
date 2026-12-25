@@ -15,8 +15,8 @@ export function CTASection({ isAuthenticated = false }: Props) {
             Your next role in the Netherlands can feel a lot less overwhelming
           </h2>
           <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-text-secondary sm:text-lg">
-            Sign in with your email, connect your Muse AI connector, upload your
-            resume, and start finding matched roles in minutes.
+            Sign in with your email, upload your resume, and let BerryJob AI
+            find matched Dutch roles in minutes.
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link href={primaryHref} className="landing-button-primary">

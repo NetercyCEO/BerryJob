@@ -1,4 +1,7 @@
-import type { ComponentType } from "react";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition, type ComponentType } from "react";
 import {
   Building2,
   CircleHelp,
@@ -6,19 +9,18 @@ import {
   Compass,
   Lightbulb,
   ListChecks,
+  Loader2,
   MessageSquareText,
   ShieldCheck,
   Sparkles,
   Users,
 } from "lucide-react";
 
-import { CopyMusePromptButton } from "@/components/job-details/CopyMusePromptButton";
 import type { CompanyResearchDossier } from "@/types";
 
 type Props = {
   company: string;
   jobId: string;
-  title: string;
   research: CompanyResearchDossier | null;
 };
 
@@ -60,8 +62,34 @@ function ResearchList({ title, items, icon: Icon, variant }: SectionProps) {
   );
 }
 
-export function CompanyResearch({ company, jobId, title, research }: Props) {
-  const researchPrompt = `Use my BerryJob MCP connector: call fetch_company_pages with jobId="${jobId}" and get_profile_and_resume. Synthesize a concise, grounded 9-field CompanyResearchDossier for ${company} (${title}) connecting my profile to their stack, culture, and role. Include companyOverview, techStack, culture, whyThisRole, yourEdge, gapsToAddress, smartQuestions, interviewPrep, and sources. Then call save_company_research with jobId="${jobId}" and dossier.`;
+export function CompanyResearch({ company, jobId, research }: Props) {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [isResearching, startTransition] = useTransition();
+
+  function handleResearch() {
+    setError(null);
+    startTransition(async () => {
+      try {
+        const res = await fetch(`/api/jobs/${jobId}/research`, {
+          method: "POST",
+        });
+        const json = (await res.json()) as {
+          success: boolean;
+          error?: string;
+        };
+
+        if (!res.ok || !json.success) {
+          setError(json.error ?? "Company research failed. Please try again.");
+          return;
+        }
+
+        router.refresh();
+      } catch {
+        setError("Network error. Please try again.");
+      }
+    });
+  }
 
   return (
     <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
@@ -81,12 +109,35 @@ export function CompanyResearch({ company, jobId, title, research }: Props) {
           </div>
         </div>
 
-        <CopyMusePromptButton
-          label={research ? "Refresh with Muse" : "Research with Muse"}
-          prompt={researchPrompt}
-          variant={research ? "secondary" : "primary"}
-        />
+        <button
+          type="button"
+          disabled={isResearching}
+          onClick={handleResearch}
+          className={
+            research
+              ? "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-60"
+              : "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          }
+        >
+          {isResearching ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Researching company...
+            </>
+          ) : (
+            <>
+              <Sparkles className="h-4 w-4" />
+              {research ? "Refresh Research" : "Research Company"}
+            </>
+          )}
+        </button>
       </div>
+
+      {error && (
+        <div className="border-b border-border bg-surface-secondary px-6 py-3 text-sm text-error">
+          {error}
+        </div>
+      )}
 
       {!research ? (
         <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
@@ -97,9 +148,9 @@ export function CompanyResearch({ company, jobId, title, research }: Props) {
             No research dossier saved yet
           </p>
           <p className="mt-1 max-w-md text-xs leading-5 text-text-muted">
-            Click &ldquo;Research with Muse&rdquo; — we&apos;ll copy the request
-            and open Muse so you can just paste and send. Muse will save a
-            personalized briefing right here.
+            Click &ldquo;Research Company&rdquo; to analyze {company}&apos;s
+            public website and generate a personalized 9-field briefing right
+            here.
           </p>
         </div>
       ) : (

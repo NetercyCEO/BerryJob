@@ -8,8 +8,8 @@ export function SuccessStory() {
 
         <blockquote className="mx-auto mt-8 max-w-4xl text-[clamp(1.85rem,4vw,3rem)] font-medium leading-[1.2] tracking-[-0.035em] text-text-slate">
           &ldquo;Instead of scrolling dozens of Dutch job boards guessing which
-          internships accept MBO students, I upload my resume once and let Muse
-          AI shortlist, research, and tailor every application.&rdquo;
+          internships accept MBO students, I upload my resume once and let
+          BerryJob AI shortlist, research, and tailor every application.&rdquo;
         </blockquote>
 
         <div className="mt-9 flex items-center justify-center gap-3">

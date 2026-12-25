@@ -10,7 +10,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "BerryJob — Netherlands AI Job & Internship Assistant",
   description:
-    "Discover Netherlands jobs and MBO-eligible internships, research companies automatically, tailor resumes and cover letters with Muse AI, and track every application.",
+    "Discover Netherlands jobs and MBO-eligible internships, research companies automatically, tailor resumes and cover letters with BerryJob AI, and track every application.",
 };
 
 export default function RootLayout({

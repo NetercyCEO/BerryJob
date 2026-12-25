@@ -7,6 +7,7 @@ import {
   searchNlJobs,
 } from "@/lib/adzuna";
 import { getCurrentUser } from "@/lib/auth";
+import { isGeminiConfigured, scoreJobsBatch } from "@/lib/gemini";
 import { createClient } from "@/lib/supabase/server";
 import { MATCH_THRESHOLD } from "@/lib/utils";
 import type { Job, Profile } from "@/types";
@@ -52,9 +53,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     const { data: profile } = await supabase
       .from("profiles")
-      .select("skills, education_track, seeking_internship")
+      .select(
+        "current_title, experience_level, years_experience, skills, industries, job_titles_seeking, education_track, seeking_internship, education, preferred_locations",
+      )
       .eq("id", user.id)
-      .maybeSingle<Pick<Profile, "skills" | "education_track" | "seeking_internship">>();
+      .maybeSingle<Partial<Profile>>();
 
     const { data: run, error: runError } = await supabase
       .from("agent_runs")
@@ -110,14 +113,35 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       });
     }
 
-    const scoreProfile = profile ?? {
-      skills: [],
-      education_track: null,
-      seeking_internship: internshipOnly,
+    const scoreProfile = {
+      skills: profile?.skills ?? [],
+      education_track: profile?.education_track ?? null,
+      seeking_internship: profile?.seeking_internship ?? internshipOnly,
     };
 
-    const records = listings.map((job) => {
-      const evaluation = evaluateJobBaseline(job, scoreProfile);
+    const baselineEvaluations = listings.map((job) =>
+      evaluateJobBaseline(job, scoreProfile),
+    );
+
+    const aiByIndex = new Map<
+      number,
+      Awaited<ReturnType<typeof scoreJobsBatch>>[number]
+    >();
+    if (isGeminiConfigured()) {
+      try {
+        const aiScores = await scoreJobsBatch(profile ?? {}, listings);
+        for (const item of aiScores) {
+          aiByIndex.set(item.index, item);
+        }
+      } catch (aiErr) {
+        console.warn("[api/agent/find] Gemini scoring fallback:", aiErr);
+      }
+    }
+
+    const records = listings.map((job, idx) => {
+      const base = baselineEvaluations[idx];
+      const ai = aiByIndex.get(idx);
+
       return {
         user_id: user.id,
         run_id: runId,
@@ -129,14 +153,16 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         location: job.location.display_name,
         salary: formatAdzunaSalary(job),
         job_type: job.contract_type ?? "fulltime",
-        is_internship: evaluation.isInternship,
-        accepts_mbo: evaluation.acceptsMbo,
-        mbo_notes: evaluation.mboNotes,
+        is_internship: ai ? ai.is_internship : base.isInternship,
+        accepts_mbo: ai ? ai.accepts_mbo : base.acceptsMbo,
+        mbo_notes: ai ? ai.mbo_notes : base.mboNotes,
         about_role: job.description,
-        match_score: evaluation.matchScore,
-        match_reason: evaluation.matchReason,
-        matched_skills: evaluation.matchedSkills,
-        missing_skills: evaluation.missingSkills,
+        match_score: ai
+          ? Math.max(0, Math.min(100, Math.round(ai.match_score)))
+          : base.matchScore,
+        match_reason: ai ? ai.match_reason : base.matchReason,
+        matched_skills: ai ? ai.matched_skills : base.matchedSkills,
+        missing_skills: ai ? ai.missing_skills : base.missingSkills,
         found_at: new Date().toISOString(),
       };
     });
@@ -170,7 +196,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const successMessage =
       highMatchCount > 0
         ? `Found ${savedJobs.length} Netherlands jobs and ${highMatchCount} strong match${highMatchCount === 1 ? "" : "es"}.`
-        : `Found ${savedJobs.length} Netherlands job${savedJobs.length === 1 ? "" : "s"}. Ask Muse to refine scoring if needed.`;
+        : `Found ${savedJobs.length} Netherlands job${savedJobs.length === 1 ? "" : "s"}.`;
 
     return NextResponse.json({
       success: true,

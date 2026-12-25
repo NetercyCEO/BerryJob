@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { renderToBuffer, type DocumentProps } from "@react-pdf/renderer";
 
 import { getCurrentUser } from "@/lib/auth";
+import { generateBaseResumeContent, isGeminiConfigured } from "@/lib/gemini";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types";
 import { ResumePDF, type GeneratedResumeContent } from "./ResumePDF";
@@ -76,7 +77,47 @@ export async function POST(): Promise<NextResponse> {
       );
     }
 
-    const content = buildDeterministicContent(profile);
+    const hasMeaningfulProfile = Boolean(
+      profile.full_name?.trim() ||
+        profile.current_title?.trim() ||
+        (profile.skills && profile.skills.length > 0) ||
+        (profile.work_experience && profile.work_experience.length > 0),
+    );
+
+    if (!hasMeaningfulProfile) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Fill in or auto-fill your profile first so your uploaded resume PDF isn't overwritten by a blank document.",
+        },
+        { status: 400 },
+      );
+    }
+
+    let content: GeneratedResumeContent;
+    if (isGeminiConfigured()) {
+      try {
+        const aiContent = await generateBaseResumeContent(profile);
+        content = {
+          summary: aiContent.summary,
+          work_experience: aiContent.work_experience.map((w) => ({
+            company: w.company,
+            title: w.title,
+            start_date: w.start_date,
+            end_date: w.is_current ? null : (w.end_date ?? null),
+            is_current: w.is_current,
+            bullets: w.bullets,
+          })),
+        };
+      } catch (aiErr) {
+        console.warn("[api/resume/generate] Gemini fallback:", aiErr);
+        content = buildDeterministicContent(profile);
+      }
+    } else {
+      content = buildDeterministicContent(profile);
+    }
+
     const buffer = await renderToBuffer(createResumeDocument(profile, content));
 
     const path = `${user.id}/resume.pdf`;

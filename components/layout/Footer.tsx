@@ -16,7 +16,7 @@ export function Footer() {
         <div className="flex flex-col gap-2">
           <Logo />
           <p className="text-xs text-text-muted">
-            Built for Netherlands jobs &amp; MBO internships, powered by your Muse AI key.
+            Built for Netherlands jobs &amp; MBO internships, powered by BerryJob AI.
           </p>
         </div>
 

@@ -168,7 +168,7 @@ export function evaluateJobBaseline(
     reasonParts.push(`Matches your skills: ${matchedSkills.slice(0, 5).join(", ")}.`);
   } else {
     reasonParts.push(
-      "Saved with baseline scoring — ask Muse to deeply score this listing.",
+      "Baseline keyword match based on your current profile skills.",
     );
   }
   if (isInternship) {

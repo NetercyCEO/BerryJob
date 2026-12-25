@@ -1,8 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import {
-  Check,
   ExternalLink,
   FileText,
   Loader2,
@@ -16,10 +16,8 @@ type Props = {
   existingResumeUrl: string | null;
 };
 
-const EXTRACT_PROMPT =
-  "Use my BerryJob MCP connector: call get_profile_and_resume, read my uploaded resume PDF text carefully, extract all structured fields (including education_track as MBO/HBO/WO/Other, seeking_internship, skills, work_experience, education, and job_titles_seeking), and call update_profile to save them.";
-
 export function ResumeSection({ existingResumeUrl }: Props) {
+  const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -27,7 +25,9 @@ export function ResumeSection({ existingResumeUrl }: Props) {
   const [uploadSuccess, setUploadSuccess] = useState(false);
   const [isUploading, startUploadTransition] = useTransition();
 
-  const [copiedExtractPrompt, setCopiedExtractPrompt] = useState(false);
+  const [extractError, setExtractError] = useState<string | null>(null);
+  const [extractSuccess, setExtractSuccess] = useState(false);
+  const [isExtracting, startExtractTransition] = useTransition();
 
   const [generateError, setGenerateError] = useState<string | null>(null);
   const [generateSuccess, setGenerateSuccess] = useState(false);
@@ -39,6 +39,8 @@ export function ResumeSection({ existingResumeUrl }: Props) {
     if (!file) return;
     setUploadError(null);
     setUploadSuccess(false);
+    setExtractError(null);
+    setExtractSuccess(false);
 
     if (file.type !== "application/pdf") {
       setUploadError("Please select a PDF file.");
@@ -60,16 +62,35 @@ export function ResumeSection({ existingResumeUrl }: Props) {
       }
       setFileName(file.name);
       setUploadSuccess(true);
+      router.refresh();
     });
   }
 
-  function handleCopyExtractPrompt() {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      void navigator.clipboard.writeText(EXTRACT_PROMPT).catch(() => {});
-    }
-    window.open("https://muse.ai/", "_blank", "noopener,noreferrer");
-    setCopiedExtractPrompt(true);
-    setTimeout(() => setCopiedExtractPrompt(false), 3500);
+  function handleAutoFill() {
+    setExtractError(null);
+    setExtractSuccess(false);
+
+    startExtractTransition(async () => {
+      try {
+        const res = await fetch("/api/profile/extract", { method: "POST" });
+        const json = (await res.json()) as {
+          success: boolean;
+          error?: string;
+        };
+
+        if (!res.ok || !json.success) {
+          setExtractError(
+            json.error ?? "Could not auto-fill profile from your resume.",
+          );
+          return;
+        }
+
+        setExtractSuccess(true);
+        router.refresh();
+      } catch {
+        setExtractError("Network error. Please try again.");
+      }
+    });
   }
 
   function handleGenerate() {
@@ -106,7 +127,7 @@ export function ResumeSection({ existingResumeUrl }: Props) {
             Resume (PDF)
           </h2>
           <p className="mt-0.5 text-sm text-text-secondary">
-            Upload your resume PDF and let Muse fill in your profile, or
+            Upload your resume PDF to auto-fill your profile with AI, or
             generate a clean PDF directly from your details.
           </p>
         </div>
@@ -180,7 +201,8 @@ export function ResumeSection({ existingResumeUrl }: Props) {
         )}
         {uploadSuccess && (
           <p className="mt-3 text-sm text-success">
-            Resume uploaded successfully.
+            Resume uploaded! Click &ldquo;Auto-fill Profile from Resume&rdquo;
+            below to fill in your details automatically.
           </p>
         )}
       </div>
@@ -189,19 +211,19 @@ export function ResumeSection({ existingResumeUrl }: Props) {
         {hasResume && (
           <button
             type="button"
-            onClick={handleCopyExtractPrompt}
-            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90"
+            disabled={isExtracting}
+            onClick={handleAutoFill}
+            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
           >
-            {copiedExtractPrompt ? (
+            {isExtracting ? (
               <>
-                <Check className="h-4 w-4" />
-                Opened Muse! Paste &amp; send
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Extracting profile...
               </>
             ) : (
               <>
                 <Sparkles className="h-4 w-4" />
-                Auto-fill Profile with Muse
-                <ExternalLink className="h-3.5 w-3.5 opacity-80" />
+                Auto-fill Profile from Resume
               </>
             )}
           </button>
@@ -222,6 +244,14 @@ export function ResumeSection({ existingResumeUrl }: Props) {
         </button>
       </div>
 
+      {extractError && (
+        <p className="mt-2 text-sm text-error">{extractError}</p>
+      )}
+      {extractSuccess && (
+        <p className="mt-2 text-sm text-success">
+          Profile auto-filled from your resume! Review your details below.
+        </p>
+      )}
       {generateError && (
         <p className="mt-2 text-sm text-error">{generateError}</p>
       )}

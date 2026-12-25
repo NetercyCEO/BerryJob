@@ -39,7 +39,7 @@ export function Hero({ isAuthenticated = false }: Props) {
           <div className="mx-auto max-w-4xl">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-text-secondary">
               <Sparkles className="h-3.5 w-3.5 text-accent" />
-              Netherlands Jobs &amp; MBO Internships · Works with Muse
+              Netherlands Jobs &amp; MBO Internships · Built-in AI
             </div>
 
             <h1 className="text-[clamp(2.65rem,7vw,4.5rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-text-slate">
@@ -51,7 +51,7 @@ export function Hero({ isAuthenticated = false }: Props) {
             <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-text-secondary sm:text-lg">
               Find Netherlands jobs and MBO-eligible internships synced to your
               resume, research every company automatically, tailor PDF resumes
-              and cover letters with Muse AI, and track every application.
+              and cover letters with AI, and track every application.
             </p>
 
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -80,14 +80,14 @@ export function Hero({ isAuthenticated = false }: Props) {
               <span className="rounded-md border border-border bg-surface px-3 py-0.5 text-xs text-text-muted">
                 berryjob.vercel.app/dashboard
               </span>
-              <span className="text-xs font-medium text-accent">Muse AI</span>
+              <span className="text-xs font-medium text-accent">BerryJob AI</span>
             </div>
 
             <div className="p-6 sm:p-8">
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {[
                   { label: "NL Jobs Found", value: "42", note: "Last 30 days" },
-                  { label: "Avg. Match Rate", value: "84%", note: "Muse scored" },
+                  { label: "Avg. Match Rate", value: "84%", note: "AI scored" },
                   { label: "MBO Internships", value: "18", note: "Eligible roles" },
                   { label: "Active Tracker", value: "9", note: "In progress" },
                 ].map((stat) => (

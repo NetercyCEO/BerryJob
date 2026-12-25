@@ -9,6 +9,10 @@ import {
   type GeneratedResumeContent,
 } from "@/app/api/resume/generate/ResumePDF";
 import { getCurrentUser } from "@/lib/auth";
+import {
+  generateTailoredApplication,
+  isGeminiConfigured,
+} from "@/lib/gemini";
 import { createClient } from "@/lib/supabase/server";
 import type { Job, Profile } from "@/types";
 
@@ -143,8 +147,35 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       );
     }
 
-    const { tailoredProfile, content, starterCoverLetter, tailoredScore } =
-      buildTailoredResume(profile, job);
+    const fallback = buildTailoredResume(profile, job);
+    const tailoredProfile = fallback.tailoredProfile;
+    let content = fallback.content;
+    let tailoredScore = fallback.tailoredScore;
+    let savedCoverLetter = job.cover_letter ?? fallback.starterCoverLetter;
+
+    if (isGeminiConfigured()) {
+      try {
+        const aiTailored = await generateTailoredApplication(profile, job);
+        content = {
+          summary: aiTailored.summary,
+          work_experience: aiTailored.work_experience.map((w) => ({
+            company: w.company,
+            title: w.title,
+            start_date: w.start_date,
+            end_date: w.is_current ? null : (w.end_date ?? null),
+            is_current: w.is_current,
+            bullets: w.bullets,
+          })),
+        };
+        savedCoverLetter = aiTailored.cover_letter;
+        tailoredScore = Math.max(
+          0,
+          Math.min(100, Math.round(aiTailored.tailored_match_score)),
+        );
+      } catch (aiErr) {
+        console.warn("[api/resume/tailor] Gemini fallback:", aiErr);
+      }
+    }
 
     const doc = React.createElement(ResumePDF, {
       profile: tailoredProfile,
@@ -175,7 +206,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         tailored_resume_url: storagePath,
         is_tailored: true,
         tailored_match_score: tailoredScore,
-        cover_letter: job.cover_letter ?? starterCoverLetter,
+        cover_letter: savedCoverLetter,
       })
       .eq("id", jobId)
       .eq("user_id", user.id);
@@ -192,7 +223,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     revalidatePath("/find-jobs");
     return NextResponse.json({
       success: true,
-      data: { tailoredScore, path: storagePath },
+      data: {
+        tailoredScore,
+        coverLetter: savedCoverLetter,
+        path: storagePath,
+      },
     });
   } catch (error) {
     console.error("[api/resume/tailor]", error);

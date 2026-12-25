@@ -9,7 +9,7 @@ const workflowItems = [
   {
     title: "Tailor resumes & cover letters per job",
     description:
-      "Upload your base resume once. For any job, Muse AI writes a tailored single-page PDF resume and custom cover letter matched to the posting.",
+      "Upload your base resume once. For any job, BerryJob AI writes a tailored single-page PDF resume and custom cover letter matched to the posting.",
   },
   {
     title: "Track every stage in Kanban",
