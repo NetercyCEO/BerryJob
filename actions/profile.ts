@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { requireUser } from "@/lib/auth";
-import { calculateCompletion } from "@/lib/profile-utils";
+import { calculateCompletion, normalizeProfileUrl } from "@/lib/profile-utils";
 import { createClient } from "@/lib/supabase/server";
 import type { Education, EducationTrack, WorkExperience } from "@/types";
 
@@ -89,7 +89,7 @@ export async function saveProfile(
         full_name: data.fullName.trim() || null,
         phone: data.phone.trim() || null,
         location: data.location.trim() || null,
-        portfolio_url: data.portfolioUrl.trim() || null,
+        portfolio_url: normalizeProfileUrl(data.portfolioUrl),
         work_authorization: data.workAuth || null,
         current_title: data.currentTitle.trim() || null,
         experience_level: data.experienceLevel || null,

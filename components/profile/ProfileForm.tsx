@@ -340,10 +340,17 @@ export function ProfileForm({ profile }: Props) {
               </label>
               <input
                 id="portfolioUrl"
-                type="url"
+                type="text"
+                inputMode="url"
                 value={portfolioUrl}
                 onChange={(e) => setPortfolioUrl(e.target.value)}
-                placeholder="https://github.com/username"
+                onBlur={() => {
+                  const trimmed = portfolioUrl.trim();
+                  if (trimmed && !/^https?:\/\//i.test(trimmed)) {
+                    setPortfolioUrl(`https://${trimmed}`);
+                  }
+                }}
+                placeholder="github.com/username or https://your-site.com"
                 className={inputClass}
               />
             </div>

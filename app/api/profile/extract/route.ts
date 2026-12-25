@@ -12,7 +12,7 @@ import {
   GeminiConfigError,
   GeminiRateLimitError,
 } from "@/lib/gemini";
-import { calculateCompletion } from "@/lib/profile-utils";
+import { calculateCompletion, normalizeProfileUrl } from "@/lib/profile-utils";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types";
 
@@ -109,7 +109,7 @@ export async function POST(): Promise<NextResponse> {
       patch.preferred_locations = extracted.preferred_locations;
     }
     if (extracted.portfolio_url?.trim()) {
-      patch.portfolio_url = extracted.portfolio_url.trim();
+      patch.portfolio_url = normalizeProfileUrl(extracted.portfolio_url);
     }
     if (extracted.work_authorization?.trim()) {
       patch.work_authorization = extracted.work_authorization.trim();
