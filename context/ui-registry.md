@@ -44,37 +44,47 @@ File: `components/layout/GeminiUsageBar.tsx`
 File: `components/layout/Footer.tsx`
 - Shell: `border-x border-b border-border bg-surface`, horizontal flex layout matching Navbar width.
 
-### Homepage Sections
+### Landing Hero
 
-Files: `components/homepage/Hero.tsx`, `HowItWorks.tsx`, `Features.tsx`, `SuccessStory.tsx`, `CTASection.tsx`
-- Uses shared landing helpers in `app/globals.css`: `landing-panel`, `landing-grid`, `landing-hero-glow`, `landing-divider`, `landing-button-primary`, `landing-button-secondary`, `landing-browser-shadow`, `landing-card-shadow`.
-- All preview mockups (Dashboard table, Kanban preview, Company Research dossier preview) are pure token-driven JSX — no missing image assets.
+Files: `app/page.tsx`, `components/homepage/Hero.tsx`, `components/homepage/LandingMotion.tsx`
+- Ultra-minimal single-screen `min-h-[100svh]` welcome view with **no navbar, no footer, and no extra sections**.
+- Includes subtle top-right **Sound On/Off** icon button (`isSoundEnabled` / `setSoundEnabled`), eyebrow pill, `Cormorant Garamond` headline with italic berry accent, 1-line subtitle, single berry **`Get Started`** pill CTA (to `/login`, or **`Open Dashboard`** to `/dashboard` when signed in), and interactive `BerryCluster3D` centerpiece (`Tap the berry`).
 
 ### LoginCard
 
 File: `components/auth/LoginCard.tsx`
+- Full-viewport `min-h-[100svh]` auth screen (`app/(auth)/login/page.tsx` renders without navbar/footer).
 - Two-panel shell: `rounded-[24px] border border-border bg-surface shadow-card`.
-- Left panel: `landing-hero-glow`, warm NL job search badge, built-in AI assistant highlight (no API keys or setup jargon).
-- Right panel: Email/password Sign in, Sign up, and Magic Link tabs powered by Supabase Email Auth + inline status/error banners.
+- Left panel: `landing-hero-glow`, `<Logo href="/" />`, interactive `CocoaJar3D` (`Tap the jar`), and 1-line editorial welcome (*"Your calm space for Dutch roles & internships."*).
+- Right panel: Email/password Sign in, Sign up, and Magic Link tabs powered by Supabase Email Auth + `rounded-full` berry CTA button + inline status/error banners.
+
 ### ProfileAttentionBanner
 
 File: `components/profile/ProfileAttentionBanner.tsx`
-- Pure SVG completion ring (`h-[88px] w-[88px]`, radius `34`, `strokeWidth="8"`, `var(--color-accent)` stroke).
-- Missing-field badges: `rounded-sm bg-warning px-2 py-0.5 text-xs font-medium text-warning-foreground`.
+- Calm inline completion strip (`Profile progress` + percentage + thin `bg-accent` progress bar + friendly sentence-case next steps, up to 3 items with `+ N more`). Zero orange warning pills.
 - Returns `null` at 100% completion.
 
 ### ResumeSection
 
 File: `components/profile/ResumeSection.tsx`
-- Dashed drag-and-drop zone: switches `border-border bg-surface-secondary` -> `border-accent bg-accent-muted` while dragging.
-- Action row: **Auto-fill Profile from Resume** (`bg-accent text-accent-foreground`, calls `POST /api/profile/extract` via Gemini 3.5 Flash-Lite + refreshes profile) + **Generate Base Resume PDF** (secondary button, guarded against overwriting an uploaded resume when profile is empty).
+- Step 1 card (`Step 1 · Your CV`) with compact dashed drag-and-drop zone (`border-border bg-surface-secondary` -> `border-accent bg-accent-muted` while dragging).
+- Header actions: quiet **`View PDF`** link (when uploaded) + quiet **`Generate PDF`** pill button.
+- Single prominent `rounded-full` berry primary CTA when a PDF is on file: **`Auto-fill Profile from Resume`** (`POST /api/profile/extract`).
 
 ### ProfileForm
 
 File: `components/profile/ProfileForm.tsx`
-- 5 bordered sections (`Personal Info`, `Professional Info & Netherlands Track`, `Work Experience`, `Education`, `Job Preferences`) inside `rounded-2xl border border-border bg-surface shadow-card`.
-- Includes NL `education_track` (`MBO` / `HBO` / `WO` / `Other`), `seeking_internship` checkbox, and `TagInput` chips (`bg-accent-light text-accent`).
-- Exposes `ProfileFormHandle` (`applyExtracted`) via `useImperativeHandle`.
+- Focused single-column layout (`max-w-3xl` in `app/profile/page.tsx`).
+- **Always visible — Your Essentials**: `Full Name`, `Location (Netherlands)`, `Current Role or Study`, `Education Track (NL)`, interactive **`Looking for an internship (Stage)`** pill toggle, `Job Titles Seeking` chips, and `Skills` chips.
+- **3 collapsible `<details>` drawers** (closed by default, showing live counts/summaries): `Work Experience`, `Education`, and `Contact & Preferences` (Email, Phone, Portfolio URL with `https://` normalization, Work Auth, Experience Level, Years Exp, Industries, Preferred Locations, Remote Preference, Salary / Stage Stipend, Cover Letter Tone).
+
+### Find Jobs Components
+
+Files: `app/find-jobs/page.tsx`, `components/find-jobs/{SearchControls,JobFilters,JobsTable,JobsPagination}.tsx`
+- Focused `max-w-5xl` container.
+- `SearchControls`: Clean 1-row search bar (`What role?` + `City (optional)` + berry pill **`Find Jobs`**), 1-tap pill toggles (**`Internship (Stage)`**, **`Accepts MBO`**), and clickable `From your CV` suggestion chips.
+- `JobFilters`: 1-tap quick-filter pills (**`All`**, **`Best Matches (70%+)`**, **`Internships`**, **`Accepts MBO`**) + right-aligned **`More filters`** toggle revealing keyword search, MBO status select, Role Type select, and Sort select.
+- `JobsTable`: Responsive dual view — tappable **mobile cards** (`md:hidden`, zero horizontal scrolling) and airy **4-column desktop table** (`hidden md:block`: `Role & Company`, `Match`, `Status`, `Found`), hiding noisy `MBO ?` badges and showing salary inline only when present.
 
 ### ProfilePageClient
 

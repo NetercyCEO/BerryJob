@@ -1,8 +1,6 @@
 import { redirect } from "next/navigation";
 
 import { LoginCard } from "@/components/auth/LoginCard";
-import { Footer } from "@/components/layout/Footer";
-import { Navbar } from "@/components/layout/Navbar";
 import { getCurrentUser, getPostLoginRedirectPath } from "@/lib/auth";
 
 function getSafeNext(raw: string | string[] | undefined): string | undefined {
@@ -31,14 +29,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   }
 
   return (
-    <>
-      <Navbar />
-      <main>
-        <LoginCard error={error} next={next} />
-      </main>
-      <div className="px-4 sm:px-6 lg:px-8">
-        <Footer />
-      </div>
-    </>
+    <main className="min-h-[100svh]">
+      <LoginCard error={error} next={next} />
+    </main>
   );
 }

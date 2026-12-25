@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Loader2, Search, Sparkles } from "lucide-react";
 
+import { triggerNavFeedback } from "@/lib/feedback";
+
 type SearchPayload = {
   jobTitle: string;
   location: string;
@@ -41,6 +43,7 @@ export function SearchControls({
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!jobTitle.trim()) return;
+    triggerNavFeedback();
     onSearch({
       jobTitle: jobTitle.trim(),
       location: location.trim(),
@@ -50,105 +53,103 @@ export function SearchControls({
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-surface p-6 shadow-card">
+    <div className="rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-6">
       <div className="mb-4">
-        <h1 className="text-lg font-semibold text-text-primary">
-          Find Jobs in the Netherlands
+        <h1 className="font-display text-3xl font-medium tracking-[-0.02em] text-text-darkest sm:text-4xl">
+          Find Jobs
         </h1>
-        <p className="text-xs text-text-muted">
-          Job titles synced with your profile &amp; resume · Scored automatically
-          by BerryJob AI
+        <p className="mt-1 text-sm text-text-secondary">
+          Search live roles &amp; internships across the Netherlands.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1.2fr_1fr_auto]">
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="search-job-title"
-              className="text-xs font-medium uppercase tracking-wide text-text-secondary"
-            >
-              Job Title (Resume-Synced)
-            </label>
-            <div className="relative">
-              <Search
-                className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
-                aria-hidden="true"
-              />
-              <input
-                id="search-job-title"
-                type="text"
-                value={jobTitle}
-                onChange={(e) => setJobTitle(e.target.value)}
-                placeholder="e.g. Frontend Developer, IT Support"
-                className="w-full rounded-lg border border-border bg-surface py-2 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="search-location"
-              className="text-xs font-medium uppercase tracking-wide text-text-secondary"
-            >
-              Location (Netherlands)
-            </label>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1.35fr_1fr_auto]">
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
+              aria-hidden="true"
+            />
             <input
-              id="search-location"
+              id="search-job-title"
+              aria-label="What role?"
               type="text"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="Amsterdam, Utrecht, Rotterdam..."
-              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              value={jobTitle}
+              onChange={(e) => setJobTitle(e.target.value)}
+              placeholder="What role? e.g. Marketing Stage"
+              className="w-full rounded-xl border border-border bg-surface py-2.5 pl-10 pr-3 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
             />
           </div>
 
-          <div className="flex items-end">
-            <button
-              type="submit"
-              disabled={isSearching || !jobTitle.trim()}
-              className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-50 sm:w-auto"
-            >
-              {isSearching ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Search className="h-4 w-4" />
-              )}
-              Find Jobs
-            </button>
-          </div>
+          <input
+            id="search-location"
+            aria-label="City (optional)"
+            type="text"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            placeholder="City (optional)"
+            className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+          />
+
+          <button
+            type="submit"
+            disabled={isSearching || !jobTitle.trim()}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-50 sm:w-auto"
+          >
+            {isSearching ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Search className="h-4 w-4" />
+            )}
+            Find Jobs
+          </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface-secondary px-3 py-1.5 text-xs font-medium text-text-primary">
-            <input
-              type="checkbox"
-              checked={internshipOnly}
-              onChange={(e) => setInternshipOnly(e.target.checked)}
-              className="h-3.5 w-3.5 rounded border-border accent-[var(--color-accent)]"
-            />
-            Internship (Stage) only
-          </label>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            aria-pressed={internshipOnly}
+            onClick={() => {
+              triggerNavFeedback();
+              setInternshipOnly((prev) => !prev);
+            }}
+            className={`inline-flex min-h-8 items-center rounded-full border px-3.5 py-1 text-xs font-medium transition-colors ${
+              internshipOnly
+                ? "border-accent/40 bg-accent-light text-accent"
+                : "border-border bg-surface-secondary text-text-secondary hover:text-text-primary"
+            }`}
+          >
+            {internshipOnly ? "✓ " : ""}Internship (Stage)
+          </button>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface-secondary px-3 py-1.5 text-xs font-medium text-text-primary">
-            <input
-              type="checkbox"
-              checked={mboOnly}
-              onChange={(e) => setMboOnly(e.target.checked)}
-              className="h-3.5 w-3.5 rounded border-border accent-[var(--color-accent)]"
-            />
-            Accepts MBO students
-          </label>
+          <button
+            type="button"
+            aria-pressed={mboOnly}
+            onClick={() => {
+              triggerNavFeedback();
+              setMboOnly((prev) => !prev);
+            }}
+            className={`inline-flex min-h-8 items-center rounded-full border px-3.5 py-1 text-xs font-medium transition-colors ${
+              mboOnly
+                ? "border-accent/40 bg-accent-light text-accent"
+                : "border-border bg-surface-secondary text-text-secondary hover:text-text-primary"
+            }`}
+          >
+            {mboOnly ? "✓ " : ""}Accepts MBO
+          </button>
 
           {suggestedTitles.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 pl-1">
-              <span className="text-xs text-text-muted">From profile:</span>
+              <span className="text-xs text-text-muted">From your CV:</span>
               {suggestedTitles.slice(0, 4).map((title) => (
                 <button
                   key={title}
                   type="button"
-                  onClick={() => setJobTitle(title)}
-                  className="rounded-full bg-accent-muted px-2.5 py-0.5 text-xs font-medium text-accent transition-opacity hover:opacity-80"
+                  onClick={() => {
+                    triggerNavFeedback();
+                    setJobTitle(title);
+                  }}
+                  className="rounded-full bg-accent-muted px-2.5 py-1 text-xs font-medium text-accent transition-opacity hover:opacity-80"
                 >
                   {title}
                 </button>

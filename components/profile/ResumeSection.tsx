@@ -125,30 +125,45 @@ export function ResumeSection({ existingResumeUrl }: Props) {
   }
 
   return (
-    <section className="rounded-2xl border border-border bg-surface p-6 shadow-card">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className="rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold leading-6 text-text-primary">
-            Resume (PDF)
+            Step 1 · Your CV
           </h2>
           <p className="mt-0.5 text-sm text-text-secondary">
-            Upload your resume PDF to auto-fill your profile with AI, or
-            generate a clean PDF directly from your details.
+            Upload your PDF to fill your profile automatically.
           </p>
         </div>
 
-        {hasResume && (
-          <a
-            href="/api/resume/download?type=base"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary"
+        <div className="flex flex-wrap items-center gap-2">
+          {hasResume && (
+            <a
+              href="/api/resume/download?type=base"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary"
+            >
+              <FileText className="h-3.5 w-3.5 text-accent" />
+              View PDF
+              <ExternalLink className="h-3 w-3 text-text-muted" />
+            </a>
+          )}
+
+          <button
+            type="button"
+            disabled={isGenerating}
+            onClick={handleGenerate}
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-secondary px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface hover:text-text-primary disabled:opacity-60"
           >
-            <FileText className="h-3.5 w-3.5 text-accent" />
-            View Current PDF
-            <ExternalLink className="h-3 w-3 text-text-muted" />
-          </a>
-        )}
+            {isGenerating ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <FileText className="h-3.5 w-3.5" />
+            )}
+            Generate PDF
+          </button>
+        </div>
       </div>
 
       <div
@@ -162,27 +177,29 @@ export function ResumeSection({ existingResumeUrl }: Props) {
           setIsDragging(false);
           handleFile(e.dataTransfer.files?.[0]);
         }}
-        className={`mt-5 flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
+        className={`mt-4 flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-5 py-7 text-center transition-colors ${
           isDragging
             ? "border-accent bg-accent-muted"
             : "border-border bg-surface-secondary"
         }`}
       >
-        <div className="flex h-12 w-12 items-center justify-center rounded-full border border-border bg-surface shadow-card">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface shadow-card">
           {isUploading ? (
             <Loader2 className="h-5 w-5 animate-spin text-accent" />
           ) : (
             <UploadCloud className="h-5 w-5 text-accent" />
           )}
         </div>
-        <p className="mt-3 text-sm font-medium text-text-primary">
+        <p className="mt-2.5 text-sm font-medium text-text-primary">
           {fileName
             ? `Uploaded: ${fileName}`
             : existingResumeUrl
               ? "Resume on file — drop a new PDF to replace it"
               : "Click to upload or drag and drop"}
         </p>
-        <p className="mt-1 text-xs text-text-muted">PDF only · Maximum 2MB</p>
+        <p className="mt-0.5 text-xs text-text-muted">
+          PDF only · Maximum 2MB
+        </p>
 
         <input
           ref={inputRef}
@@ -196,9 +213,9 @@ export function ResumeSection({ existingResumeUrl }: Props) {
           type="button"
           disabled={isUploading}
           onClick={() => inputRef.current?.click()}
-          className="mt-4 inline-flex min-h-9 items-center justify-center rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-60"
+          className="mt-3.5 inline-flex min-h-9 items-center justify-center rounded-full border border-border bg-surface px-4 py-1.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-60"
         >
-          Select Resume
+          {hasResume ? "Replace PDF" : "Select PDF"}
         </button>
 
         {uploadError && (
@@ -206,62 +223,46 @@ export function ResumeSection({ existingResumeUrl }: Props) {
         )}
         {uploadSuccess && (
           <p className="mt-3 text-sm text-success">
-            Resume uploaded! Click &ldquo;Auto-fill Profile from Resume&rdquo;
-            below to fill in your details automatically.
+            Resume uploaded! Tap &ldquo;Auto-fill Profile from Resume&rdquo;
+            below.
           </p>
         )}
       </div>
 
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-        {hasResume && (
-          <button
-            type="button"
-            disabled={isExtracting}
-            onClick={handleAutoFill}
-            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
-          >
-            {isExtracting ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Extracting profile...
-              </>
-            ) : (
-              <>
-                <Sparkles className="h-4 w-4" />
-                Auto-fill Profile from Resume
-              </>
-            )}
-          </button>
-        )}
-
+      {hasResume && (
         <button
           type="button"
-          disabled={isGenerating}
-          onClick={handleGenerate}
-          className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-60"
+          disabled={isExtracting}
+          onClick={handleAutoFill}
+          className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
         >
-          {isGenerating ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+          {isExtracting ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Extracting profile...
+            </>
           ) : (
-            <FileText className="h-4 w-4 text-accent" />
+            <>
+              <Sparkles className="h-4 w-4" />
+              Auto-fill Profile from Resume
+            </>
           )}
-          Generate Base Resume PDF
         </button>
-      </div>
+      )}
 
       {extractError && (
-        <p className="mt-2 text-sm text-error">{extractError}</p>
+        <p className="mt-2.5 text-sm text-error">{extractError}</p>
       )}
       {extractSuccess && (
-        <p className="mt-2 text-sm text-success">
-          Profile auto-filled from your resume! Review your details below.
+        <p className="mt-2.5 text-sm text-success">
+          Profile auto-filled from your resume! Review your essentials below.
         </p>
       )}
       {generateError && (
-        <p className="mt-2 text-sm text-error">{generateError}</p>
+        <p className="mt-2.5 text-sm text-error">{generateError}</p>
       )}
       {generateSuccess && (
-        <p className="mt-2 text-sm text-success">
+        <p className="mt-2.5 text-sm text-success">
           Base resume PDF generated and saved.
         </p>
       )}

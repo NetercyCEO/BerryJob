@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Loader2, Plus, Trash2, X } from "lucide-react";
+import { ChevronDown, Loader2, Plus, Trash2, X } from "lucide-react";
 
 import { saveProfile, type WorkExperienceEntry } from "@/actions/profile";
+import { triggerNavFeedback, triggerSuccessFeedback } from "@/lib/feedback";
 import type { EducationTrack, Profile } from "@/types";
 
 type Props = {
@@ -58,7 +59,7 @@ const REMOTE_OPTIONS = ["Any", "Remote Only", "Hybrid", "On-site"];
 const TONE_OPTIONS = ["Professional", "Warm & Direct", "Concise", "Enthusiastic"];
 
 const inputClass =
-  "w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent";
+  "w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent";
 const labelClass =
   "text-xs font-medium uppercase tracking-wide text-text-secondary";
 
@@ -111,7 +112,7 @@ function TagInput({
         <button
           type="button"
           onClick={addTag}
-          className="inline-flex min-h-9 flex-shrink-0 items-center justify-center rounded-lg border border-border bg-surface px-3.5 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary"
+          className="inline-flex min-h-10 flex-shrink-0 items-center justify-center rounded-xl border border-border bg-surface px-3.5 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary"
         >
           Add
         </button>
@@ -208,6 +209,11 @@ export function ProfileForm({ profile }: Props) {
   const [success, setSuccess] = useState(false);
   const [isPending, startTransition] = useTransition();
 
+  const filledRolesCount = workEntries.filter(
+    (entry) => entry.company.trim() || entry.title.trim(),
+  ).length;
+  const educationSummary = [degree, institution].filter(Boolean).join(" · ");
+
   function updateWorkEntry(
     index: number,
     patch: Partial<WorkExperienceEntry>,
@@ -254,6 +260,7 @@ export function ProfileForm({ profile }: Props) {
       }
 
       setSuccess(true);
+      triggerSuccessFeedback();
     });
   }
 
@@ -262,22 +269,18 @@ export function ProfileForm({ profile }: Props) {
       onSubmit={handleSubmit}
       className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card"
     >
-      <div className="border-b border-border px-6 py-5">
+      <div className="border-b border-border px-5 py-5 sm:px-6">
         <h2 className="text-base font-semibold leading-6 text-text-primary">
-          Profile Information
+          Your Essentials
         </h2>
         <p className="mt-0.5 text-sm text-text-secondary">
-          Used for Netherlands job matching, MBO internship eligibility checks,
-          and AI resume tailoring.
+          Just the basics needed to match you with Dutch roles &amp; internships.
         </p>
       </div>
 
-      <div className="space-y-8 p-6">
-        {/* Personal Info */}
-        <section className="space-y-4">
-          <h3 className="text-sm font-semibold text-text-primary">
-            Personal Info
-          </h3>
+      <div className="space-y-6 p-5 sm:p-6">
+        {/* Always-Visible Essentials */}
+        <section className="space-y-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="fullName" className={labelClass}>
@@ -289,33 +292,6 @@ export function ProfileForm({ profile }: Props) {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Jan de Vries"
-                className={inputClass}
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="email" className={labelClass}>
-                Email
-              </label>
-              <input
-                id="email"
-                type="email"
-                value={profile?.email ?? ""}
-                disabled
-                className={`${inputClass} bg-surface-secondary text-text-muted`}
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="phone" className={labelClass}>
-                Phone Number
-              </label>
-              <input
-                id="phone"
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+31 6 1234 5678"
                 className={inputClass}
               />
             </div>
@@ -335,98 +311,15 @@ export function ProfileForm({ profile }: Props) {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="portfolioUrl" className={labelClass}>
-                Portfolio / GitHub URL
-              </label>
-              <input
-                id="portfolioUrl"
-                type="text"
-                inputMode="url"
-                value={portfolioUrl}
-                onChange={(e) => setPortfolioUrl(e.target.value)}
-                onBlur={() => {
-                  const trimmed = portfolioUrl.trim();
-                  if (trimmed && !/^https?:\/\//i.test(trimmed)) {
-                    setPortfolioUrl(`https://${trimmed}`);
-                  }
-                }}
-                placeholder="github.com/username or https://your-site.com"
-                className={inputClass}
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="workAuth" className={labelClass}>
-                Work Authorization (NL / EU)
-              </label>
-              <select
-                id="workAuth"
-                value={workAuth}
-                onChange={(e) => setWorkAuth(e.target.value)}
-                className={inputClass}
-              >
-                <option value="">Select authorization...</option>
-                {WORK_AUTH_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </section>
-
-        {/* Professional Info */}
-        <section className="space-y-4 border-t border-border pt-8">
-          <h3 className="text-sm font-semibold text-text-primary">
-            Professional Info &amp; Netherlands Track
-          </h3>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="flex flex-col gap-1.5 sm:col-span-2">
               <label htmlFor="currentTitle" className={labelClass}>
-                Current Job Title
+                Current Role or Study
               </label>
               <input
                 id="currentTitle"
                 type="text"
                 value={currentTitle}
                 onChange={(e) => setCurrentTitle(e.target.value)}
-                placeholder="Software Developer Student"
-                className={inputClass}
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="experienceLevel" className={labelClass}>
-                Experience Level
-              </label>
-              <select
-                id="experienceLevel"
-                value={experienceLevel}
-                onChange={(e) => setExperienceLevel(e.target.value)}
-                className={inputClass}
-              >
-                <option value="">Select level...</option>
-                {EXPERIENCE_LEVELS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="yearsExperience" className={labelClass}>
-                Years of Experience
-              </label>
-              <input
-                id="yearsExperience"
-                type="number"
-                min={0}
-                max={60}
-                value={yearsExperience}
-                onChange={(e) => setYearsExperience(e.target.value)}
-                placeholder="0"
+                placeholder="Marketing Student"
                 className={inputClass}
               />
             </div>
@@ -451,313 +344,451 @@ export function ProfileForm({ profile }: Props) {
                 ))}
               </select>
             </div>
-
-            <div className="flex items-end sm:col-span-3">
-              <label className="inline-flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-surface-secondary px-3.5 py-2 text-sm font-medium text-text-primary">
-                <input
-                  type="checkbox"
-                  checked={seekingInternship}
-                  onChange={(e) => setSeekingInternship(e.target.checked)}
-                  className="h-4 w-4 rounded border-border accent-[var(--color-accent)]"
-                />
-                Looking for an internship (Stage) — enables MBO internship
-                matching by default
-              </label>
-            </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <TagInput
-              id="skills"
-              label="Skills"
-              tags={skills}
-              placeholder="Add a skill (e.g. TypeScript, SQL)"
-              onChange={setSkills}
-            />
-            <TagInput
-              id="industries"
-              label="Industries"
-              tags={industries}
-              placeholder="Add an industry (e.g. Logistics, Tech)"
-              onChange={setIndustries}
-            />
-          </div>
-        </section>
+          <button
+            type="button"
+            aria-pressed={seekingInternship}
+            onClick={() => {
+              triggerNavFeedback();
+              setSeekingInternship((prev) => !prev);
+            }}
+            className={`inline-flex min-h-10 w-full items-center justify-center rounded-full border px-4 py-2 text-sm font-medium transition-colors sm:w-auto ${
+              seekingInternship
+                ? "border-accent/40 bg-accent-light text-accent"
+                : "border-border bg-surface-secondary text-text-secondary hover:text-text-primary"
+            }`}
+          >
+            {seekingInternship ? "✓ " : ""}Looking for an internship (Stage)
+          </button>
 
-        {/* Work Experience */}
-        <section className="space-y-4 border-t border-border pt-8">
-          <div className="flex items-center justify-between gap-4">
-            <h3 className="text-sm font-semibold text-text-primary">
-              Work Experience (up to 3 roles)
-            </h3>
-            {workEntries.length < 3 && (
-              <button
-                type="button"
-                onClick={() =>
-                  setWorkEntries((prev) => [...prev, defaultWorkEntry()])
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Add Role
-              </button>
-            )}
-          </div>
-
-          <div className="space-y-4">
-            {workEntries.map((entry, idx) => (
-              <div
-                key={idx}
-                className="space-y-4 rounded-xl border border-border bg-surface-secondary p-4"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
-                    Role {idx + 1}
-                  </span>
-                  {workEntries.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setWorkEntries((prev) =>
-                          prev.filter((_, i) => i !== idx),
-                        )
-                      }
-                      className="inline-flex items-center gap-1 text-xs font-medium text-text-muted hover:text-error"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Remove
-                    </button>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="flex flex-col gap-1.5">
-                    <label className={labelClass}>Company Name</label>
-                    <input
-                      type="text"
-                      value={entry.company}
-                      onChange={(e) =>
-                        updateWorkEntry(idx, { company: e.target.value })
-                      }
-                      placeholder="Coolblue"
-                      className={inputClass}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label className={labelClass}>Job Title</label>
-                    <input
-                      type="text"
-                      value={entry.title}
-                      onChange={(e) =>
-                        updateWorkEntry(idx, { title: e.target.value })
-                      }
-                      placeholder="IT Support Intern"
-                      className={inputClass}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label className={labelClass}>Start Date</label>
-                    <input
-                      type="text"
-                      value={entry.start_date}
-                      onChange={(e) =>
-                        updateWorkEntry(idx, { start_date: e.target.value })
-                      }
-                      placeholder="Sep 2024"
-                      className={inputClass}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label className={labelClass}>End Date</label>
-                    <input
-                      type="text"
-                      disabled={entry.is_current}
-                      value={entry.is_current ? "" : entry.end_date}
-                      onChange={(e) =>
-                        updateWorkEntry(idx, { end_date: e.target.value })
-                      }
-                      placeholder={entry.is_current ? "Present" : "Jun 2025"}
-                      className={`${inputClass} ${entry.is_current ? "bg-surface-tertiary text-text-muted" : ""}`}
-                    />
-                  </div>
-                </div>
-
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-text-secondary">
-                  <input
-                    type="checkbox"
-                    checked={entry.is_current}
-                    onChange={(e) =>
-                      updateWorkEntry(idx, { is_current: e.target.checked })
-                    }
-                    className="h-4 w-4 rounded border-border accent-[var(--color-accent)]"
-                  />
-                  Currently working here
-                </label>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className={labelClass}>Key Responsibilities</label>
-                  <textarea
-                    rows={3}
-                    value={entry.responsibilities}
-                    onChange={(e) =>
-                      updateWorkEntry(idx, { responsibilities: e.target.value })
-                    }
-                    placeholder="Summarize your tasks, projects, and results..."
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Education */}
-        <section className="space-y-4 border-t border-border pt-8">
-          <h3 className="text-sm font-semibold text-text-primary">Education</h3>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="degree" className={labelClass}>
-                Highest Degree
-              </label>
-              <select
-                id="degree"
-                value={degree}
-                onChange={(e) => setDegree(e.target.value)}
-                className={inputClass}
-              >
-                <option value="">Select degree...</option>
-                {DEGREE_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="fieldOfStudy" className={labelClass}>
-                Field of Study
-              </label>
-              <input
-                id="fieldOfStudy"
-                type="text"
-                value={fieldOfStudy}
-                onChange={(e) => setFieldOfStudy(e.target.value)}
-                placeholder="Software Development"
-                className={inputClass}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="institution" className={labelClass}>
-                Institution Name
-              </label>
-              <input
-                id="institution"
-                type="text"
-                value={institution}
-                onChange={(e) => setInstitution(e.target.value)}
-                placeholder="ROC van Amsterdam"
-                className={inputClass}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="graduationYear" className={labelClass}>
-                Graduation Year
-              </label>
-              <input
-                id="graduationYear"
-                type="text"
-                value={graduationYear}
-                onChange={(e) => setGraduationYear(e.target.value)}
-                placeholder="2027"
-                className={inputClass}
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Job Preferences */}
-        <section className="space-y-4 border-t border-border pt-8">
-          <h3 className="text-sm font-semibold text-text-primary">
-            Job Preferences
-          </h3>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4">
             <TagInput
               id="jobTitlesSeeking"
               label="Job Titles Seeking"
               tags={jobTitlesSeeking}
-              placeholder="e.g. Frontend Developer, IT Stage"
-              helper="Automatically synced to the job title input on Find Jobs."
+              placeholder="e.g. Marketing Stage, Frontend Developer"
+              helper="Shown as quick suggestions on Find Jobs."
               onChange={setJobTitlesSeeking}
             />
             <TagInput
-              id="preferredLocations"
-              label="Preferred Locations (NL)"
-              tags={preferredLocations}
-              placeholder="e.g. Amsterdam, Utrecht, Rotterdam"
-              onChange={setPreferredLocations}
+              id="skills"
+              label="Skills"
+              tags={skills}
+              placeholder="Add a skill (e.g. Social Media, TypeScript)"
+              onChange={setSkills}
             />
           </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="remotePreference" className={labelClass}>
-                Remote Preference
-              </label>
-              <select
-                id="remotePreference"
-                value={remotePreference}
-                onChange={(e) => setRemotePreference(e.target.value)}
-                className={inputClass}
-              >
-                <option value="">Select preference...</option>
-                {REMOTE_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="salaryExpectation" className={labelClass}>
-                Salary / Stage Stipend Expectation
-              </label>
-              <input
-                id="salaryExpectation"
-                type="text"
-                value={salaryExpectation}
-                onChange={(e) => setSalaryExpectation(e.target.value)}
-                placeholder="€500/mo stage or €3200/mo"
-                className={inputClass}
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="coverLetterTone" className={labelClass}>
-                Cover Letter Tone
-              </label>
-              <select
-                id="coverLetterTone"
-                value={coverLetterTone}
-                onChange={(e) => setCoverLetterTone(e.target.value)}
-                className={inputClass}
-              >
-                {TONE_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
         </section>
+
+        {/* Collapsible Optional Drawers */}
+        <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface-secondary/50">
+          {/* Drawer 1: Work Experience */}
+          <details className="group">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary [&::-webkit-details-marker]:hidden">
+              <span>Work Experience</span>
+              <span className="flex items-center gap-2 text-xs font-normal text-text-muted">
+                {filledRolesCount > 0
+                  ? `${filledRolesCount} ${filledRolesCount === 1 ? "role" : "roles"}`
+                  : "Optional"}
+                <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
+              </span>
+            </summary>
+
+            <div className="space-y-4 border-t border-border bg-surface p-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs text-text-muted">
+                  Add up to 3 recent roles or internships.
+                </p>
+                {workEntries.length < 3 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setWorkEntries((prev) => [...prev, defaultWorkEntry()])
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Add Role
+                  </button>
+                )}
+              </div>
+
+              {workEntries.map((entry, idx) => (
+                <div
+                  key={idx}
+                  className="space-y-4 rounded-xl border border-border bg-surface-secondary p-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+                      Role {idx + 1}
+                    </span>
+                    {workEntries.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setWorkEntries((prev) =>
+                            prev.filter((_, i) => i !== idx),
+                          )
+                        }
+                        className="inline-flex items-center gap-1 text-xs font-medium text-text-muted hover:text-error"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Remove
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1.5">
+                      <label className={labelClass}>Company Name</label>
+                      <input
+                        type="text"
+                        value={entry.company}
+                        onChange={(e) =>
+                          updateWorkEntry(idx, { company: e.target.value })
+                        }
+                        placeholder="Coolblue"
+                        className={inputClass}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <label className={labelClass}>Job Title</label>
+                      <input
+                        type="text"
+                        value={entry.title}
+                        onChange={(e) =>
+                          updateWorkEntry(idx, { title: e.target.value })
+                        }
+                        placeholder="IT Support Intern"
+                        className={inputClass}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <label className={labelClass}>Start Date</label>
+                      <input
+                        type="text"
+                        value={entry.start_date}
+                        onChange={(e) =>
+                          updateWorkEntry(idx, { start_date: e.target.value })
+                        }
+                        placeholder="Sep 2024"
+                        className={inputClass}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <label className={labelClass}>End Date</label>
+                      <input
+                        type="text"
+                        disabled={entry.is_current}
+                        value={entry.is_current ? "" : entry.end_date}
+                        onChange={(e) =>
+                          updateWorkEntry(idx, { end_date: e.target.value })
+                        }
+                        placeholder={entry.is_current ? "Present" : "Jun 2025"}
+                        className={`${inputClass} ${entry.is_current ? "bg-surface-tertiary text-text-muted" : ""}`}
+                      />
+                    </div>
+                  </div>
+
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-text-secondary">
+                    <input
+                      type="checkbox"
+                      checked={entry.is_current}
+                      onChange={(e) =>
+                        updateWorkEntry(idx, { is_current: e.target.checked })
+                      }
+                      className="h-4 w-4 rounded border-border accent-[var(--color-accent)]"
+                    />
+                    Currently working here
+                  </label>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label className={labelClass}>Key Responsibilities</label>
+                    <textarea
+                      rows={3}
+                      value={entry.responsibilities}
+                      onChange={(e) =>
+                        updateWorkEntry(idx, {
+                          responsibilities: e.target.value,
+                        })
+                      }
+                      placeholder="Summarize your tasks, projects, and results..."
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </details>
+
+          {/* Drawer 2: Education */}
+          <details className="group">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary [&::-webkit-details-marker]:hidden">
+              <span>Education</span>
+              <span className="flex max-w-[55%] items-center gap-2 text-xs font-normal text-text-muted">
+                <span className="truncate">
+                  {educationSummary || "Optional"}
+                </span>
+                <ChevronDown className="h-4 w-4 flex-shrink-0 transition-transform group-open:rotate-180" />
+              </span>
+            </summary>
+
+            <div className="grid grid-cols-1 gap-4 border-t border-border bg-surface p-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="degree" className={labelClass}>
+                  Highest Degree
+                </label>
+                <select
+                  id="degree"
+                  value={degree}
+                  onChange={(e) => setDegree(e.target.value)}
+                  className={inputClass}
+                >
+                  <option value="">Select degree...</option>
+                  {DEGREE_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="fieldOfStudy" className={labelClass}>
+                  Field of Study
+                </label>
+                <input
+                  id="fieldOfStudy"
+                  type="text"
+                  value={fieldOfStudy}
+                  onChange={(e) => setFieldOfStudy(e.target.value)}
+                  placeholder="Software Development"
+                  className={inputClass}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="institution" className={labelClass}>
+                  Institution Name
+                </label>
+                <input
+                  id="institution"
+                  type="text"
+                  value={institution}
+                  onChange={(e) => setInstitution(e.target.value)}
+                  placeholder="ROC van Amsterdam"
+                  className={inputClass}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="graduationYear" className={labelClass}>
+                  Graduation Year
+                </label>
+                <input
+                  id="graduationYear"
+                  type="text"
+                  value={graduationYear}
+                  onChange={(e) => setGraduationYear(e.target.value)}
+                  placeholder="2027"
+                  className={inputClass}
+                />
+              </div>
+            </div>
+          </details>
+
+          {/* Drawer 3: Contact & Preferences */}
+          <details className="group">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary [&::-webkit-details-marker]:hidden">
+              <span>Contact &amp; Preferences</span>
+              <span className="flex items-center gap-2 text-xs font-normal text-text-muted">
+                Phone, link, salary &amp; tone
+                <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
+              </span>
+            </summary>
+
+            <div className="space-y-4 border-t border-border bg-surface p-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="email" className={labelClass}>
+                    Email
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    value={profile?.email ?? ""}
+                    disabled
+                    className={`${inputClass} bg-surface-secondary text-text-muted`}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="phone" className={labelClass}>
+                    Phone Number
+                  </label>
+                  <input
+                    id="phone"
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+31 6 1234 5678"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="portfolioUrl" className={labelClass}>
+                    Portfolio / Website URL
+                  </label>
+                  <input
+                    id="portfolioUrl"
+                    type="text"
+                    inputMode="url"
+                    value={portfolioUrl}
+                    onChange={(e) => setPortfolioUrl(e.target.value)}
+                    onBlur={() => {
+                      const trimmed = portfolioUrl.trim();
+                      if (trimmed && !/^https?:\/\//i.test(trimmed)) {
+                        setPortfolioUrl(`https://${trimmed}`);
+                      }
+                    }}
+                    placeholder="github.com/username or https://your-site.com"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="workAuth" className={labelClass}>
+                    Work Authorization (NL / EU)
+                  </label>
+                  <select
+                    id="workAuth"
+                    value={workAuth}
+                    onChange={(e) => setWorkAuth(e.target.value)}
+                    className={inputClass}
+                  >
+                    <option value="">Select authorization...</option>
+                    {WORK_AUTH_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="experienceLevel" className={labelClass}>
+                    Experience Level
+                  </label>
+                  <select
+                    id="experienceLevel"
+                    value={experienceLevel}
+                    onChange={(e) => setExperienceLevel(e.target.value)}
+                    className={inputClass}
+                  >
+                    <option value="">Select level...</option>
+                    {EXPERIENCE_LEVELS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="yearsExperience" className={labelClass}>
+                    Years of Experience
+                  </label>
+                  <input
+                    id="yearsExperience"
+                    type="number"
+                    min={0}
+                    max={60}
+                    value={yearsExperience}
+                    onChange={(e) => setYearsExperience(e.target.value)}
+                    placeholder="0"
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <TagInput
+                  id="industries"
+                  label="Industries"
+                  tags={industries}
+                  placeholder="e.g. Logistics, Tech"
+                  onChange={setIndustries}
+                />
+                <TagInput
+                  id="preferredLocations"
+                  label="Preferred Locations (NL)"
+                  tags={preferredLocations}
+                  placeholder="e.g. Amsterdam, Utrecht"
+                  onChange={setPreferredLocations}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="remotePreference" className={labelClass}>
+                    Remote Preference
+                  </label>
+                  <select
+                    id="remotePreference"
+                    value={remotePreference}
+                    onChange={(e) => setRemotePreference(e.target.value)}
+                    className={inputClass}
+                  >
+                    <option value="">Select preference...</option>
+                    {REMOTE_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="salaryExpectation" className={labelClass}>
+                    Salary / Stage Stipend
+                  </label>
+                  <input
+                    id="salaryExpectation"
+                    type="text"
+                    value={salaryExpectation}
+                    onChange={(e) => setSalaryExpectation(e.target.value)}
+                    placeholder="€500/mo stage"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="coverLetterTone" className={labelClass}>
+                    Cover Letter Tone
+                  </label>
+                  <select
+                    id="coverLetterTone"
+                    value={coverLetterTone}
+                    onChange={(e) => setCoverLetterTone(e.target.value)}
+                    className={inputClass}
+                  >
+                    {TONE_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-border bg-surface-secondary px-6 py-4">
+      <div className="flex flex-col gap-3 border-t border-border bg-surface-secondary px-5 py-4 sm:px-6">
         <button
           type="submit"
           disabled={isPending}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
           Save Profile

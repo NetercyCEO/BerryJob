@@ -1,17 +1,23 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import {
-  CheckCircle2,
-  Loader2,
-  Lock,
-  Mail,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { CheckCircle2, Loader2, Lock, Mail } from "lucide-react";
 
+import { Logo } from "@/components/layout/Logo";
+import { triggerNavFeedback } from "@/lib/feedback";
 import { createClient } from "@/lib/supabase/client";
+
+const CocoaJar3D = dynamic(
+  () => import("@/components/3d/CocoaJar3D").then((m) => m.CocoaJar3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="mx-auto h-[240px] w-full max-w-[320px] sm:h-[280px]" />
+    ),
+  },
+);
 
 type AuthMode = "signin" | "signup" | "magic";
 
@@ -27,7 +33,7 @@ type Props = {
 };
 
 const inputClass =
-  "w-full rounded-lg border border-border bg-surface py-2.5 pl-10 pr-3 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent";
+  "w-full rounded-xl border border-border bg-surface py-2.5 pl-10 pr-3 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent";
 
 export function LoginCard({ error, next }: Props) {
   const router = useRouter();
@@ -49,6 +55,7 @@ export function LoginCard({ error, next }: Props) {
   }
 
   function switchMode(nextMode: AuthMode) {
+    triggerNavFeedback();
     setMode(nextMode);
     setFormError(null);
     setSuccessMessage(null);
@@ -56,6 +63,7 @@ export function LoginCard({ error, next }: Props) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    triggerNavFeedback();
     setFormError(null);
     setSuccessMessage(null);
 
@@ -130,39 +138,28 @@ export function LoginCard({ error, next }: Props) {
   }
 
   return (
-    <section className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-[1440px] items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-      <div className="grid w-full max-w-5xl overflow-hidden rounded-[24px] border border-border bg-surface shadow-card lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="landing-hero-glow flex min-h-[420px] flex-col justify-between border-b border-border p-8 sm:p-10 lg:border-b-0 lg:border-r">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-text-secondary">
-              <ShieldCheck aria-hidden="true" className="h-4 w-4 text-accent" />
-              Made for your NL job search
-            </div>
-            <h1 className="font-display mt-8 max-w-xl text-[clamp(2.4rem,4.8vw,4.2rem)] font-medium leading-[0.96] tracking-[-0.03em] text-text-darkest">
-              Sign in and let BerryJob do the{" "}
-              <em className="italic-accent text-accent">heavy lifting.</em>
-            </h1>
-            <p className="mt-6 max-w-lg text-base leading-7 text-text-secondary">
-              Discover Netherlands jobs and MBO-eligible internships, research
-              companies, generate tailored PDF resumes, and manage your Kanban
-              tracker — all inside BerryJob.
+    <section className="mx-auto flex min-h-[100svh] max-w-5xl items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
+      <div className="grid w-full overflow-hidden rounded-[24px] border border-border bg-surface shadow-card lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="landing-hero-glow flex flex-col items-center justify-between gap-4 border-b border-border p-6 text-center sm:p-10 lg:border-b-0 lg:border-r">
+          <div className="flex w-full items-center justify-start">
+            <Logo href="/" />
+          </div>
+
+          <div className="my-2 w-full">
+            <CocoaJar3D />
+            <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.16em] text-text-muted">
+              Tap the jar
             </p>
           </div>
 
-          <div className="mt-8 flex items-start gap-3 rounded-xl border border-border bg-surface p-4">
-            <Sparkles className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
-            <p className="text-xs leading-5 text-text-secondary">
-              <span className="font-semibold text-text-primary">
-                Built-in AI Assistant:
-              </span>{" "}
-              No setup or API keys needed — just sign in, upload your resume,
-              and find matching Dutch jobs &amp; MBO internships.
-            </p>
-          </div>
+          <h1 className="font-display max-w-sm text-2xl font-medium leading-tight tracking-[-0.02em] text-text-darkest sm:text-3xl">
+            Your calm space for Dutch roles &amp;{" "}
+            <em className="italic-accent text-accent">internships.</em>
+          </h1>
         </div>
 
-        <div className="flex flex-col justify-center p-8 sm:p-10">
-          <h2 className="text-3xl font-semibold leading-9 text-text-primary">
+        <div className="flex flex-col justify-center p-6 sm:p-10">
+          <h2 className="text-2xl font-semibold leading-8 text-text-primary sm:text-3xl sm:leading-9">
             {mode === "signin"
               ? "Welcome back"
               : mode === "signup"
@@ -203,7 +200,7 @@ export function LoginCard({ error, next }: Props) {
           {formError && (
             <div
               role="alert"
-              className="mt-5 rounded-lg border border-error bg-surface-secondary px-4 py-3 text-sm text-error"
+              className="mt-5 rounded-xl border border-error bg-surface-secondary px-4 py-3 text-sm text-error"
             >
               {formError}
             </div>
@@ -212,7 +209,7 @@ export function LoginCard({ error, next }: Props) {
           {successMessage && (
             <div
               role="status"
-              className="mt-5 flex items-start gap-2 rounded-lg border border-success-light bg-success-lightest px-4 py-3 text-sm text-success-foreground"
+              className="mt-5 flex items-start gap-2 rounded-xl border border-success-light bg-success-lightest px-4 py-3 text-sm text-success-foreground"
             >
               <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0" />
               <span>{successMessage}</span>
@@ -272,7 +269,7 @@ export function LoginCard({ error, next }: Props) {
             <button
               type="submit"
               disabled={isLoading}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
             >
               {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
               {mode === "signin"
