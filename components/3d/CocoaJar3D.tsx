@@ -62,66 +62,94 @@ function createJarShadowMaterial() {
 
 function createLabelTexture(): THREE.CanvasTexture | null {
   const w = 1024;
-  const h = 384;
+  const h = 440;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  // Satin porcelain ivory label background
-  ctx.fillStyle = "#fdf9f6";
+  // Satin white/ivory label background
+  ctx.fillStyle = "#fffcf9";
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle top and bottom hairline rules
-  ctx.fillStyle = "#dfd2cb";
-  ctx.fillRect(0, 26, w, 3);
-  ctx.fillRect(0, h - 29, w, 3);
+  // Subtle top and bottom border bands
+  ctx.fillStyle = "#e6d8d0";
+  ctx.fillRect(0, 22, w, 4);
+  ctx.fillRect(0, h - 26, w, 4);
 
-  // Center front brand lockup (duplicated cleanly around label seam)
-  const drawLockup = (cx: number) => {
-    // Little berry emblem
-    ctx.fillStyle = "#b8295e";
-    ctx.beginPath();
-    ctx.arc(cx - 10, 96, 13, 0, Math.PI * 2);
-    ctx.arc(cx + 10, 96, 13, 0, Math.PI * 2);
-    ctx.arc(cx, 113, 14, 0, Math.PI * 2);
-    ctx.fill();
+  const cx = w * 0.5;
 
-    ctx.fillStyle = "#4e8765";
-    ctx.beginPath();
-    ctx.ellipse(cx - 9, 77, 10, 5, -0.45, 0, Math.PI * 2);
-    ctx.ellipse(cx + 9, 77, 10, 5, 0.45, 0, Math.PI * 2);
-    ctx.fill();
+  // Cute minimal toast + hazelnut-cocoa swirl + berry motif below wordmark
+  ctx.save();
+  // Golden brioche toast silhouette
+  ctx.fillStyle = "#e5b178";
+  ctx.beginPath();
+  ctx.roundRect(cx - 104, 240, 208, 92, [42, 42, 22, 22]);
+  ctx.fill();
+  ctx.strokeStyle = "#c98b4e";
+  ctx.lineWidth = 5;
+  ctx.stroke();
 
-    // Wordmark echoing iconic hazelnut-jar contrast (espresso + berry)
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = "700 84px Georgia, serif";
-    const leftText = "b";
-    const restText = "erry";
-    const leftW = ctx.measureText(leftText).width;
-    const restW = ctx.measureText(restText).width;
-    const startX = cx - (leftW + restW) / 2;
+  // Inner soft crumb highlight
+  ctx.fillStyle = "#f4cfa0";
+  ctx.beginPath();
+  ctx.roundRect(cx - 90, 252, 180, 68, [34, 34, 16, 16]);
+  ctx.fill();
 
-    ctx.fillStyle = "#1f1716";
-    ctx.textAlign = "left";
-    ctx.fillText(leftText, startX, 198);
-    ctx.fillStyle = "#b8295e";
-    ctx.fillText(restText, startX + leftW, 198);
+  // Smooth glossy cocoa swirl wave on top
+  ctx.fillStyle = "#4b2618";
+  ctx.beginPath();
+  ctx.moveTo(cx - 88, 286);
+  ctx.bezierCurveTo(cx - 42, 246, cx + 18, 246, cx + 88, 278);
+  ctx.bezierCurveTo(cx + 62, 314, cx - 22, 322, cx - 88, 286);
+  ctx.closePath();
+  ctx.fill();
 
-    // Subtle subtitle
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#6d5f5b";
-    ctx.font = "600 22px system-ui, sans-serif";
-    ctx.fillText("HAZELNUT  ·  NL CAREERS", cx, 268);
+  // Subtle glossy highlight on cocoa swirl
+  ctx.strokeStyle = "rgba(255, 228, 205, 0.35)";
+  ctx.lineWidth = 6;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(cx - 46, 274);
+  ctx.quadraticCurveTo(cx + 2, 256, cx + 44, 270);
+  ctx.stroke();
 
-    // Thin decorative underline
-    ctx.fillStyle = "#b8295e";
-    ctx.fillRect(cx - 48, 294, 96, 3);
-  };
+  // Two tiny ruby berries + mint leaf accent on the right of the toast
+  ctx.fillStyle = "#4e8765";
+  ctx.beginPath();
+  ctx.ellipse(cx + 88, 242, 16, 8, -0.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#c41e4a";
+  ctx.beginPath();
+  ctx.arc(cx + 76, 260, 14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#9c163a";
+  ctx.beginPath();
+  ctx.arc(cx + 96, 268, 12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 
-  drawLockup(w * 0.5);
+  // Bold Nutella-inspired front wordmark: espresso "b" + velvet berry-red "erry"
+  ctx.textBaseline = "middle";
+  ctx.font = "800 118px 'Plus Jakarta Sans', system-ui, sans-serif";
+  const leftText = "b";
+  const restText = "erry";
+  const leftW = ctx.measureText(leftText).width;
+  const restW = ctx.measureText(restText).width;
+  const startX = cx - (leftW + restW) / 2;
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#1a1211";
+  ctx.fillText(leftText, startX, 152);
+  ctx.fillStyle = "#c41e4a";
+  ctx.fillText(restText, startX + leftW, 152);
+
+  // Subtle subtitle at bottom
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#6d5f5b";
+  ctx.font = "600 22px 'Plus Jakarta Sans', system-ui, sans-serif";
+  ctx.fillText("HAZELNUT  ·  BERRY  ·  NL", cx, 372);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -137,14 +165,42 @@ function CocoaJarFallback() {
       aria-hidden="true"
     >
       <ellipse cx="110" cy="196" rx="56" ry="9" fill="#dfd2cb" />
-      <rect x="66" y="34" width="88" height="28" rx="7" fill="#fdf9f6" stroke="#dfd2cb" strokeWidth="2" />
-      <path d="M58 70 C58 60, 162 60, 162 70 L166 174 C166 188, 54 188, 54 174 Z" fill="#4e2e22" />
-      <rect x="55" y="96" width="110" height="62" rx="4" fill="#fdf9f6" />
-      <text x="110" y="131" textAnchor="middle" fontFamily="Georgia, serif" fontWeight="700" fontSize="26" fill="#1f1716">
-        b<tspan fill="#b8295e">erry</tspan>
+      <rect
+        x="66"
+        y="34"
+        width="88"
+        height="28"
+        rx="7"
+        fill="#fffcf9"
+        stroke="#dfd2cb"
+        strokeWidth="2"
+      />
+      <path
+        d="M58 70 C58 60, 162 60, 162 70 L166 174 C166 188, 54 188, 54 174 Z"
+        fill="#4e2e22"
+      />
+      <rect x="55" y="96" width="110" height="62" rx="4" fill="#fffcf9" />
+      <text
+        x="110"
+        y="131"
+        textAnchor="middle"
+        fontFamily="system-ui, sans-serif"
+        fontWeight="800"
+        fontSize="28"
+        fill="#1a1211"
+      >
+        b<tspan fill="#c41e4a">erry</tspan>
       </text>
-      <text x="110" y="148" textAnchor="middle" fontFamily="system-ui, sans-serif" fontSize="8" fill="#6d5f5b" letterSpacing="1.5">
-        NL CAREERS
+      <text
+        x="110"
+        y="149"
+        textAnchor="middle"
+        fontFamily="system-ui, sans-serif"
+        fontSize="8"
+        fill="#6d5f5b"
+        letterSpacing="1.5"
+      >
+        HAZELNUT · BERRY
       </text>
     </svg>
   );
@@ -152,7 +208,8 @@ function CocoaJarFallback() {
 
 /**
  * Lightweight procedural Three.js + TSL Hazelnut Cocoa Jar sculpture
- * inspired by the Sketchfab Nutella jar aesthetic.
+ * inspired by the Sketchfab Nutella jar aesthetic with smooth oval profile
+ * and a centered front-facing label.
  */
 export function CocoaJar3D() {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -214,12 +271,12 @@ export function CocoaJar3D() {
 
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 40);
-        camera.position.set(0, 0.45, 5.4);
-        camera.lookAt(0, 0.05, 0);
+        camera.position.set(0, 0.42, 5.5);
+        camera.lookAt(0, 0.02, 0);
 
-        const hemi = new THREE.HemisphereLight("#fff7f2", "#ccb7ae", 1.85);
-        const key = new THREE.DirectionalLight("#fff3eb", 2.3);
-        key.position.set(3.2, 4.2, 3.8);
+        const hemi = new THREE.HemisphereLight("#fff7f2", "#ccb7ae", 1.9);
+        const key = new THREE.DirectionalLight("#fff3eb", 2.25);
+        key.position.set(2.8, 4.0, 4.2);
         const rim = new THREE.DirectionalLight("#f9c9df", 1.35);
         rim.position.set(-3.4, 1.8, -2.2);
         scene.add(hemi, key, rim);
@@ -241,19 +298,23 @@ export function CocoaJar3D() {
         const root = new THREE.Group();
         scene.add(root);
 
-        // Iconic rounded-shoulder jar profile
-        const jarPoints = [
+        // Smooth iconic rounded-shoulder jar profile (SplineCurve -> LatheGeometry)
+        const jarControlPoints = [
           new THREE.Vector2(0.0, -1.1),
-          new THREE.Vector2(0.76, -1.1),
-          new THREE.Vector2(0.92, -0.96),
-          new THREE.Vector2(0.96, -0.58),
-          new THREE.Vector2(0.96, 0.25),
+          new THREE.Vector2(0.72, -1.1),
+          new THREE.Vector2(0.9, -0.98),
+          new THREE.Vector2(0.96, -0.72),
+          new THREE.Vector2(0.96, -0.15),
+          new THREE.Vector2(0.96, 0.28),
           new THREE.Vector2(0.88, 0.56),
           new THREE.Vector2(0.68, 0.72),
           new THREE.Vector2(0.64, 0.86),
           new THREE.Vector2(0.0, 0.86),
         ];
-        const jarGeo = new THREE.LatheGeometry(jarPoints, 36);
+        const smoothCurve = new THREE.SplineCurve(jarControlPoints);
+        const smoothPoints = smoothCurve.getPoints(48);
+        const jarGeo = new THREE.LatheGeometry(smoothPoints, 64);
+
         const cocoaMat = new THREE.MeshStandardNodeMaterial({
           color: new THREE.Color("#49291e"),
           roughness: 0.22,
@@ -270,31 +331,34 @@ export function CocoaJar3D() {
           const f = pow(float(1.0).sub(ndotv), 3.0);
           return cocoaRim.mul(f).mul(uSheen);
         })();
+
         const jarMesh = new THREE.Mesh(jarGeo, cocoaMat);
+        jarMesh.scale.set(1.06, 1.0, 0.8);
         root.add(jarMesh);
         geometries.push(jarGeo);
         materials.push(cocoaMat);
 
-        // Wrapped satin ivory label
+        // Wrapped satin ivory label facing dead-center (+Z camera at rotation.y = 0)
         const labelTex = createLabelTexture();
         if (labelTex) textures.push(labelTex);
         const labelGeo = new THREE.CylinderGeometry(
           0.975,
           0.975,
-          0.86,
-          40,
+          0.98,
+          64,
           1,
           true,
         );
         const labelMat = new THREE.MeshStandardNodeMaterial({
           color: new THREE.Color("#ffffff"),
           map: labelTex ?? null,
-          roughness: 0.62,
+          roughness: 0.58,
           metalness: 0.0,
         });
         const labelMesh = new THREE.Mesh(labelGeo, labelMat);
         labelMesh.position.y = -0.18;
-        labelMesh.rotation.y = -Math.PI / 2;
+        labelMesh.rotation.y = 0;
+        labelMesh.scale.set(1.06, 1.0, 0.8);
         root.add(labelMesh);
         geometries.push(labelGeo);
         materials.push(labelMat);
@@ -302,7 +366,8 @@ export function CocoaJar3D() {
         // Porcelain-cream screw cap with molded ribs
         const capGroup = new THREE.Group();
         capGroup.position.y = 0.96;
-        const capGeo = new THREE.CylinderGeometry(0.7, 0.72, 0.34, 36);
+        capGroup.scale.set(1.02, 1.0, 0.86);
+        const capGeo = new THREE.CylinderGeometry(0.7, 0.72, 0.34, 48);
         const capMat = new THREE.MeshStandardNodeMaterial({
           color: new THREE.Color("#faf4ef"),
           roughness: 0.4,
@@ -317,7 +382,11 @@ export function CocoaJar3D() {
         const ribDummy = new THREE.Object3D();
         for (let i = 0; i < ribCount; i++) {
           const angle = (i / ribCount) * Math.PI * 2;
-          ribDummy.position.set(Math.cos(angle) * 0.7, 0, Math.sin(angle) * 0.7);
+          ribDummy.position.set(
+            Math.cos(angle) * 0.7,
+            0,
+            Math.sin(angle) * 0.7,
+          );
           ribDummy.rotation.y = -angle;
           ribDummy.updateMatrix();
           ribs.setMatrixAt(i, ribDummy.matrix);
@@ -368,12 +437,16 @@ export function CocoaJar3D() {
           targetRotY = 0;
         };
         wrap.addEventListener("pointermove", onPointerMove, { passive: true });
-        wrap.addEventListener("pointerleave", onPointerLeave, { passive: true });
+        wrap.addEventListener("pointerleave", onPointerLeave, {
+          passive: true,
+        });
 
         const resize = () => {
           const w = wrap.clientWidth || 300;
           const h = wrap.clientHeight || 280;
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.maxDpr));
+          renderer.setPixelRatio(
+            Math.min(window.devicePixelRatio || 1, profile.maxDpr),
+          );
           renderer.setSize(w, h, false);
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
@@ -400,13 +473,14 @@ export function CocoaJar3D() {
 
           // Playful lid pop & tilt
           capGroup.position.y = 0.96 + popEnergy * 0.22;
-          capGroup.rotation.z = Math.sin(popEnergy * Math.PI * 3.0) * popEnergy * 0.16;
+          capGroup.rotation.z =
+            Math.sin(popEnergy * Math.PI * 3.0) * popEnergy * 0.16;
 
           uSheen.value = 0.32 + popEnergy * 0.55;
           shadow.uPulse.value = popEnergy;
 
           const orbAngle = reducedMotion ? 0.8 : elapsed * 0.7;
-          const orbR = 1.28 + popEnergy * 0.28;
+          const orbR = 1.32 + popEnergy * 0.28;
           orb1.position.set(
             Math.cos(orbAngle) * orbR,
             0.3 + Math.sin(elapsed * 1.8) * 0.1,
