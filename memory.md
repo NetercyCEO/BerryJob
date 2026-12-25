@@ -11,6 +11,10 @@
   - `/login` (`app/(auth)/login/page.tsx`, `LoginCard.tsx`) is a serene `100svh` auth view with `<Logo href="/" />`, interactive **`CocoaJar3D`** (`Tap the jar`), and 1-line headline beside the Supabase Email Auth form.
   - `/profile` narrowed to `max-w-3xl`: calm progress strip (`ProfileAttentionBanner`, no orange warning chips), compact `Step 1 · Your CV` (`ResumeSection`, single berry `Auto-fill Profile from Resume` CTA + quiet `Generate PDF`), and `ProfileForm` split into always-visible **Your Essentials** + 3 closed-by-default collapsible `<details>` drawers (`Work Experience`, `Education`, `Contact & Preferences`).
   - `/find-jobs` narrowed to `max-w-5xl`: clean 1-row `SearchControls` with pill toggles, 1-tap quick-filter pills + expandable `More filters` panel in `JobFilters`, and dual-mode `JobsTable` (mobile tappable cards + airy 4-column desktop table hiding `MBO ?` and empty salaries).
+- **AI Job Summaries (No More Text Walls)**:
+  - `lib/gemini.ts` (`scoreJobsBatch` + `summarizeJobDescription`), `app/api/agent/find/route.ts`, and `POST /api/jobs/[id]/summarize` summarize every job posting into a 2–3 sentence overview (`about_company`) plus concise bullets (`responsibilities`, `requirements`, `nice_to_have`, `benefits`) with zero DB migrations.
+  - `lib/adzuna.ts` preserves paragraph breaks when stripping HTML from Adzuna JSON-LD descriptions.
+  - `JobDescription.tsx` renders the structured **Job Summary** card (auto-summarizing & caching legacy jobs once on view) with the cleaned original posting tucked in a collapsed `Read original full description` drawer.
 - **Minimal AI Quota Bar**: `GeminiUsageBar` shows `AI Quota` + berry progress bar + `XX% (left / 100)` + reset countdown, visible only on `/find-jobs*` and `/profile`.
   - Removed all Muse/MCP files (`app/api/mcp/route.ts`, `app/.well-known/oauth-protected-resource/route.ts`, `app/oauth/consent/page.tsx`, `OAuthConsentCard.tsx`, `MuseConnectorCard.tsx`, `CopyMusePromptButton.tsx`).
   - Deleted the Muse dynamic OAuth client and consent rows from Supabase (`flzgmwbzsmqtedivrryj` now has 0 rows in `auth.oauth_clients` and `auth.oauth_consents`).

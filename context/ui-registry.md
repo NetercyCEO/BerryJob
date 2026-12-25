@@ -95,6 +95,7 @@ File: `components/profile/ProfilePageClient.tsx`
 Files: `components/job-details/{JobActions,JobInfo,MatchScore,JobDescription,CompanyResearch,TailorResumeCard,ApplyOptionsCard}.tsx`
 - Centered narrow layout (`max-w-[820px]`), cards use `rounded-2xl border border-border bg-surface p-6 shadow-card`.
 - `CompanyResearch` (client component): 1-click **Research Company** / **Refresh Research** button calling `POST /api/jobs/[id]/research`, rendering all 9 dossier fields (`companyOverview`, `whyThisRole`, `techStack`, `yourEdge`, `gapsToAddress`, `culture`, `smartQuestions`, `interviewPrep`, `sources`).
+- `JobDescription` (client component): displays a clean **Job Summary** card (2–3 sentence English summary + structured `What you'll do`, `What they're looking for`, `Nice to have`, and `Perks & details` bullets), auto-summarizing legacy saved jobs once via `POST /api/jobs/[id]/summarize` and caching in Supabase (`about_company` + bullet columns), with the original full posting tucked inside a collapsed `Read original full description` drawer.
 - `TailorResumeCard`: 1-click **Tailor Resume & Cover Letter** button calling `POST /api/resume/tailor`, immediately populating the cover letter textarea, opening the tailored PDF, and displaying the tailored badge.
 - `ApplyOptionsCard`: primary 1-click **Search & Apply on Google ({company})** button (zero AI tokens), secondary **Open Adzuna Listing** link, plus Dutch job board quick-search pills (Google Jobs, Indeed NL, Nationale Vacaturebank, Jobbird, Werkzoeken.nl).
 

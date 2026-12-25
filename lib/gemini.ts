@@ -288,6 +288,10 @@ const jobScoreItemSchema = z.object({
   is_internship: z.boolean(),
   accepts_mbo: z.enum(["yes", "no", "unknown"]),
   mbo_notes: z.string(),
+  role_summary: z.string().default(""),
+  responsibilities: z.array(z.string()).default([]),
+  requirements: z.array(z.string()).default([]),
+  benefits: z.array(z.string()).default([]),
 });
 
 const batchScoreSchema = z.object({
@@ -321,13 +325,13 @@ export async function scoreJobsBatch(
     company: job.company.display_name,
     location: job.location.display_name,
     contract_type: job.contract_type ?? null,
-    description: (job.description ?? "").slice(0, 900),
+    description: (job.description ?? "").slice(0, 2200),
   }));
 
   const result = await generateStructuredJson({
     usageContext,
     systemInstruction:
-      "You evaluate Netherlands job listings (Dutch or English) against a candidate profile. Return one score entry per listing index. Be strict and realistic with match_score (0-100). Classify is_internship=true for Dutch stage, stagiair, meewerkstage, afstudeerstage, or intern/trainee internship roles. Classify accepts_mbo carefully: 'yes' if MBO / MBO-3 / MBO-4 / BOL / BBL / vmbo-mbo is mentioned or clearly welcome; 'no' only if explicitly HBO/WO only (e.g. 'HBO werk- en denkniveau vereist', 'minimaal HBO', 'bachelor/master required'); otherwise 'unknown'. Keep match_reason and mbo_notes concise (1-2 sentences each).",
+      "You evaluate Netherlands job listings (Dutch or English) against a candidate profile. Return one score entry per listing index. Be strict and realistic with match_score (0-100). Classify is_internship=true for Dutch stage, stagiair, meewerkstage, afstudeerstage, or intern/trainee internship roles. Classify accepts_mbo carefully: 'yes' if MBO / MBO-3 / MBO-4 / BOL / BBL / vmbo-mbo is mentioned or clearly welcome; 'no' only if explicitly HBO/WO only (e.g. 'HBO werk- en denkniveau vereist', 'minimaal HBO', 'bachelor/master required'); otherwise 'unknown'. Keep match_reason and mbo_notes concise (1-2 sentences each). Also summarize each listing in clear, friendly English (even if the source posting is Dutch) without inventing details: role_summary (2-3 crisp sentences explaining what the role is and who the team is), responsibilities (3-5 short scannable bullets, under ~14 words each, of what you will do), requirements (3-5 short scannable bullets including language or MBO/HBO level if stated), and benefits (0-4 short highlights of perks, stipend/salary, coaching, or hybrid setup if mentioned; empty array if none).",
     prompt: `Candidate profile:\n${JSON.stringify(profileSummary)}\n\nListings to score:\n${JSON.stringify(compactJobs)}`,
     jsonSchema: {
       type: Type.OBJECT,
@@ -345,6 +349,10 @@ export async function scoreJobsBatch(
               is_internship: { type: Type.BOOLEAN },
               accepts_mbo: { type: Type.STRING, enum: ["yes", "no", "unknown"] },
               mbo_notes: { type: Type.STRING },
+              role_summary: { type: Type.STRING },
+              responsibilities: { type: Type.ARRAY, items: { type: Type.STRING } },
+              requirements: { type: Type.ARRAY, items: { type: Type.STRING } },
+              benefits: { type: Type.ARRAY, items: { type: Type.STRING } },
             },
             required: [
               "index",
@@ -355,6 +363,10 @@ export async function scoreJobsBatch(
               "is_internship",
               "accepts_mbo",
               "mbo_notes",
+              "role_summary",
+              "responsibilities",
+              "requirements",
+              "benefits",
             ],
           },
         },
@@ -365,6 +377,56 @@ export async function scoreJobsBatch(
   });
 
   return result.scores;
+}
+
+// ---------------------------------------------------------------------------
+// 2b. Single Job Description Summary (for already-saved listings)
+// ---------------------------------------------------------------------------
+
+const jobSummarySchema = z.object({
+  role_summary: z.string().min(1),
+  responsibilities: z.array(z.string()).default([]),
+  requirements: z.array(z.string()).default([]),
+  nice_to_have: z.array(z.string()).default([]),
+  benefits: z.array(z.string()).default([]),
+});
+
+export type JobDescriptionSummary = z.infer<typeof jobSummarySchema>;
+
+export async function summarizeJobDescription(
+  job: Pick<Job, "title" | "company" | "location" | "salary" | "about_role">,
+  usageContext?: GeminiUsageContext,
+): Promise<JobDescriptionSummary> {
+  return generateStructuredJson({
+    usageContext,
+    systemInstruction:
+      "You summarize job postings into clear, friendly, easy-to-scan English. If the source posting is in Dutch, translate the key meaning into plain English while keeping Dutch terms like MBO, HBO, or Stage clear. Never invent requirements, salaries, or perks not present in the posting. Keep role_summary to 2-3 crisp sentences, responsibilities to 3-5 short bullets, requirements to 3-5 short bullets, nice_to_have to 0-3 short bullets, and benefits to 0-4 short bullets.",
+    prompt: `Job details:\n${JSON.stringify({
+      title: job.title ?? null,
+      company: job.company ?? null,
+      location: job.location ?? null,
+      salary: job.salary ?? null,
+      description: (job.about_role ?? "").slice(0, 5000),
+    })}`,
+    jsonSchema: {
+      type: Type.OBJECT,
+      properties: {
+        role_summary: { type: Type.STRING },
+        responsibilities: { type: Type.ARRAY, items: { type: Type.STRING } },
+        requirements: { type: Type.ARRAY, items: { type: Type.STRING } },
+        nice_to_have: { type: Type.ARRAY, items: { type: Type.STRING } },
+        benefits: { type: Type.ARRAY, items: { type: Type.STRING } },
+      },
+      required: [
+        "role_summary",
+        "responsibilities",
+        "requirements",
+        "nice_to_have",
+        "benefits",
+      ],
+    },
+    schema: jobSummarySchema,
+  });
 }
 
 // ---------------------------------------------------------------------------

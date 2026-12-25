@@ -157,10 +157,15 @@ async function verifyAndEnrichListing(
 
     let description = job.description;
     if (typeof posting.description === "string" && posting.description.trim()) {
+      const spacedHtml = posting.description
+        .replace(/<br\s*\/?>/gi, "\n")
+        .replace(/<\/(p|div|h[1-6]|li|ul|ol|tr|section|article)>/gi, "\n");
       const cleaned = cheerio
-        .load(posting.description)
+        .load(spacedHtml)
         .text()
-        .replace(/\s+/g, " ")
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .replace(/[ \t]{2,}/g, " ")
         .trim();
       if (cleaned.length > description.length) {
         description = cleaned.slice(0, 6000);

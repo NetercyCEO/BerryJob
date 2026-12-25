@@ -73,6 +73,8 @@ export default async function JobDetailsPage({ params }: Props) {
         />
 
         <JobDescription
+          jobId={job.id}
+          summary={job.about_company}
           aboutRole={job.about_role}
           responsibilities={job.responsibilities}
           requirements={job.requirements}

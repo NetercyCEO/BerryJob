@@ -209,6 +209,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         accepts_mbo: ai ? ai.accepts_mbo : base.acceptsMbo,
         mbo_notes: ai ? ai.mbo_notes : base.mboNotes,
         about_role: job.description,
+        about_company: ai?.role_summary?.trim() || null,
+        responsibilities: ai?.responsibilities ?? [],
+        requirements: ai?.requirements ?? [],
+        benefits: ai?.benefits ?? [],
         match_score: ai
           ? Math.max(0, Math.min(100, Math.round(ai.match_score)))
           : base.matchScore,
