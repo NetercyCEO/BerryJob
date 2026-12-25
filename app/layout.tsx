@@ -27,9 +27,24 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "BerryJob — Netherlands AI Job & Internship Assistant",
-  description:
-    "Discover Netherlands jobs and MBO-eligible internships, research companies automatically, tailor resumes and cover letters with BerryJob AI, and track every application.",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://berryjob.vercel.app",
+  ),
+  title: "BerryJob",
+  description: "Find your next Dutch role, effortlessly.",
+  openGraph: {
+    title: "BerryJob",
+    description: "Find your next Dutch role, effortlessly.",
+    url: "/",
+    siteName: "BerryJob",
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "BerryJob",
+    description: "Find your next Dutch role, effortlessly.",
+  },
   manifest: "/manifest.webmanifest",
   applicationName: "BerryJob",
   appleWebApp: {
