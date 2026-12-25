@@ -1,20 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ExternalLink, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
 type UsageData = {
-  configured: boolean;
-  model: string;
   dailyRequestLimit: number;
   requestsRemainingToday: number;
   nextResetAt: string;
-  requestsToday: number;
-  inputTokensToday: number;
-  outputTokensToday: number;
-  totalTokensToday: number;
-  lastStatus: "ok" | "rate_limited" | "error" | "idle";
-  resetsAtLabel: string;
 };
 
 const USAGE_EVENT = "berryjob:gemini-usage-updated";
@@ -23,12 +15,6 @@ export function notifyGeminiUsageUpdated(): void {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new Event(USAGE_EVENT));
   }
-}
-
-function formatCompactTokens(value: number): string {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `${(value / 1_000).toFixed(1)}k`;
-  return String(value);
 }
 
 function formatResetCountdown(iso: string): string {
@@ -97,110 +83,40 @@ export function GeminiUsageBar() {
         )
       : 0;
 
-  const isLowQuota = remainingPercent > 0 && remainingPercent <= 20;
-  const isLimitReached = usage.requestsRemainingToday === 0;
-
-  const dotClass = !usage.configured
-    ? "bg-error"
-    : isLimitReached
-      ? "bg-error"
-      : isLowQuota ||
-          usage.lastStatus === "rate_limited" ||
-          usage.lastStatus === "error"
-        ? "bg-warning"
-        : "bg-success";
-
-  const barFillClass = isLimitReached
-    ? "bg-error"
-    : isLowQuota
-      ? "bg-warning"
-      : "bg-success";
-
-  const statusLabel = !usage.configured
-    ? "Key missing"
-    : isLimitReached
-      ? "Limit reached"
-      : usage.lastStatus === "rate_limited"
-        ? "Rate limited (429)"
-        : isLowQuota
-          ? "Low quota"
-          : usage.lastStatus === "error"
-            ? "Last call error"
-            : "Active";
-
-  const statusBadgeClass = !usage.configured || isLimitReached
-    ? "bg-accent-muted text-error"
-    : isLowQuota ||
-        usage.lastStatus === "rate_limited" ||
-        usage.lastStatus === "error"
-      ? "bg-warning text-warning-foreground"
-      : "bg-success-lightest text-success-foreground";
+  const barFillClass = remainingPercent === 0 ? "bg-error" : "bg-accent";
 
   return (
     <div className="border-b border-border bg-surface-secondary">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-1.5 text-xs text-text-secondary sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 font-medium text-text-primary">
-            <span
-              className={`h-2 w-2 rounded-full ${dotClass}`}
-              aria-hidden="true"
-            />
-            <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-            <span>{usage.model}</span>
-          </span>
-
-          <span className="text-border-muted">•</span>
-
-          <span className="inline-flex items-center gap-2">
-            <span>
-              <strong className="font-semibold text-text-primary">
-                {usage.requestsRemainingToday} / {usage.dailyRequestLimit}
-              </strong>{" "}
-              free reqs left today
-            </span>
-            <span
-              className="hidden h-1.5 w-20 overflow-hidden rounded-full bg-border-light sm:inline-block"
-              aria-hidden="true"
-            >
-              <span
-                className={`block h-full rounded-full transition-all ${barFillClass}`}
-                style={{ width: `${remainingPercent}%` }}
-              />
-            </span>
-          </span>
-
-          <span className="text-border-muted">•</span>
-
-          <span
-            title={`Input: ${usage.inputTokensToday.toLocaleString()} tokens · Output: ${usage.outputTokensToday.toLocaleString()} tokens`}
-          >
-            <strong className="font-medium text-text-primary">
-              {formatCompactTokens(usage.totalTokensToday)}
-            </strong>{" "}
-            tokens used
-          </span>
-
-          <span
-            className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${statusBadgeClass}`}
-          >
-            {statusLabel}
-          </span>
-        </div>
-
+      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-2 text-xs sm:px-6 lg:px-8">
         <div className="flex items-center gap-3">
-          <span className="hidden text-text-muted md:inline">
-            {formatResetCountdown(usage.nextResetAt)} · midnight PT
+          <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
+            <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            AI Quota
           </span>
-          <a
-            href="https://aistudio.google.com/usage"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
+
+          <span
+            className="h-1.5 w-24 overflow-hidden rounded-full bg-border-light sm:w-32"
+            aria-hidden="true"
           >
-            Check Free Plan in AI Studio
-            <ExternalLink className="h-3 w-3" />
-          </a>
+            <span
+              className={`block h-full rounded-full transition-all ${barFillClass}`}
+              style={{ width: `${remainingPercent}%` }}
+            />
+          </span>
+
+          <span className="tabular-nums">
+            <span className="font-semibold text-text-primary">
+              {remainingPercent}%
+            </span>{" "}
+            <span className="text-text-muted">
+              ({usage.requestsRemainingToday} / {usage.dailyRequestLimit})
+            </span>
+          </span>
         </div>
+
+        <span className="tabular-nums text-text-muted">
+          {formatResetCountdown(usage.nextResetAt)}
+        </span>
       </div>
     </div>
   );

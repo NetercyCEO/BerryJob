@@ -23,7 +23,8 @@ File: `components/layout/Navbar.tsx`
 ### GeminiUsageBar
 
 File: `components/layout/GeminiUsageBar.tsx`
-- Slim authenticated top strip (`border-b border-border bg-surface-secondary text-xs text-text-secondary`) displaying remaining daily free-tier requests (`requestsRemainingToday / dailyRequestLimit`, default `100`, configurable via `GEMINI_FREE_DAILY_LIMIT`), visual progress bar, exact `totalTokensToday` used (in/out tooltip), live status pill, midnight PT reset countdown, and 1-click **Check Free Plan in AI Studio** link (`https://aistudio.google.com/usage`).
+- Minimal, calm quota strip shown **only** on `/find-jobs` (including `/find-jobs/[id]`) and `/profile`.
+- Displays `AI Quota`, thin `bg-accent` progress bar, percentage + count (`94% (94 / 100)`), and subtle reset countdown (`Resets in Xh Ym`). No status pills, token counts, or model jargon.
 - Exports `notifyGeminiUsageUpdated()` to trigger instant refresh after any AI API call.
 
 ### Footer
