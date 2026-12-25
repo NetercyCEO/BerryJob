@@ -17,7 +17,7 @@ const BerryCluster3D = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="hero-berry mx-auto h-[clamp(155px,31dvh,290px)] w-[min(88vw,360px)]" />
+      <div className="hero-berry mx-auto h-[clamp(195px,37dvh,340px)] w-[min(90vw,420px)]" />
     ),
   },
 );
@@ -61,13 +61,9 @@ export function Hero({ isAuthenticated = false }: Props) {
         )}
       </button>
 
-      <div className="hero-stage mx-auto flex w-full max-w-5xl flex-col items-center justify-center gap-[clamp(0.75rem,2.2dvh,1.75rem)]">
+      <div className="hero-stage mx-auto flex w-full max-w-5xl flex-col items-center justify-center gap-[clamp(1.75rem,4.8dvh,3.5rem)]">
         <div className="hero-copy flex max-w-3xl flex-col items-center">
-          <p className="anim-fade inline-flex items-center rounded-full border border-border bg-surface/80 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-text-secondary backdrop-blur-sm sm:px-3.5 sm:text-[11px]">
-            Netherlands Jobs &amp; MBO Internships
-          </p>
-
-          <h1 className="font-display mt-[clamp(0.85rem,2.2dvh,1.5rem)] text-[clamp(2rem,min(8.5vw,6.8dvh),4.6rem)] font-medium leading-[0.98] tracking-[-0.03em] text-text-darkest">
+          <h1 className="font-display text-[clamp(2.35rem,min(9vw,8.2dvh),5.4rem)] font-medium leading-[1.02] tracking-[-0.03em] text-text-darkest">
             <span className="line-mask">
               <span className="line">Find your next</span>
             </span>
@@ -79,7 +75,7 @@ export function Hero({ isAuthenticated = false }: Props) {
             </span>
           </h1>
 
-          <div className="hero-cta anim-fade mt-[clamp(1.1rem,2.8dvh,1.9rem)] flex items-center justify-center">
+          <div className="hero-cta anim-fade mt-[clamp(1.75rem,4.5dvh,3rem)] flex items-center justify-center">
             <Link
               href={primaryHref}
               onClick={() => triggerNavFeedback()}
@@ -91,7 +87,7 @@ export function Hero({ isAuthenticated = false }: Props) {
         </div>
 
         <div className="hero-visual anim-fade flex w-full flex-col items-center">
-          <BerryCluster3D className="hero-berry h-[clamp(155px,31dvh,290px)] w-[min(88vw,360px)]" />
+          <BerryCluster3D className="hero-berry h-[clamp(195px,37dvh,340px)] w-[min(90vw,420px)]" />
         </div>
       </div>
     </section>
