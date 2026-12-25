@@ -26,7 +26,7 @@ export function LandingMotion({ children }: { children: React.ReactNode }) {
     });
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      waitForLoaderReveal(2400).then(() => {
+      waitForLoaderReveal(5200).then(() => {
         if (cancelled) return;
         const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
         heroTl

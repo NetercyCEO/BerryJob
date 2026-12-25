@@ -1,12 +1,24 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { detectGraphicsProfile } from "@/lib/gpuProfile";
 import { markLoaderReveal, waitForHeroReady } from "@/lib/sceneReady";
 
+const CocoaJar3D = dynamic(
+  () => import("@/components/3d/CocoaJar3D").then((m) => m.CocoaJar3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="mx-auto h-[220px] w-[260px] sm:h-[270px] sm:w-[320px]" />
+    ),
+  },
+);
+
 const LETTERS = ["B", "e", "r", "r", "y", "J", "o", "b"] as const;
-const SESSION_KEY = "berryjob_loaded_v1";
+const SESSION_KEY = "berryjob_loaded_v2";
+const MIN_LOADER_MS = 3000;
 
 /**
  * Lightweight GPU-composited fullscreen preloader adapted from FlowGen.
@@ -263,30 +275,39 @@ export function PageLoader() {
     };
 
     const isHome = window.location.pathname === "/";
+
+    // Smoothly advance the progress bar across the 3-second jar showcase
+    timers.push(window.setTimeout(() => raise(24), 350));
+    timers.push(window.setTimeout(() => raise(48), 1050));
+    timers.push(window.setTimeout(() => raise(74), 1850));
+    timers.push(window.setTimeout(() => raise(94), 2650));
+
+    const minDurationPromise = new Promise<void>((r) => {
+      timers.push(window.setTimeout(r, MIN_LOADER_MS));
+    });
+
     const fontsPromise = Promise.race([
       document.fonts?.ready ?? Promise.resolve(),
       new Promise<void>((r) => {
         timers.push(window.setTimeout(r, 1200));
       }),
-    ])
-      .catch(() => {})
-      .then(() => raise(40));
+    ]).catch(() => {});
 
-    const gpuPromise = detectGraphicsProfile()
-      .catch(() => {})
-      .then(() => raise(70));
+    const gpuPromise = detectGraphicsProfile().catch(() => {});
 
-    const heroPromise = isHome
-      ? waitForHeroReady(2800).then(() => raise(96))
-      : Promise.resolve().then(() => raise(96));
+    const heroPromise = isHome ? waitForHeroReady(2800) : Promise.resolve();
 
-    Promise.all([fontsPromise, gpuPromise, heroPromise, entranceDone]).then(
-      () => {
-        if (!cancelled && !exited) triggerExit();
-      },
-    );
+    Promise.all([
+      fontsPromise,
+      gpuPromise,
+      heroPromise,
+      entranceDone,
+      minDurationPromise,
+    ]).then(() => {
+      if (!cancelled && !exited) triggerExit();
+    });
 
-    safetyTimer = window.setTimeout(triggerExit, 4200);
+    safetyTimer = window.setTimeout(triggerExit, 6500);
     timers.push(safetyTimer);
 
     return () => {
@@ -315,30 +336,37 @@ export function PageLoader() {
     <div
       ref={rootRef}
       aria-hidden="true"
-      className="fixed inset-0 z-[100] grid select-none place-items-center overflow-hidden bg-background text-text-primary"
+      className="landing-hero-glow fixed inset-0 z-[100] grid select-none place-items-center overflow-hidden bg-background text-text-primary"
       style={{ willChange: "transform", contain: "layout style paint" }}
     >
-      <div className="flex items-end">
-        {LETTERS.map((ch, idx) => (
-          <span key={idx} className="block px-[0.018em]">
-            <span
-              ref={(el) => {
-                letterRefs.current[idx] = el;
-              }}
-              className={`font-display block text-[clamp(56px,15vw,180px)] font-medium leading-none tracking-[-0.03em] ${
-                idx >= 5 ? "italic text-accent" : "text-text-darkest"
-              }`}
-              style={{
-                transform: "translate3d(0, 62vh, 0)",
-                opacity: 0,
-                willChange: "transform, opacity",
-                backfaceVisibility: "hidden",
-              }}
-            >
-              {ch}
+      <div className="flex flex-col items-center justify-center gap-2 px-4">
+        <CocoaJar3D
+          immediate
+          interactive={false}
+          className="h-[220px] w-[260px] sm:h-[270px] sm:w-[320px]"
+        />
+        <div className="flex items-end">
+          {LETTERS.map((ch, idx) => (
+            <span key={idx} className="block px-[0.018em]">
+              <span
+                ref={(el) => {
+                  letterRefs.current[idx] = el;
+                }}
+                className={`font-display block text-[clamp(42px,9vw,92px)] font-medium leading-none tracking-[-0.03em] ${
+                  idx >= 5 ? "italic text-accent" : "text-text-darkest"
+                }`}
+                style={{
+                  transform: "translate3d(0, 62vh, 0)",
+                  opacity: 0,
+                  willChange: "transform, opacity",
+                  backfaceVisibility: "hidden",
+                }}
+              >
+                {ch}
+              </span>
             </span>
-          </span>
-        ))}
+          ))}
+        </div>
       </div>
 
       <div

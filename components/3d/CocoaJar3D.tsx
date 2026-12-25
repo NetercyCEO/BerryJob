@@ -206,18 +206,29 @@ function CocoaJarFallback() {
   );
 }
 
+type Props = {
+  immediate?: boolean;
+  interactive?: boolean;
+  className?: string;
+};
+
 /**
  * Lightweight procedural Three.js + TSL Hazelnut Cocoa Jar sculpture
  * inspired by the Sketchfab Nutella jar aesthetic with smooth oval profile
  * and a centered front-facing label.
  */
-export function CocoaJar3D() {
+export function CocoaJar3D({
+  immediate = false,
+  interactive = true,
+  className = "h-[250px] w-full max-w-[340px] sm:h-[310px]",
+}: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const popRef = useRef<(() => void) | null>(null);
   const [failed, setFailed] = useState(false);
 
   const handleTap = () => {
+    if (!interactive) return;
     triggerJarFeedback();
     popRef.current?.();
   };
@@ -229,7 +240,7 @@ export function CocoaJar3D() {
 
     let disposed = false;
     let raf = 0;
-    let inView = false;
+    let inView = immediate;
     let tabVisible = !document.hidden;
     let rendererRef: THREE.WebGPURenderer | null = null;
     let resizeObserver: ResizeObserver | null = null;
@@ -244,8 +255,10 @@ export function CocoaJar3D() {
 
     (async () => {
       try {
-        await waitForHeroReady(1800);
-        if (disposed) return;
+        if (!immediate) {
+          await waitForHeroReady(1800);
+          if (disposed) return;
+        }
 
         const profile = await detectGraphicsProfile();
         if (disposed) return;
@@ -466,13 +479,21 @@ export function CocoaJar3D() {
             popEnergy = 0;
           }
 
-          const sway = reducedMotion ? 0 : Math.sin(elapsed * 1.1) * 0.12;
+          const sway = reducedMotion
+            ? 0
+            : immediate
+              ? Math.sin(elapsed * 1.45) * 0.28
+              : Math.sin(elapsed * 1.1) * 0.12;
           root.rotation.y += (sway + targetRotY - root.rotation.y) * 0.08;
           root.rotation.x += (targetRotX - root.rotation.x) * 0.08;
           root.position.y = reducedMotion ? 0 : Math.sin(elapsed * 1.5) * 0.05;
 
-          // Playful lid pop & tilt
-          capGroup.position.y = 0.96 + popEnergy * 0.22;
+          // Playful lid pop & tilt (gentle idle bob when used as a loader)
+          const loaderLidBob =
+            immediate && !reducedMotion
+              ? Math.max(0, Math.sin(elapsed * 2.4)) * 0.055
+              : 0;
+          capGroup.position.y = 0.96 + popEnergy * 0.22 + loaderLidBob;
           capGroup.rotation.z =
             Math.sin(popEnergy * Math.PI * 3.0) * popEnergy * 0.16;
 
@@ -529,6 +550,8 @@ export function CocoaJar3D() {
         };
         document.addEventListener("visibilitychange", onVis);
 
+        ensureLoop();
+
         cleanupScene = () => {
           wrap.removeEventListener("pointermove", onPointerMove);
           wrap.removeEventListener("pointerleave", onPointerLeave);
@@ -557,7 +580,23 @@ export function CocoaJar3D() {
         // Ignore cleanup errors
       }
     };
-  }, []);
+  }, [immediate]);
+
+  if (!interactive) {
+    return (
+      <div
+        ref={wrapRef}
+        className={`relative mx-auto flex select-none items-center justify-center ${className}`}
+        aria-hidden="true"
+      >
+        {failed ? (
+          <CocoaJarFallback />
+        ) : (
+          <canvas ref={canvasRef} className="block h-full w-full" />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -573,7 +612,7 @@ export function CocoaJar3D() {
           handleTap();
         }
       }}
-      className="relative mx-auto flex h-[250px] w-full max-w-[340px] cursor-pointer select-none items-center justify-center focus:outline-none sm:h-[310px]"
+      className={`relative mx-auto flex cursor-pointer select-none items-center justify-center focus:outline-none ${className}`}
     >
       {failed ? (
         <CocoaJarFallback />

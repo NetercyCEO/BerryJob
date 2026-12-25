@@ -8,20 +8,23 @@ Living document tracking built UI components and their token-driven classes. Che
 
 ### PageLoader & ExperienceProvider
 
-Files: `components/layout/PageLoader.tsx`, `components/layout/ExperienceProvider.tsx`, `components/layout/IOSHapticOverlay.tsx`, `lib/feedback.ts`, `lib/gpuProfile.ts`, `lib/gpu.ts`, `lib/sceneReady.ts`
-- Warm porcelain-cream GPU-composited session preloader (`BerryJob` Cormorant Garamond wordmark, berry progress bar, percentage, hard 4.2s safety cap, reduced-motion instant exit).
+Files: `components/layout/PageLoader.tsx`, `components/layout/ExperienceProvider.tsx`, `components/layout/IOSHapticOverlay.tsx`, `app/loading.tsx`, `lib/feedback.ts`, `lib/gpuProfile.ts`, `lib/gpu.ts`, `lib/sceneReady.ts`
+- Warm porcelain-cream GPU-composited session preloader featuring the live 3D Nutella/hazelnut cocoa jar (`CocoaJar3D immediate interactive={false}`) above the `BerryJob` Cormorant Garamond wordmark, berry progress bar, percentage, **3-second minimum display duration** (`SESSION_KEY = "berryjob_loaded_v2"`), hard 6.5s safety cap, and reduced-motion instant exit.
+- `app/loading.tsx` displays the same `CocoaJar3D` loader during route transitions.
 - FlowGen-adapted Web Audio tactile chimes (1150 Hz low-pass sine waves, persisted `localStorage` mute toggle) + cross-platform haptics (Android `navigator.vibrate`, iOS 17.4+ `<input type="checkbox" switch>` Taptic Engine overlay).
 
-### 3D Sculptures (Three.js WebGPU/TSL)
+### 3D Sculptures & Favicons (Three.js WebGPU/TSL)
 
-Files: `components/3d/BerryCluster3D.tsx`, `components/3d/CocoaJar3D.tsx`
-- Lightweight procedural `three/webgpu` + `three/tsl` sculptures inspired by the berries & hazelnut cocoa jar aesthetic (~3k verts, zero external GLB download, WebGPU → WebGL2 smart fallback, `IntersectionObserver` + `document.hidden` pause, inline SVG fallback).
-- Interactive squash/pop physics with custom Web Audio chimes and `<IOSHapticOverlay />`.
+Files: `components/3d/BerryCluster3D.tsx`, `components/3d/BerryLogo3D.tsx`, `components/3d/CocoaJar3D.tsx`, `app/icon.svg`, `app/apple-icon.tsx`
+- Lightweight procedural `three/webgpu` + `three/tsl` sculptures inspired by the berries & hazelnut cocoa jar aesthetic (WebGPU → WebGL2 smart fallback, `IntersectionObserver` + `document.hidden` pause, glossy inline SVG fallback).
+- `BerryLogo3D` is a compact spinning `h-10 w-10` 3D berry cluster used as the site logo (`Logo.tsx`).
+- `app/icon.svg` and `app/apple-icon.tsx` render the matching 3D-shaded berry favicon & 180×180 iOS touch icon.
+- `CocoaJar3D` supports `immediate`, `interactive`, and `className` props for instant loading display (in `PageLoader`, `app/loading.tsx`, and the 3-second `FindJobsClient` search loader).
 
 ### Logo
 
 File: `components/layout/Logo.tsx`
-- Inline SVG berry mark inside `logo-gradient flex h-9 w-9 items-center justify-center rounded-xl shadow-card`.
+- Live spinning 3D berry cluster mark (`BerryLogo3D`, dynamic `ssr: false` with `Berry3DMarkSvg` fallback).
 - Wordmark: `font-display text-[23px] font-semibold leading-none tracking-[-0.02em] text-text-darkest` (`Berry` + italic berry `Job`), plays `triggerLogoFeedback()`.
 
 ### Navbar

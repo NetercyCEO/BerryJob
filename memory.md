@@ -6,6 +6,10 @@
   - Warm porcelain-cream (`#faf6f3`) + velvet-berry (`#b8295e`) + espresso-cocoa (`#1f1716`) palette with `Plus Jakarta Sans` + `Cormorant Garamond` (italic accent words).
   - Lightweight procedural Three.js `three/webgpu` + `three/tsl` 3D sculptures (`BerryCluster3D`, `CocoaJar3D`) with WebGPU → WebGL2 smart fallback, `IntersectionObserver` pause, and inline SVG fallback.
   - FlowGen-adapted Web Audio tactile chimes + iOS Taptic Engine `<input type="checkbox" switch>` haptics (`lib/feedback.ts`, `IOSHapticOverlay.tsx`), persistent mute toggle, GPU-composited session `PageLoader`, GSAP ScrollTrigger `LandingMotion`, and iOS safe-area mobile bottom tab bar.
+- **3D Berry Logo, Favicon & 3s Nutella Loaders**:
+  - Website logo (`Logo.tsx`) now renders the compact spinning 3D berry cluster (`BerryLogo3D.tsx` with `Berry3DMarkSvg` fallback).
+  - 3D-shaded berry favicon (`app/icon.svg`) and iOS touch icon (`app/apple-icon.tsx`) generated natively via Next.js 16.
+  - `CocoaJar3D.tsx` now supports `immediate` + `interactive={false}` for instant loader display, powering `PageLoader.tsx` (`berryjob_loaded_v2`, **3s minimum** showcase with smooth progress), `app/loading.tsx`, and `FindJobsClient.tsx` (**3s minimum** search loader).
 - **Minimal Single-Screen `/` & Decluttered Flows**:
   - `/` (`app/page.tsx`, `Hero.tsx`) is a single calm `100svh` welcome screen with **no navbar, no footer, and no extra sections** — subtle top-right Sound toggle, editorial headline, 1-line subtitle, single `Get Started` pill CTA, and `BerryCluster3D`. Removed unused `HowItWorks`, `Features`, `SuccessStory`, `CTASection`.
   - `/login` (`app/(auth)/login/page.tsx`, `LoginCard.tsx`) is a serene `100svh` auth view with `<Logo href="/" />`, interactive **`CocoaJar3D`** (`Tap the jar`), and 1-line headline beside the Supabase Email Auth form.
