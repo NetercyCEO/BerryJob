@@ -1,6 +1,17 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const GEMINI_USAGE_PREFIX = "GEMINI_USAGE:";
+export const DEFAULT_FREE_DAILY_REQUEST_LIMIT = 500;
+
+export function getFreeDailyRequestLimit(): number {
+  const raw = process.env.GEMINI_FREE_DAILY_LIMIT?.trim();
+  if (!raw) return DEFAULT_FREE_DAILY_REQUEST_LIMIT;
+  const parsed = Number.parseInt(raw, 10);
+  if (Number.isNaN(parsed) || parsed <= 0) {
+    return DEFAULT_FREE_DAILY_REQUEST_LIMIT;
+  }
+  return parsed;
+}
 
 export type GeminiUsageStatus = "ok" | "rate_limited" | "error";
 
@@ -52,6 +63,18 @@ export function getPacificDayStartIso(now: Date = new Date()): string {
   const offsetMs = sign * (hours * 60 + minutes) * 60 * 1000;
 
   return new Date(Date.UTC(year, month - 1, day, 0, 0, 0) - offsetMs).toISOString();
+}
+
+/**
+ * Computes the UTC ISO timestamp for the next 00:00:00 in America/Los_Angeles.
+ */
+export function getNextPacificResetIso(now: Date = new Date()): string {
+  const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  const candidate = getPacificDayStartIso(tomorrow);
+  if (Date.parse(candidate) > now.getTime()) {
+    return candidate;
+  }
+  return getPacificDayStartIso(new Date(now.getTime() + 48 * 60 * 60 * 1000));
 }
 
 export async function recordGeminiUsage(

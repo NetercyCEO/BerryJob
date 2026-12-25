@@ -23,7 +23,7 @@ File: `components/layout/Navbar.tsx`
 ### GeminiUsageBar
 
 File: `components/layout/GeminiUsageBar.tsx`
-- Slim authenticated top strip (`border-b border-border bg-surface-secondary text-xs text-text-secondary`) displaying real per-day usage (`requestsToday`, compact `totalTokensToday` with in/out tooltip, live `Active` / `Rate limited (429)` / `Key missing` badge), midnight PT reset note, and 1-click **Live Quota in AI Studio** link (`https://aistudio.google.com/usage`).
+- Slim authenticated top strip (`border-b border-border bg-surface-secondary text-xs text-text-secondary`) displaying remaining daily free-tier requests (`requestsRemainingToday / dailyRequestLimit`, default `500`, configurable via `GEMINI_FREE_DAILY_LIMIT`), visual progress bar, exact `totalTokensToday` used (in/out tooltip), live status pill, midnight PT reset countdown, and 1-click **Check Free Plan in AI Studio** link (`https://aistudio.google.com/usage`).
 - Exports `notifyGeminiUsageUpdated()` to trigger instant refresh after any AI API call.
 
 ### Footer

@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth";
 import { getGeminiModel, isGeminiConfigured } from "@/lib/gemini";
-import { getTodayGeminiUsage } from "@/lib/gemini-usage";
+import {
+  getFreeDailyRequestLimit,
+  getNextPacificResetIso,
+  getTodayGeminiUsage,
+} from "@/lib/gemini-usage";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(): Promise<NextResponse> {
@@ -16,6 +20,11 @@ export async function GET(): Promise<NextResponse> {
 
   const supabase = await createClient();
   const summary = await getTodayGeminiUsage(supabase, user.id);
+  const dailyRequestLimit = getFreeDailyRequestLimit();
+  const requestsRemainingToday = Math.max(
+    0,
+    dailyRequestLimit - summary.requestsToday,
+  );
 
   return NextResponse.json(
     {
@@ -23,6 +32,9 @@ export async function GET(): Promise<NextResponse> {
       data: {
         configured: isGeminiConfigured(),
         model: getGeminiModel(),
+        dailyRequestLimit,
+        requestsRemainingToday,
+        nextResetAt: getNextPacificResetIso(),
         ...summary,
         resetsAtLabel: "Midnight PT",
       },
