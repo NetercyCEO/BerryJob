@@ -86,16 +86,16 @@ export function GeminiUsageBar() {
   const barFillClass = remainingPercent === 0 ? "bg-error" : "bg-accent";
 
   return (
-    <div className="border-b border-border bg-surface-secondary">
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-2 text-xs sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
+    <div className="border-t border-border/80 bg-surface-secondary/85">
+      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-1.5 text-[11px] sm:gap-4 sm:px-6 sm:py-2 sm:text-xs lg:px-8">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <span className="inline-flex flex-shrink-0 items-center gap-1 font-medium text-text-secondary sm:gap-1.5">
             <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             AI Quota
           </span>
 
           <span
-            className="h-1.5 w-24 overflow-hidden rounded-full bg-border-light sm:w-32"
+            className="h-1.5 w-16 flex-shrink-0 overflow-hidden rounded-full bg-border-light sm:w-28"
             aria-hidden="true"
           >
             <span
@@ -104,17 +104,17 @@ export function GeminiUsageBar() {
             />
           </span>
 
-          <span className="tabular-nums">
+          <span className="truncate tabular-nums">
             <span className="font-semibold text-text-primary">
               {remainingPercent}%
             </span>{" "}
             <span className="text-text-muted">
-              ({usage.requestsRemainingToday} / {usage.dailyRequestLimit})
+              ({usage.requestsRemainingToday}/{usage.dailyRequestLimit})
             </span>
           </span>
         </div>
 
-        <span className="tabular-nums text-text-muted">
+        <span className="flex-shrink-0 whitespace-nowrap tabular-nums text-text-muted">
           {formatResetCountdown(usage.nextResetAt)}
         </span>
       </div>

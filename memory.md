@@ -19,6 +19,11 @@
   - `lib/gemini.ts` (`scoreJobsBatch` + `summarizeJobDescription`), `app/api/agent/find/route.ts`, and `POST /api/jobs/[id]/summarize` summarize every job posting into a 2–3 sentence overview (`about_company`) plus concise bullets (`responsibilities`, `requirements`, `nice_to_have`, `benefits`) with zero DB migrations.
   - `lib/adzuna.ts` preserves paragraph breaks when stripping HTML from Adzuna JSON-LD descriptions.
   - `JobDescription.tsx` renders the structured **Job Summary** card (auto-summarizing & caching legacy jobs once on view) with the cleaned original posting tucked in a collapsed `Read original full description` drawer.
+- **PWA & Cross-Browser Navbar/Scrollbars**:
+  - `GeminiUsageBar` now renders **below** the navbar row (only on `/find-jobs*` and `/profile`), styled cleanly for mobile.
+  - Added `.glass-nav` + `color-scheme: light` + styled scrollbars for Chrome, Safari, and Firefox in `app/globals.css`.
+  - Full installable PWA (`app/manifest.ts`, `app/icons/[size]/route.tsx` with pure red berry `192`/`512`/`maskable-512` PNGs, safe static-only `public/sw.js`, `PwaInstallButton.tsx` for Chrome + iOS Safari).
+  - `TrackerBoard.tsx` adds mobile status tab pills + full-width column cards on `< md` screens.
 - **Minimal AI Quota Bar**: `GeminiUsageBar` shows `AI Quota` + berry progress bar + `XX% (left / 100)` + reset countdown, visible only on `/find-jobs*` and `/profile`.
   - Removed all Muse/MCP files (`app/api/mcp/route.ts`, `app/.well-known/oauth-protected-resource/route.ts`, `app/oauth/consent/page.tsx`, `OAuthConsentCard.tsx`, `MuseConnectorCard.tsx`, `CopyMusePromptButton.tsx`).
   - Deleted the Muse dynamic OAuth client and consent rows from Supabase (`flzgmwbzsmqtedivrryj` now has 0 rows in `auth.oauth_clients` and `auth.oauth_consents`).

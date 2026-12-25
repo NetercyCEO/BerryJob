@@ -30,6 +30,16 @@ export const metadata: Metadata = {
   title: "BerryJob — Netherlands AI Job & Internship Assistant",
   description:
     "Discover Netherlands jobs and MBO-eligible internships, research companies automatically, tailor resumes and cover letters with BerryJob AI, and track every application.",
+  manifest: "/manifest.webmanifest",
+  applicationName: "BerryJob",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "BerryJob",
+  },
+  formatDetection: {
+    telephone: false,
+  },
 };
 
 export default function RootLayout({

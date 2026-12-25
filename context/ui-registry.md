@@ -29,11 +29,18 @@ File: `components/layout/Logo.tsx`
 
 ### Navbar
 
-File: `components/layout/Navbar.tsx`
-- Sticky frosted header (`sticky top-0 z-40 border-b border-border bg-surface/85 backdrop-blur-md`).
-- Mounts `GeminiUsageBar` above the nav row **only** on `/profile` and `/find-jobs*`.
-- Includes persistent **Sound On/Off** icon button (`Volume2` / `VolumeX`).
-- On mobile (`md:hidden`) when authenticated, renders an iOS safe-area bottom navigation bar (`pb-[env(safe-area-inset-bottom)]`) with 4 `>= 48px` tap targets and `<IOSHapticOverlay />`.
+File: `components/layout/Navbar.tsx`, `components/layout/PwaInstallButton.tsx`
+- Sticky cross-browser frosted header using `.glass-nav` (`-webkit-backdrop-filter` + `backdrop-filter: saturate(160%) blur(14px)` + `color-mix()` surface + warm porcelain scrollbar styling in `app/globals.css`).
+- Mounts `GeminiUsageBar` **below** the main `h-16` nav row **only** on `/profile` and `/find-jobs*`.
+- Desktop nav links use rounded pill active states (`bg-accent-light text-accent`).
+- Includes `PwaInstallButton` (native `beforeinstallprompt` on Chrome/Edge + inline Share → Add to Home Screen guide on iOS Safari) and persistent **Sound On/Off** icon button.
+- On mobile (`md:hidden`) when authenticated, renders an iOS safe-area bottom navigation bar with active pill icon indicators and `<IOSHapticOverlay />`.
+
+### PWA Support
+
+Files: `app/manifest.ts`, `app/icons/[size]/route.tsx`, `public/sw.js`, `next.config.ts`, `app/layout.tsx`, `components/layout/ExperienceProvider.tsx`
+- Full installable PWA for iOS Safari, Android Chrome, and Desktop Chrome/Edge (`standalone` display, `/manifest.webmanifest`, dynamic `192`/`512`/`maskable-512` red berry PNG icons).
+- Lightweight network-first/stale-while-revalidate Service Worker caching static assets only (never caches `/api/*`, `/callback`, `/login`, or HTML navigations).
 
 ### GeminiUsageBar
 
@@ -112,5 +119,6 @@ Files: `components/dashboard/{StatsBar,RecentActivity,AnalyticsCharts}.tsx`
 ### TrackerBoard
 
 File: `components/tracker/TrackerBoard.tsx`
-- Quick-save strip for `new` jobs + 5 Kanban columns (`saved`, `applied`, `interview`, `offer`, `rejected`).
-- Supports HTML5 drag-and-drop AND status dropdown with optimistic updates and inline notes editor.
+- Quick-save strip for `new` jobs.
+- Mobile (`md:hidden`): scrollable status tab pills (`Saved`, `Applied`, `Interview`, `Offer`, `Rejected` with counts) + full-width active column cards.
+- Desktop (`hidden md:block`): 5-column Kanban board with HTML5 drag-and-drop, status dropdown, and inline notes editor.

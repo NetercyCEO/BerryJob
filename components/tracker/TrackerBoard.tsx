@@ -58,6 +58,8 @@ export function TrackerBoard({ initialJobs }: Props) {
   const [notesDraft, setNotesDraft] = useState("");
   const [savingNotesId, setSavingNotesId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [activeMobileCol, setActiveMobileCol] =
+    useState<Exclude<ApplicationStatus, "new">>("saved");
 
   const newJobs = jobs.filter((j) => j.application_status === "new").slice(0, 6);
 
@@ -114,7 +116,7 @@ export function TrackerBoard({ initialJobs }: Props) {
 
         <Link
           href="/find-jobs"
-          className="inline-flex min-h-9 items-center justify-center rounded-lg border border-border bg-surface px-3.5 py-2 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary"
+          className="inline-flex min-h-9 items-center justify-center rounded-full border border-border bg-surface px-4 py-2 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary"
         >
           Find More Jobs
         </Link>
@@ -162,7 +164,176 @@ export function TrackerBoard({ initialJobs }: Props) {
         </section>
       )}
 
-      <div className="overflow-x-auto pb-4">
+      {/* Mobile Status Tab Switcher + Single Active Column */}
+      <div className="space-y-4 md:hidden">
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {COLUMNS.map((col) => {
+            const count = jobs.filter(
+              (j) => j.application_status === col.key,
+            ).length;
+            const isActive = activeMobileCol === col.key;
+            return (
+              <button
+                key={col.key}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setActiveMobileCol(col.key)}
+                className={`inline-flex min-h-9 flex-shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  isActive
+                    ? "border-accent/40 bg-accent-light text-accent"
+                    : "border-border bg-surface text-text-secondary"
+                }`}
+              >
+                <span>{col.label}</span>
+                <span className="tabular-nums opacity-80">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {(() => {
+          const colJobs = jobs.filter(
+            (j) => j.application_status === activeMobileCol,
+          );
+          if (colJobs.length === 0) {
+            return (
+              <div className="rounded-2xl border border-dashed border-border bg-surface p-10 text-center text-xs text-text-muted">
+                No jobs here yet
+              </div>
+            );
+          }
+
+          return (
+            <div className="space-y-3">
+              {colJobs.map((job) => {
+                const isEditing = editingNotesId === job.id;
+                return (
+                  <article
+                    key={job.id}
+                    className="rounded-2xl border border-border bg-surface p-4 shadow-card"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-medium text-text-secondary">
+                        <Building2 className="h-3.5 w-3.5 flex-shrink-0" />
+                        <span className="truncate">
+                          {job.company ?? "Unknown"}
+                        </span>
+                      </span>
+                      <span
+                        className={`flex-shrink-0 text-xs font-semibold ${getMatchScoreTextColor(job.match_score ?? 0)}`}
+                      >
+                        {job.match_score ?? 0}%
+                      </span>
+                    </div>
+
+                    <Link
+                      href={`/find-jobs/${job.id}`}
+                      className="mt-1.5 block text-sm font-semibold leading-5 text-text-primary hover:text-accent"
+                    >
+                      {job.title ?? "Untitled role"}
+                    </Link>
+
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {job.is_internship && (
+                        <span className="rounded-full bg-info-lightest px-2 py-0.5 text-[10px] font-medium text-info-foreground">
+                          Stage
+                        </span>
+                      )}
+                      {job.accepts_mbo === "yes" && (
+                        <span className="rounded-full bg-success-lightest px-2 py-0.5 text-[10px] font-medium text-success-foreground">
+                          MBO
+                        </span>
+                      )}
+                      {job.is_tailored && (
+                        <span className="rounded-full bg-accent-light px-2 py-0.5 text-[10px] font-medium text-accent">
+                          Tailored
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-2.5">
+                      <span className="text-[11px] text-text-muted">
+                        {formatDate(job.applied_at ?? job.found_at)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (isEditing) {
+                            setEditingNotesId(null);
+                          } else {
+                            setEditingNotesId(job.id);
+                            setNotesDraft(job.notes ?? "");
+                          }
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-text-secondary hover:text-accent"
+                      >
+                        <StickyNote className="h-3 w-3" />
+                        {job.notes ? "Edit note" : "Note"}
+                      </button>
+                    </div>
+
+                    {isEditing && (
+                      <div className="mt-2 space-y-2">
+                        <textarea
+                          rows={2}
+                          value={notesDraft}
+                          onChange={(e) => setNotesDraft(e.target.value)}
+                          placeholder="Interview date, contact, follow-up..."
+                          className="w-full rounded-lg border border-border bg-surface-secondary px-2.5 py-1.5 text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
+                        />
+                        <div className="flex justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setEditingNotesId(null)}
+                            className="rounded-full border border-border px-3 py-1 text-[11px] text-text-secondary hover:bg-surface-secondary"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            disabled={savingNotesId === job.id}
+                            onClick={() => saveNotes(job.id)}
+                            className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-[11px] font-medium text-accent-foreground"
+                          >
+                            {savingNotesId === job.id && (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            )}
+                            Save
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="relative mt-2.5">
+                      <select
+                        aria-label="Move job status"
+                        value={job.application_status}
+                        onChange={(e) =>
+                          moveJob(
+                            job.id,
+                            e.target.value as ApplicationStatus,
+                          )
+                        }
+                        className="w-full appearance-none rounded-xl border border-border bg-surface-secondary py-2 pl-3 pr-8 text-xs font-medium text-text-dark focus:border-accent focus:outline-none"
+                      >
+                        {COLUMNS.map((c) => (
+                          <option key={c.key} value={c.key}>
+                            Move to: {c.label}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          );
+        })()}
+      </div>
+
+      {/* Desktop 5-Column Drag-and-Drop Board */}
+      <div className="hidden overflow-x-auto pb-4 md:block">
         <div className="grid min-w-[1120px] grid-cols-5 gap-4">
           {COLUMNS.map((col) => {
             const colJobs = jobs.filter(

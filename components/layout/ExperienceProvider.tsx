@@ -18,6 +18,10 @@ export function ExperienceProvider({ children }: Props) {
   useEffect(() => {
     const cleanupWarmup = initAudioWarmup();
 
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
     const onClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
