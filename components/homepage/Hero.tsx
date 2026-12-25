@@ -79,12 +79,7 @@ export function Hero({ isAuthenticated = false }: Props) {
             </span>
           </h1>
 
-          <p className="anim-fade mx-auto mt-[clamp(0.6rem,1.6dvh,1.15rem)] max-w-lg text-[clamp(0.875rem,min(2.4vw,1.95dvh),1.05rem)] leading-[1.55] text-text-secondary">
-            Upload your resume once. Match, research, and tailor every
-            application in seconds.
-          </p>
-
-          <div className="hero-cta anim-fade mt-[clamp(0.9rem,2.4dvh,1.6rem)] flex items-center justify-center">
+          <div className="hero-cta anim-fade mt-[clamp(1.1rem,2.8dvh,1.9rem)] flex items-center justify-center">
             <Link
               href={primaryHref}
               onClick={() => triggerNavFeedback()}
@@ -97,9 +92,6 @@ export function Hero({ isAuthenticated = false }: Props) {
 
         <div className="hero-visual anim-fade flex w-full flex-col items-center">
           <BerryCluster3D className="hero-berry h-[clamp(155px,31dvh,290px)] w-[min(88vw,360px)]" />
-          <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.16em] text-text-muted sm:text-[11px]">
-            Tap the berry
-          </p>
         </div>
       </div>
     </section>

@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
@@ -16,16 +15,7 @@ import { SearchControls } from "@/components/find-jobs/SearchControls";
 import { notifyGeminiUsageUpdated } from "@/components/layout/GeminiUsageBar";
 import type { Job } from "@/types";
 
-const CocoaJar3D = dynamic(
-  () => import("@/components/3d/CocoaJar3D").then((m) => m.CocoaJar3D),
-  {
-    ssr: false,
-    loading: () => <div className="mx-auto h-[190px] w-[240px]" />,
-  },
-);
-
 const PAGE_SIZE = 20;
-const MIN_SEARCH_LOADER_MS = 3000;
 
 type Props = {
   initialJobs: Job[];
@@ -139,7 +129,6 @@ export function FindJobsClient({
     setIsSearching(true);
     setSuccessMessage(null);
     setErrorMessage(null);
-    const startedAt = Date.now();
 
     try {
       const res = await fetch("/api/agent/find", {
@@ -153,13 +142,6 @@ export function FindJobsClient({
         data?: { successMessage: string };
         error?: string;
       };
-
-      const elapsed = Date.now() - startedAt;
-      if (elapsed < MIN_SEARCH_LOADER_MS) {
-        await new Promise<void>((r) =>
-          window.setTimeout(r, MIN_SEARCH_LOADER_MS - elapsed),
-        );
-      }
 
       if (!res.ok || !json.success) {
         setErrorMessage(json.error ?? "Job search failed. Please try again.");
@@ -179,12 +161,6 @@ export function FindJobsClient({
         1,
       );
     } catch {
-      const elapsed = Date.now() - startedAt;
-      if (elapsed < MIN_SEARCH_LOADER_MS) {
-        await new Promise<void>((r) =>
-          window.setTimeout(r, MIN_SEARCH_LOADER_MS - elapsed),
-        );
-      }
       setErrorMessage("Network error. Please try again.");
     } finally {
       setIsSearching(false);
@@ -233,32 +209,14 @@ export function FindJobsClient({
         }}
       />
 
-      {isSearching ? (
-        <div className="landing-hero-glow flex flex-col items-center justify-center rounded-2xl border border-border bg-surface px-6 py-10 text-center shadow-card">
-          <CocoaJar3D
-            immediate
-            interactive={false}
-            className="h-[190px] w-[240px]"
-          />
-          <p className="mt-2 text-sm font-semibold text-text-primary">
-            Finding &amp; scoring Dutch roles...
-          </p>
-          <p className="mt-1 text-xs text-text-muted">
-            Checking live openings and summarizing descriptions
-          </p>
-        </div>
-      ) : (
-        <>
-          <JobsTable jobs={jobs} isLoading={isFetching} />
+      <JobsTable jobs={jobs} isLoading={isFetching || isSearching} />
 
-          <JobsPagination
-            currentPage={currentPage}
-            totalCount={totalCount}
-            pageSize={PAGE_SIZE}
-            onPageChange={setCurrentPage}
-          />
-        </>
-      )}
+      <JobsPagination
+        currentPage={currentPage}
+        totalCount={totalCount}
+        pageSize={PAGE_SIZE}
+        onPageChange={setCurrentPage}
+      />
     </div>
   );
 }

@@ -9,7 +9,7 @@
 - **3D Berry Logo, Favicon & 3s Nutella Loaders**:
   - Website logo (`Logo.tsx`) now renders the compact spinning 3D berry cluster (`BerryLogo3D.tsx` with `Berry3DMarkSvg` fallback).
   - 3D-shaded berry favicon (`app/icon.svg`) and iOS touch icon (`app/apple-icon.tsx`) generated natively via Next.js 16.
-  - `CocoaJar3D.tsx` now supports `immediate` + `interactive={false}` for instant loader display, powering `PageLoader.tsx` (`berryjob_loaded_v2`, **3s minimum** showcase with smooth progress), `app/loading.tsx`, and `FindJobsClient.tsx` (**3s minimum** search loader).
+  - `CocoaJar3D.tsx` renders the studio `berry` label at exact 1:1 wrap ratio (`2650×400`), with `PageLoader.tsx` showing the **3s minimum** jar loader **only** when entering account routes (`/dashboard`, `/find-jobs`, `/tracker`, `/profile`) from `/` or `/login` (or 1x direct session entry). Removed global `app/loading.tsx` and the search jar loader.
 - **Minimal Single-Screen `/` & Decluttered Flows**:
   - `/` (`app/page.tsx`, `Hero.tsx`) is a single calm `100svh` welcome screen with **no navbar, no footer, and no extra sections** — subtle top-right Sound toggle, editorial headline, 1-line subtitle, single `Get Started` pill CTA, and `BerryCluster3D`. Removed unused `HowItWorks`, `Features`, `SuccessStory`, `CTASection`.
   - `/login` (`app/(auth)/login/page.tsx`, `LoginCard.tsx`) is a serene `100svh` auth view with `<Logo href="/" />`, interactive **`CocoaJar3D`** (`Tap the jar`), and 1-line headline beside the Supabase Email Auth form.

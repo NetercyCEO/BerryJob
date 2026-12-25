@@ -1,10 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { detectGraphicsProfile } from "@/lib/gpuProfile";
-import { markLoaderReveal, waitForHeroReady } from "@/lib/sceneReady";
+import { markLoaderReveal } from "@/lib/sceneReady";
 
 const CocoaJar3D = dynamic(
   () => import("@/components/3d/CocoaJar3D").then((m) => m.CocoaJar3D),
@@ -17,32 +18,57 @@ const CocoaJar3D = dynamic(
 );
 
 const LETTERS = ["B", "e", "r", "r", "y", "J", "o", "b"] as const;
-const SESSION_KEY = "berryjob_loaded_v4";
+const SESSION_KEY = "berryjob_account_loaded_v1";
 const MIN_LOADER_MS = 3000;
 
+function isAccountRoute(path: string): boolean {
+  return (
+    path === "/dashboard" ||
+    path.startsWith("/dashboard/") ||
+    path === "/find-jobs" ||
+    path.startsWith("/find-jobs/") ||
+    path === "/tracker" ||
+    path.startsWith("/tracker/") ||
+    path === "/profile" ||
+    path.startsWith("/profile/")
+  );
+}
+
+function isEntryRoute(path: string): boolean {
+  return path === "/" || path === "/login";
+}
+
 /**
- * Lightweight GPU-composited fullscreen preloader adapted from FlowGen.
- * Runs once per browser session so returning navigation stays instant.
+ * 3-second Nutella/Cocoa Jar 3D transition loader.
+ * Plays ONLY when entering the account area (/dashboard, /find-jobs, /tracker, /profile)
+ * from / or /login, or once per session on a direct initial load into an account route.
+ * Never blocks /, /login, or navigation between account screens.
  */
 export function PageLoader() {
+  const pathname = usePathname() ?? "/";
+  const prevPathRef = useRef<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const countRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLElement>(null);
   const footRef = useRef<HTMLDivElement>(null);
   const barWrapRef = useRef<HTMLDivElement>(null);
   const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const [done, setDone] = useState(false);
+  const [runId, setRunId] = useState(0);
+  const [visible, setVisible] = useState(false);
 
+  // Trigger the loader only on landing/login -> account transitions (or 1x direct account entry)
   useEffect(() => {
-    try {
-      if (window.sessionStorage.getItem(SESSION_KEY) === "1") {
-        markLoaderReveal();
-        const raf = window.requestAnimationFrame(() => setDone(true));
-        return () => window.cancelAnimationFrame(raf);
-      }
-      window.sessionStorage.setItem(SESSION_KEY, "1");
-    } catch {
-      // Proceed even if sessionStorage is unavailable
+    const prevPath = prevPathRef.current;
+    prevPathRef.current = pathname;
+
+    if (isEntryRoute(pathname)) {
+      markLoaderReveal();
+      return;
+    }
+
+    if (!isAccountRoute(pathname)) {
+      markLoaderReveal();
+      return;
     }
 
     const reducedMotion = window.matchMedia?.(
@@ -50,9 +76,47 @@ export function PageLoader() {
     )?.matches;
     if (reducedMotion) {
       markLoaderReveal();
-      const raf = window.requestAnimationFrame(() => setDone(true));
-      return () => window.cancelAnimationFrame(raf);
+      return;
     }
+
+    let shouldPlay = false;
+
+    if (prevPath !== null && isEntryRoute(prevPath)) {
+      // Transitioning from / or /login into the account area
+      shouldPlay = true;
+    } else if (prevPath === null) {
+      // Direct initial load onto an account page — play once per session
+      try {
+        if (window.sessionStorage.getItem(SESSION_KEY) !== "1") {
+          window.sessionStorage.setItem(SESSION_KEY, "1");
+          shouldPlay = true;
+        }
+      } catch {
+        shouldPlay = true;
+      }
+    }
+
+    if (!shouldPlay) {
+      markLoaderReveal();
+      return;
+    }
+
+    try {
+      window.sessionStorage.setItem(SESSION_KEY, "1");
+    } catch {
+      // Ignore storage errors
+    }
+
+    const raf = window.requestAnimationFrame(() => {
+      setVisible(true);
+      setRunId((n) => n + 1);
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [pathname]);
+
+  // Run the 3-second animation sequence whenever visible becomes true for a runId
+  useEffect(() => {
+    if (!visible || runId === 0) return;
 
     const html = document.documentElement;
     const body = document.body;
@@ -65,6 +129,17 @@ export function PageLoader() {
       html.style.overflow = prevHtmlOverflow;
       body.style.overflow = prevBodyOverflow;
     };
+
+    // Reset curtain & progress visuals for repeat entry transitions
+    if (rootRef.current) {
+      gsap.set(rootRef.current, { yPercent: 0 });
+    }
+    if (countRef.current) {
+      countRef.current.textContent = "0";
+    }
+    if (barRef.current) {
+      barRef.current.style.transform = "scaleX(0)";
+    }
 
     let cancelled = false;
     let exited = false;
@@ -195,7 +270,7 @@ export function PageLoader() {
       finished = true;
       markLoaderReveal();
       unlockScroll();
-      setDone(true);
+      setVisible(false);
     };
 
     const triggerExit = () => {
@@ -274,9 +349,6 @@ export function PageLoader() {
       }
     };
 
-    const isHome = window.location.pathname === "/";
-
-    // Smoothly advance the progress bar across the 3-second jar showcase
     timers.push(window.setTimeout(() => raise(24), 350));
     timers.push(window.setTimeout(() => raise(48), 1050));
     timers.push(window.setTimeout(() => raise(74), 1850));
@@ -295,12 +367,9 @@ export function PageLoader() {
 
     const gpuPromise = detectGraphicsProfile().catch(() => {});
 
-    const heroPromise = isHome ? waitForHeroReady(2800) : Promise.resolve();
-
     Promise.all([
       fontsPromise,
       gpuPromise,
-      heroPromise,
       entranceDone,
       minDurationPromise,
     ]).then(() => {
@@ -328,12 +397,13 @@ export function PageLoader() {
       activeAnims.clear();
       unlockScroll();
     };
-  }, []);
+  }, [visible, runId]);
 
-  if (done) return null;
+  if (!visible) return null;
 
   return (
     <div
+      key={runId}
       ref={rootRef}
       aria-hidden="true"
       className="landing-hero-glow fixed inset-0 z-[100] grid select-none place-items-center overflow-hidden bg-background text-text-primary"

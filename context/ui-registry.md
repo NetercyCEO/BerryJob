@@ -8,9 +8,9 @@ Living document tracking built UI components and their token-driven classes. Che
 
 ### PageLoader & ExperienceProvider
 
-Files: `components/layout/PageLoader.tsx`, `components/layout/ExperienceProvider.tsx`, `components/layout/IOSHapticOverlay.tsx`, `app/loading.tsx`, `lib/feedback.ts`, `lib/gpuProfile.ts`, `lib/gpu.ts`, `lib/sceneReady.ts`
-- Warm porcelain-cream GPU-composited session preloader featuring the live 3D Nutella/hazelnut cocoa jar (`CocoaJar3D immediate interactive={false}`) above the `BerryJob` Cormorant Garamond wordmark, berry progress bar, percentage, **3-second minimum display duration** (`SESSION_KEY = "berryjob_loaded_v2"`), hard 6.5s safety cap, and reduced-motion instant exit.
-- `app/loading.tsx` displays the same `CocoaJar3D` loader during route transitions.
+Files: `components/layout/PageLoader.tsx`, `components/layout/ExperienceProvider.tsx`, `components/layout/IOSHapticOverlay.tsx`, `lib/feedback.ts`, `lib/gpuProfile.ts`, `lib/gpu.ts`, `lib/sceneReady.ts`
+- Warm porcelain-cream GPU-composited transition loader featuring the live 3D Nutella/hazelnut cocoa jar (`CocoaJar3D immediate interactive={false}`) above the `BerryJob` Cormorant Garamond wordmark, berry progress bar, percentage, **3-second minimum display duration**, hard 6.5s safety cap, and reduced-motion instant exit.
+- Plays **only** when transitioning from `/` or `/login` into an account route (`/dashboard`, `/find-jobs`, `/tracker`, `/profile`), or once per session on a direct initial load into an account route — never on `/`, `/login`, between account tabs, or during searches.
 - FlowGen-adapted Web Audio tactile chimes (1150 Hz low-pass sine waves, persisted `localStorage` mute toggle) + cross-platform haptics (Android `navigator.vibrate`, iOS 17.4+ `<input type="checkbox" switch>` Taptic Engine overlay).
 
 ### 3D Sculptures & Favicons (Three.js WebGPU/TSL)
