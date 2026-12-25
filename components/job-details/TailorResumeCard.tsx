@@ -24,7 +24,6 @@ type Props = {
 
 export function TailorResumeCard({
   jobId,
-  company,
   isTailored,
   tailoredMatchScore,
   initialCoverLetter,
@@ -113,9 +112,6 @@ export function TailorResumeCard({
             <h2 className="text-base font-semibold text-text-primary">
               Tailored Resume &amp; Cover Letter
             </h2>
-            <p className="text-xs text-text-muted">
-              Create a role-specific PDF resume and cover letter for {company}
-            </p>
           </div>
         </div>
 

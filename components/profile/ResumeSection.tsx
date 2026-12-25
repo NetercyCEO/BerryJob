@@ -129,11 +129,8 @@ export function ResumeSection({ existingResumeUrl }: Props) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold leading-6 text-text-primary">
-            Step 1 · Your CV
+            Your CV
           </h2>
-          <p className="mt-0.5 text-sm text-text-secondary">
-            Upload your PDF to fill your profile automatically.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

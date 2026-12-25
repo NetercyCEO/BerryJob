@@ -72,10 +72,6 @@ export function ApplyOptionsCard({
         <h2 className="text-base font-semibold text-text-primary">
           Where to Apply
         </h2>
-        <p className="mt-0.5 text-xs text-text-muted">
-          Find this vacancy directly on {company}&apos;s site or Dutch job
-          boards — uses zero AI quota.
-        </p>
       </div>
 
       <div className="mt-5 flex flex-col gap-3 sm:flex-row">

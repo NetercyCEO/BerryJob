@@ -110,10 +110,6 @@ export function TrackerBoard({ initialJobs }: Props) {
           <h1 className="text-xl font-semibold text-text-primary">
             Application Tracker
           </h1>
-          <p className="mt-0.5 text-sm text-text-secondary">
-            Drag cards between columns or use the status dropdown to track every
-            Netherlands job &amp; internship.
-          </p>
         </div>
 
         <Link
@@ -133,7 +129,7 @@ export function TrackerBoard({ initialJobs }: Props) {
       {newJobs.length > 0 && (
         <section className="rounded-2xl border border-border bg-surface p-5 shadow-card">
           <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
-            Newly Discovered — Quick Save to Board
+            Quick Save
           </p>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {newJobs.map((job) => (

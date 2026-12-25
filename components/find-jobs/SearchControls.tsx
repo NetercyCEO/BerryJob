@@ -58,9 +58,6 @@ export function SearchControls({
         <h1 className="font-display text-3xl font-medium tracking-[-0.02em] text-text-darkest sm:text-4xl">
           Find Jobs
         </h1>
-        <p className="mt-1 text-sm text-text-secondary">
-          Search live roles &amp; internships across the Netherlands.
-        </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">

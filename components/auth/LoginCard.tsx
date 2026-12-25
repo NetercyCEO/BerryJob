@@ -147,9 +147,6 @@ export function LoginCard({ error, next }: Props) {
 
           <div className="my-2 w-full">
             <CocoaJar3D />
-            <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.16em] text-text-muted">
-              Tap the jar
-            </p>
           </div>
 
           <h1 className="font-display max-w-sm text-2xl font-medium leading-tight tracking-[-0.02em] text-text-darkest sm:text-3xl">
@@ -166,13 +163,6 @@ export function LoginCard({ error, next }: Props) {
                 ? "Create account"
                 : "Sign in with Magic Link"}
           </h2>
-          <p className="mt-2 text-sm leading-6 text-text-secondary">
-            {mode === "signin"
-              ? "Enter your email and password to access BerryJob."
-              : mode === "signup"
-                ? "Register with your email to start finding Netherlands jobs."
-                : "We will send a 1-click sign-in link to your email."}
-          </p>
 
           <div className="mt-6 grid grid-cols-3 gap-1 rounded-xl border border-border bg-surface-secondary p-1">
             {(

@@ -63,7 +63,7 @@ function ResearchList({ title, items, icon: Icon, variant }: SectionProps) {
   );
 }
 
-export function CompanyResearch({ company, jobId, research }: Props) {
+export function CompanyResearch({ jobId, research }: Props) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [isResearching, startTransition] = useTransition();
@@ -105,10 +105,6 @@ export function CompanyResearch({ company, jobId, research }: Props) {
             <h2 className="text-base font-semibold text-text-primary">
               Company Research Dossier
             </h2>
-            <p className="text-xs text-text-muted">
-              9-field briefing synthesized from {company}&apos;s public pages
-              and your profile
-            </p>
           </div>
         </div>
 
@@ -143,17 +139,12 @@ export function CompanyResearch({ company, jobId, research }: Props) {
       )}
 
       {!research ? (
-        <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+        <div className="flex flex-col items-center justify-center px-6 py-8 text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-secondary text-text-muted">
             <Sparkles className="h-6 w-6" />
           </div>
-          <p className="mt-4 text-sm font-medium text-text-primary">
-            No research dossier saved yet
-          </p>
-          <p className="mt-1 max-w-md text-xs leading-5 text-text-muted">
-            Click &ldquo;Research Company&rdquo; to analyze {company}&apos;s
-            public website and generate a personalized 9-field briefing right
-            here.
+          <p className="mt-3 text-sm font-medium text-text-primary">
+            No research yet
           </p>
         </div>
       ) : (

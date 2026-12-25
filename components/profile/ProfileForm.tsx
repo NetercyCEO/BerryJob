@@ -273,9 +273,6 @@ export function ProfileForm({ profile }: Props) {
         <h2 className="text-base font-semibold leading-6 text-text-primary">
           Your Essentials
         </h2>
-        <p className="mt-0.5 text-sm text-text-secondary">
-          Just the basics needed to match you with Dutch roles &amp; internships.
-        </p>
       </div>
 
       <div className="space-y-6 p-5 sm:p-6">
