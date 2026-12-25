@@ -2,7 +2,11 @@
 
 ## Current State
 
-- **Switched from Muse MCP → Native 1-Click Google Gemini 3.5 Flash-Lite (`@google/genai` `3.12.0`)**:
+- **Visual & Interactive Redesign Complete**:
+  - Warm porcelain-cream (`#faf6f3`) + velvet-berry (`#b8295e`) + espresso-cocoa (`#1f1716`) palette with `Plus Jakarta Sans` + `Cormorant Garamond` (italic accent words).
+  - Lightweight procedural Three.js `three/webgpu` + `three/tsl` 3D sculptures (`BerryCluster3D`, `CocoaJar3D`) with WebGPU → WebGL2 smart fallback, `IntersectionObserver` pause, and inline SVG fallback.
+  - FlowGen-adapted Web Audio tactile chimes + iOS Taptic Engine `<input type="checkbox" switch>` haptics (`lib/feedback.ts`, `IOSHapticOverlay.tsx`), persistent mute toggle, GPU-composited session `PageLoader`, GSAP ScrollTrigger `LandingMotion`, and iOS safe-area mobile bottom tab bar.
+- **Minimal AI Quota Bar**: `GeminiUsageBar` shows `AI Quota` + berry progress bar + `XX% (left / 100)` + reset countdown, visible only on `/find-jobs*` and `/profile`.
   - Removed all Muse/MCP files (`app/api/mcp/route.ts`, `app/.well-known/oauth-protected-resource/route.ts`, `app/oauth/consent/page.tsx`, `OAuthConsentCard.tsx`, `MuseConnectorCard.tsx`, `CopyMusePromptButton.tsx`).
   - Deleted the Muse dynamic OAuth client and consent rows from Supabase (`flzgmwbzsmqtedivrryj` now has 0 rows in `auth.oauth_clients` and `auth.oauth_consents`).
   - Added centralized [lib/gemini.ts](file:///d:/Desktop/App/NikooJob/lib/gemini.ts) (`gemini-3.5-flash-lite`, configurable via `GEMINI_MODEL`, `store: false`, strict JSON Schema + Zod validation, 429 handling).

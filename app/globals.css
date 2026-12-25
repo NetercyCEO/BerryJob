@@ -1,41 +1,42 @@
 @import "tailwindcss";
 
 @theme {
-  /* Font */
-  --font-sans: "Inter", sans-serif;
+  /* Fonts */
+  --font-sans: var(--font-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: var(--font-display), "Cormorant Garamond", Georgia, serif;
 
-  /* Page and surface backgrounds — soft berry tint */
-  --color-background: #faf7fa;
+  /* Page and surface backgrounds — warm porcelain cream */
+  --color-background: #faf6f3;
   --color-surface: #ffffff;
-  --color-surface-secondary: #fcf9fc;
-  --color-surface-tertiary: #f5eff5;
-  --color-surface-muted: #f7f0f6;
+  --color-surface-secondary: #fdf9f7;
+  --color-surface-tertiary: #f4ece8;
+  --color-surface-muted: #f7efe9;
 
   /* Borders */
-  --color-border: #ece3ec;
-  --color-border-light: #efe8ef;
-  --color-border-muted: #e2d6e2;
+  --color-border: #ebe0da;
+  --color-border-light: #f1e8e3;
+  --color-border-muted: #dfd2cb;
 
-  /* Text */
-  --color-text-primary: #101828;
-  --color-text-secondary: #6a7282;
-  --color-text-muted: #99a1af;
-  --color-text-dark: #364153;
-  --color-text-darker: #36394a;
-  --color-text-darkest: #111827;
-  --color-text-black: #131316;
-  --color-text-slate: #272835;
-  --color-text-slate-medium: #666d80;
-  --color-chart-axis: #9ca3af;
+  /* Text — warm espresso cocoa */
+  --color-text-primary: #1f1716;
+  --color-text-secondary: #6d5f5b;
+  --color-text-muted: #998a85;
+  --color-text-dark: #3b2f2c;
+  --color-text-darker: #2d2320;
+  --color-text-darkest: #1a1211;
+  --color-text-black: #140e0d;
+  --color-text-slate: #261c1a;
+  --color-text-slate-medium: #6d5f5b;
+  --color-chart-axis: #998a85;
 
-  /* Primary accent — berry */
-  --color-accent: #b8296a;
-  --color-accent-dark: #8f1d53;
-  --color-accent-light: #fce7f3;
-  --color-accent-muted: #fdf2f8;
+  /* Primary accent — velvet berry */
+  --color-accent: #b8295e;
+  --color-accent-dark: #8c1b46;
+  --color-accent-light: #fbe7ef;
+  --color-accent-muted: #fdf3f7;
   --color-accent-foreground: #ffffff;
 
-  /* Success — green */
+  /* Success — sage green */
   --color-success: #10b981;
   --color-success-alt: #00bc7d;
   --color-success-dark: #007a55;
@@ -44,7 +45,7 @@
   --color-success-lightest: #ecfdf5;
   --color-success-foreground: #007a55;
 
-  /* Info — blue */
+  /* Info — soft sky */
   --color-info: #61a8ff;
   --color-info-dark: #155dfc;
   --color-info-medium: #2b7fff;
@@ -53,17 +54,17 @@
   --color-info-foreground: #155dfc;
   --color-info-muted: #94a2c5;
 
-  /* Warning — orange */
+  /* Warning — warm amber */
   --color-warning: #ff8904;
   --color-warning-foreground: #ffffff;
 
-  /* Error — red */
+  /* Error — coral red */
   --color-error: #ef4444;
   --color-error-foreground: #ffffff;
 
   /* Dark overlays */
-  --color-overlay: #111827;
-  --color-overlay-dark: #131316;
+  --color-overlay: #1a1211;
+  --color-overlay-dark: #140e0d;
 
   /* Border radius */
   --radius-sm: 4px;
@@ -72,22 +73,63 @@
   --radius-xl: 16px;
   --radius-full: 9999px;
 
-  /* Shadows */
-  --shadow-card: 0px 1px 3px rgba(16, 24, 40, 0.08),
-    0px 1px 2px -1px rgba(16, 24, 40, 0.06);
+  /* Shadows — soft warm elevation */
+  --shadow-card: 0px 1px 3px rgba(31, 23, 22, 0.05),
+    0px 4px 16px -6px rgba(31, 23, 22, 0.06);
 }
 
 @layer base {
+  html {
+    max-width: 100%;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+    background-color: var(--color-background);
+  }
+
   body {
+    max-width: 100%;
+    overflow-x: clip;
     background-color: var(--color-background);
     color: var(--color-text-primary);
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* GSAP line mask + italic overhang clearance */
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+}
+
+.line {
+  display: inline-block;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+  padding-right: 0.14em;
+}
+
+.italic-accent {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  padding-right: 0.15em;
+  margin-right: -0.08em;
+  overflow: visible;
+}
+
 .shadow-card {
-  box-shadow: 0px 1px 3px rgba(16, 24, 40, 0.08),
-    0px 1px 2px -1px rgba(16, 24, 40, 0.06);
+  box-shadow: 0px 1px 3px rgba(31, 23, 22, 0.05),
+    0px 4px 16px -6px rgba(31, 23, 22, 0.06);
 }
 
 .landing-panel {
@@ -95,37 +137,23 @@
   background-color: var(--color-surface);
 }
 
-.landing-grid {
-  background-image: linear-gradient(
-      to right,
-      color-mix(in srgb, var(--color-border) 45%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-border) 45%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 36px 36px;
-}
-
 .landing-hero-glow {
   background: radial-gradient(
-      ellipse 60% 55% at 20% 25%,
-      color-mix(in srgb, var(--color-accent-light) 75%, transparent),
-      transparent 70%
+      ellipse 65% 55% at 50% 18%,
+      color-mix(in srgb, var(--color-accent-light) 72%, transparent),
+      transparent 72%
     ),
     radial-gradient(
-      ellipse 55% 50% at 80% 30%,
-      color-mix(in srgb, var(--color-info-light) 65%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 50% 45% at 50% 85%,
-      color-mix(in srgb, var(--color-success-lightest) 70%, transparent),
+      ellipse 52% 48% at 15% 78%,
+      color-mix(in srgb, var(--color-surface-tertiary) 90%, transparent),
       transparent 75%
     ),
-    var(--color-surface);
+    radial-gradient(
+      ellipse 52% 48% at 85% 75%,
+      color-mix(in srgb, var(--color-accent-muted) 88%, transparent),
+      transparent 75%
+    ),
+    var(--color-background);
 }
 
 .landing-divider {
@@ -133,69 +161,70 @@
     -45deg,
     transparent,
     transparent 8px,
-    color-mix(in srgb, var(--color-border) 60%, transparent) 8px,
-    color-mix(in srgb, var(--color-border) 60%, transparent) 9px
+    color-mix(in srgb, var(--color-border) 55%, transparent) 8px,
+    color-mix(in srgb, var(--color-border) 55%, transparent) 9px
   );
 }
 
 .landing-button-primary {
   display: inline-flex;
-  min-height: 3rem;
+  min-height: 2.85rem;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-md);
-  border: 1px solid color-mix(in srgb, var(--color-text-darkest) 90%, black);
+  border-radius: var(--radius-full);
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--color-text-darker) 85%, var(--color-text-darkest))
-      0%,
-    var(--color-text-darkest) 100%
+    var(--color-accent) 0%,
+    var(--color-accent-dark) 100%
   );
-  padding: 0.75rem 1.5rem;
+  padding: 0.7rem 1.5rem;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-accent-foreground);
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+  box-shadow: 0 6px 20px -8px color-mix(in srgb, var(--color-accent) 55%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .landing-button-primary:hover {
   transform: translateY(-1px);
-  filter: brightness(1.08);
-  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  filter: brightness(1.06);
+  box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--color-accent) 62%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
 }
 
 .landing-button-secondary {
   display: inline-flex;
-  min-height: 3rem;
+  min-height: 2.85rem;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-muted);
   background-color: var(--color-surface);
-  padding: 0.75rem 1.5rem;
+  padding: 0.7rem 1.5rem;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--color-text-primary);
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
-  transition: border-color 150ms ease, background-color 150ms ease;
+  box-shadow: 0 1px 2px rgba(31, 23, 22, 0.04);
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
 }
 
 .landing-button-secondary:hover {
+  transform: translateY(-1px);
   border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
   background-color: var(--color-surface-secondary);
 }
 
 .landing-browser-shadow {
-  box-shadow: 0 24px 60px -20px rgba(16, 24, 40, 0.16),
-    0 2px 8px rgba(16, 24, 40, 0.05);
+  box-shadow: 0 24px 60px -20px rgba(31, 23, 22, 0.14),
+    0 2px 8px rgba(31, 23, 22, 0.04);
 }
 
 .landing-card-shadow {
-  box-shadow: 0 12px 32px -12px rgba(16, 24, 40, 0.12),
-    0 1px 3px rgba(16, 24, 40, 0.05);
+  box-shadow: 0 12px 32px -12px rgba(31, 23, 22, 0.1),
+    0 1px 3px rgba(31, 23, 22, 0.04);
 }
 
 .logo-gradient {

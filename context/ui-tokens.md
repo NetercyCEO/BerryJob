@@ -8,38 +8,39 @@ Design tokens for BerryJob (clean light SaaS with warm berry accents). All color
 
 ```css
 @theme {
-  /* Font */
-  --font-sans: "Inter", sans-serif;
+  /* Fonts */
+  --font-sans: var(--font-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: var(--font-display), "Cormorant Garamond", Georgia, serif;
 
-  /* Page and surface backgrounds — soft berry tint */
-  --color-background: #faf7fa;
+  /* Page and surface backgrounds — warm porcelain cream */
+  --color-background: #faf6f3;
   --color-surface: #ffffff;
-  --color-surface-secondary: #fcf9fc;
-  --color-surface-tertiary: #f5eff5;
-  --color-surface-muted: #f7f0f6;
+  --color-surface-secondary: #fdf9f7;
+  --color-surface-tertiary: #f4ece8;
+  --color-surface-muted: #f7efe9;
 
   /* Borders */
-  --color-border: #ece3ec;
-  --color-border-light: #efe8ef;
-  --color-border-muted: #e2d6e2;
+  --color-border: #ebe0da;
+  --color-border-light: #f1e8e3;
+  --color-border-muted: #dfd2cb;
 
-  /* Text */
-  --color-text-primary: #101828;
-  --color-text-secondary: #6a7282;
-  --color-text-muted: #99a1af;
-  --color-text-dark: #364153;
-  --color-text-darker: #36394a;
-  --color-text-darkest: #111827;
-  --color-text-black: #131316;
-  --color-text-slate: #272835;
-  --color-text-slate-medium: #666d80;
-  --color-chart-axis: #9ca3af;
+  /* Text — warm espresso cocoa */
+  --color-text-primary: #1f1716;
+  --color-text-secondary: #6d5f5b;
+  --color-text-muted: #998a85;
+  --color-text-dark: #3b2f2c;
+  --color-text-darker: #2d2320;
+  --color-text-darkest: #1a1211;
+  --color-text-black: #140e0d;
+  --color-text-slate: #261c1a;
+  --color-text-slate-medium: #6d5f5b;
+  --color-chart-axis: #998a85;
 
-  /* Primary accent — berry */
-  --color-accent: #b8296a;
-  --color-accent-dark: #8f1d53;
-  --color-accent-light: #fce7f3;
-  --color-accent-muted: #fdf2f8;
+  /* Primary accent — velvet berry */
+  --color-accent: #b8295e;
+  --color-accent-dark: #8c1b46;
+  --color-accent-light: #fbe7ef;
+  --color-accent-muted: #fdf3f7;
   --color-accent-foreground: #ffffff;
 
   /* Success — green */

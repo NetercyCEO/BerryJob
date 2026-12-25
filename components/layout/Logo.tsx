@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+
+import { triggerLogoFeedback } from "@/lib/feedback";
 
 type Props = {
   href?: string;
@@ -8,10 +12,12 @@ export function Logo({ href = "/" }: Props) {
   return (
     <Link
       href={href}
+      data-feedback="custom"
+      onClick={() => triggerLogoFeedback()}
       aria-label="BerryJob home"
-      className="inline-flex items-center gap-2.5"
+      className="group inline-flex items-center gap-2.5"
     >
-      <span className="logo-gradient flex h-9 w-9 items-center justify-center rounded-[10px] shadow-card">
+      <span className="logo-gradient flex h-9 w-9 items-center justify-center rounded-xl shadow-card transition-transform duration-200 group-hover:scale-105">
         <svg
           width="20"
           height="20"
@@ -27,7 +33,7 @@ export function Logo({ href = "/" }: Props) {
           <path
             d="M12 6C12 4.2 10.6 3 8.5 3C8.6 5 10.1 6.2 12 6Z"
             fill="white"
-            fillOpacity="0.8"
+            fillOpacity="0.82"
           />
           <circle cx="9.2" cy="10.8" r="2.7" fill="white" />
           <circle cx="14.8" cy="10.8" r="2.7" fill="white" />
@@ -37,8 +43,8 @@ export function Logo({ href = "/" }: Props) {
           <circle cx="12" cy="18.6" r="2.2" fill="white" fillOpacity="0.88" />
         </svg>
       </span>
-      <span className="text-[19px] font-bold leading-7 tracking-[-0.02em] text-text-darkest">
-        BerryJob
+      <span className="font-display text-[23px] font-semibold leading-none tracking-[-0.02em] text-text-darkest">
+        Berry<span className="italic text-accent">Job</span>
       </span>
     </Link>
   );

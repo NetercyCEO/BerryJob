@@ -11,12 +11,15 @@ const footerLinks = [
 
 export function Footer() {
   return (
-    <footer className="border-x border-b border-border bg-surface">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 py-10 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
+    <footer
+      data-motion="calm"
+      className="bg-surface px-4 pb-24 pt-10 sm:px-6 md:pb-10 lg:px-8"
+    >
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-2">
           <Logo />
           <p className="text-xs text-text-muted">
-            Built for Netherlands jobs &amp; MBO internships, powered by BerryJob AI.
+            Netherlands jobs &amp; MBO internships, neatly organized.
           </p>
         </div>
 
@@ -25,7 +28,7 @@ export function Footer() {
             <Link
               key={item.label}
               href={item.href}
-              className="transition-colors hover:text-text-primary"
+              className="transition-colors hover:text-accent"
             >
               {item.label}
             </Link>

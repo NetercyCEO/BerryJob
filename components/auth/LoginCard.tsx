@@ -138,8 +138,9 @@ export function LoginCard({ error, next }: Props) {
               <ShieldCheck aria-hidden="true" className="h-4 w-4 text-accent" />
               Made for your NL job search
             </div>
-            <h1 className="mt-8 max-w-xl text-[clamp(2.2rem,4.5vw,3.9rem)] font-semibold leading-[0.98] tracking-[-0.04em] text-text-slate">
-              Sign in and let BerryJob AI do the heavy lifting.
+            <h1 className="font-display mt-8 max-w-xl text-[clamp(2.4rem,4.8vw,4.2rem)] font-medium leading-[0.96] tracking-[-0.03em] text-text-darkest">
+              Sign in and let BerryJob do the{" "}
+              <em className="italic-accent text-accent">heavy lifting.</em>
             </h1>
             <p className="mt-6 max-w-lg text-base leading-7 text-text-secondary">
               Discover Netherlands jobs and MBO-eligible internships, research

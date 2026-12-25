@@ -6,19 +6,31 @@ Living document tracking built UI components and their token-driven classes. Che
 
 ## Components
 
+### PageLoader & ExperienceProvider
+
+Files: `components/layout/PageLoader.tsx`, `components/layout/ExperienceProvider.tsx`, `components/layout/IOSHapticOverlay.tsx`, `lib/feedback.ts`, `lib/gpuProfile.ts`, `lib/gpu.ts`, `lib/sceneReady.ts`
+- Warm porcelain-cream GPU-composited session preloader (`BerryJob` Cormorant Garamond wordmark, berry progress bar, percentage, hard 4.2s safety cap, reduced-motion instant exit).
+- FlowGen-adapted Web Audio tactile chimes (1150 Hz low-pass sine waves, persisted `localStorage` mute toggle) + cross-platform haptics (Android `navigator.vibrate`, iOS 17.4+ `<input type="checkbox" switch>` Taptic Engine overlay).
+
+### 3D Sculptures (Three.js WebGPU/TSL)
+
+Files: `components/3d/BerryCluster3D.tsx`, `components/3d/CocoaJar3D.tsx`
+- Lightweight procedural `three/webgpu` + `three/tsl` sculptures inspired by the berries & hazelnut cocoa jar aesthetic (~3k verts, zero external GLB download, WebGPU → WebGL2 smart fallback, `IntersectionObserver` + `document.hidden` pause, inline SVG fallback).
+- Interactive squash/pop physics with custom Web Audio chimes and `<IOSHapticOverlay />`.
+
 ### Logo
 
 File: `components/layout/Logo.tsx`
-- Inline SVG mark inside `logo-gradient flex h-9 w-9 items-center justify-center rounded-[10px] shadow-card`.
-- Wordmark: `text-[19px] font-bold leading-7 tracking-[-0.02em] text-text-darkest`.
+- Inline SVG berry mark inside `logo-gradient flex h-9 w-9 items-center justify-center rounded-xl shadow-card`.
+- Wordmark: `font-display text-[23px] font-semibold leading-none tracking-[-0.02em] text-text-darkest` (`Berry` + italic berry `Job`), plays `triggerLogoFeedback()`.
 
 ### Navbar
 
 File: `components/layout/Navbar.tsx`
-- Top bar: `border-b border-border bg-surface`, inner `mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8`.
-- Mounts `GeminiUsageBar` above the nav row when `isAuthenticated` is `true`.
-- Links: `Dashboard`, `Find Jobs`, `Tracker`, `Profile` (`text-accent` active, `text-text-dark` inactive).
-- Signed-out CTA: `landing-button-primary`. Signed-in actions: profile icon link + sign-out button.
+- Sticky frosted header (`sticky top-0 z-40 border-b border-border bg-surface/85 backdrop-blur-md`).
+- Mounts `GeminiUsageBar` above the nav row **only** on `/profile` and `/find-jobs*`.
+- Includes persistent **Sound On/Off** icon button (`Volume2` / `VolumeX`).
+- On mobile (`md:hidden`) when authenticated, renders an iOS safe-area bottom navigation bar (`pb-[env(safe-area-inset-bottom)]`) with 4 `>= 48px` tap targets and `<IOSHapticOverlay />`.
 
 ### GeminiUsageBar
 

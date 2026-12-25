@@ -1,111 +1,84 @@
-import { BriefcaseBusiness, CheckCircle2, FileText, KanbanSquare } from "lucide-react";
+"use client";
 
-const workflowItems = [
-  {
-    title: "Find Netherlands roles & MBO internships",
-    description:
-      "Search Adzuna NL with job titles synced directly from your resume. Toggle Internship (Stage) and MBO student acceptance filters in one click.",
-  },
-  {
-    title: "Tailor resumes & cover letters per job",
-    description:
-      "Upload your base resume once. For any job, BerryJob AI writes a tailored single-page PDF resume and custom cover letter matched to the posting.",
-  },
-  {
-    title: "Track every stage in Kanban",
-    description:
-      "Move opportunities across Saved, Applied, Interview, Offer, and Rejected with notes so nothing slips through the cracks.",
-  },
-];
+import dynamic from "next/dynamic";
 
-const kanbanPreview = [
-  { title: "Saved", count: 4, role: "Frontend Stage · Utrecht" },
-  { title: "Applied", count: 3, role: "Junior Dev · Amsterdam" },
-  { title: "Interview", count: 2, role: "IT Support Stage · Rotterdam" },
+const CocoaJar3D = dynamic(
+  () => import("@/components/3d/CocoaJar3D").then((m) => m.CocoaJar3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="mx-auto h-[250px] w-full max-w-[340px] sm:h-[310px]" />
+    ),
+  },
+);
+
+const steps = [
+  {
+    number: "01",
+    title: "Upload your resume once",
+    description:
+      "AI extracts your skills, experience, and MBO, HBO, or WO track straight into your profile.",
+  },
+  {
+    number: "02",
+    title: "Verified Dutch listings & MBO fit",
+    description:
+      "Fresh Adzuna NL roles checked for expiry dates, scored 0–100 against your real profile.",
+  },
+  {
+    number: "03",
+    title: "Research & tailor in one click",
+    description:
+      "Generate a 9-field company brief, a tailored PDF resume, and a custom cover letter on the spot.",
+  },
 ];
 
 export function HowItWorks() {
   return (
-    <section className="px-4 sm:px-6 lg:px-8">
-      <div className="landing-panel landing-grid mx-auto grid max-w-[1440px] overflow-hidden lg:grid-cols-[1fr_1.08fr]">
-        <div className="bg-surface">
-          <div className="border-b border-border px-9 py-9 sm:px-12 sm:py-12 lg:px-14 lg:py-16">
-            <h2 className="max-w-md text-[clamp(2.1rem,4.5vw,3.4rem)] font-semibold leading-[0.98] tracking-[-0.045em] text-text-slate">
-              Manage Your Job Search With Ease
-            </h2>
-          </div>
-
-          <div>
-            {workflowItems.map((item, index) => (
-              <div
-                key={item.title}
-                className="border-b border-border px-9 py-7 sm:px-12 lg:px-14"
-              >
-                <div
-                  className={`max-w-md ${
-                    index === 0 ? "border-l-2 border-accent pl-5" : "pl-5"
-                  }`}
-                >
-                  <h3 className="text-lg font-semibold text-text-primary">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-text-secondary sm:text-base sm:leading-7">
-                    {item.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+    <section className="border-b border-border bg-surface px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+      <div className="mx-auto grid max-w-[1200px] items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+        <div className="anim-fade flex flex-col items-center justify-center rounded-3xl border border-border bg-surface-tertiary px-6 py-10">
+          <CocoaJar3D />
+          <p className="mt-2 text-[11px] font-medium uppercase tracking-[0.16em] text-text-muted">
+            Tap the jar
+          </p>
         </div>
 
-        <div className="flex items-center justify-center bg-surface-tertiary px-6 py-10 sm:px-10 sm:py-12 lg:px-12 lg:py-16">
-          <div className="landing-card-shadow w-full max-w-[560px] rounded-[24px] border border-border bg-surface p-6">
-            <div className="mb-5 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-                <KanbanSquare className="h-4 w-4 text-accent" />
-                Application Tracker Preview
-              </div>
-              <span className="rounded-full bg-info-lightest px-2.5 py-0.5 text-xs font-medium text-info-foreground">
-                Netherlands
+        <div>
+          <p className="anim-fade text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+            How it works
+          </p>
+          <h2 className="font-display mt-3 text-[clamp(2.2rem,4.5vw,3.5rem)] font-medium leading-[1.02] tracking-[-0.025em] text-text-darkest">
+            <span className="line-mask">
+              <span className="line">Everything smooth,</span>
+            </span>
+            <span className="line-mask">
+              <span className="line">
+                nothing <em className="italic-accent text-accent">messy.</em>
               </span>
-            </div>
+            </span>
+          </h2>
 
-            <div className="grid gap-3 sm:grid-cols-3">
-              {kanbanPreview.map((col) => (
-                <div
-                  key={col.title}
-                  className="rounded-xl border border-border bg-surface-secondary p-3"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
-                      {col.title}
-                    </span>
-                    <span className="rounded-full bg-surface px-2 py-0.5 text-[11px] font-medium text-text-muted">
-                      {col.count}
-                    </span>
-                  </div>
-                  <div className="mt-3 rounded-lg border border-border bg-surface p-3">
-                    <BriefcaseBusiness className="h-4 w-4 text-accent" />
-                    <p className="mt-2 text-xs font-medium leading-4 text-text-primary">
-                      {col.role}
-                    </p>
-                    <div className="mt-2 flex items-center gap-1 text-[11px] text-success-foreground">
-                      <CheckCircle2 className="h-3 w-3" />
-                      MBO friendly
-                    </div>
-                  </div>
+          <ol className="mt-9 divide-y divide-border border-t border-border">
+            {steps.map((step) => (
+              <li
+                key={step.number}
+                className="anim-fade grid grid-cols-[2.5rem_1fr] gap-4 py-6"
+              >
+                <span className="font-display text-lg font-medium tabular-nums text-accent">
+                  {step.number}
+                </span>
+                <div>
+                  <h3 className="text-base font-semibold text-text-primary">
+                    {step.title}
+                  </h3>
+                  <p className="mt-1 max-w-[52ch] text-sm leading-6 text-text-secondary">
+                    {step.description}
+                  </p>
                 </div>
-              ))}
-            </div>
-
-            <div className="mt-4 flex items-center justify-between rounded-xl border border-border bg-accent-muted px-4 py-3">
-              <div className="flex items-center gap-2 text-xs font-medium text-accent">
-                <FileText className="h-4 w-4" />
-                Tailored PDF resume &amp; cover letter ready
-              </div>
-              <span className="text-xs font-semibold text-accent">91% fit</span>
-            </div>
-          </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>
