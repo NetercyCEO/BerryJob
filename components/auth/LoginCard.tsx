@@ -136,7 +136,7 @@ export function LoginCard({ error, next }: Props) {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-text-secondary">
               <ShieldCheck aria-hidden="true" className="h-4 w-4 text-accent" />
-              Email Auth secured by Supabase
+              Made for your NL job search
             </div>
             <h1 className="mt-8 max-w-xl text-[clamp(2.2rem,4.5vw,3.9rem)] font-semibold leading-[0.98] tracking-[-0.04em] text-text-slate">
               Sign in and connect BerryJob to Muse.
@@ -152,10 +152,10 @@ export function LoginCard({ error, next }: Props) {
             <Sparkles className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
             <p className="text-xs leading-5 text-text-secondary">
               <span className="font-semibold text-text-primary">
-                Official Muse Custom Connector (MCP + OAuth 2.1):
+                Built-in Muse Assistant:
               </span>{" "}
-              No API keys required. After signing in, copy your BerryJob MCP
-              URL from the Profile page and connect it directly inside muse.ai.
+              No API keys or setup codes needed. Sign in, tap Connect to Muse on
+              your Profile, and start chatting.
             </p>
           </div>
         </div>

@@ -82,11 +82,7 @@ export function CompanyResearch({ company, jobId, title, research }: Props) {
         </div>
 
         <CopyMusePromptButton
-          label={
-            research
-              ? "Copy Refresh Prompt for Muse"
-              : "Copy Research Prompt for Muse"
-          }
+          label={research ? "Refresh with Muse" : "Research with Muse"}
           prompt={researchPrompt}
           variant={research ? "secondary" : "primary"}
         />
@@ -101,9 +97,9 @@ export function CompanyResearch({ company, jobId, title, research }: Props) {
             No research dossier saved yet
           </p>
           <p className="mt-1 max-w-md text-xs leading-5 text-text-muted">
-            Click &ldquo;Copy Research Prompt for Muse&rdquo; and paste it into
-            muse.ai. Muse will fetch {company}&apos;s public website and save a
-            personalized 9-field briefing straight back here.
+            Click &ldquo;Research with Muse&rdquo; — we&apos;ll copy the request
+            and open Muse so you can just paste and send. Muse will save a
+            personalized briefing right here.
           </p>
         </div>
       ) : (

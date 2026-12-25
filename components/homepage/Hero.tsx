@@ -39,7 +39,7 @@ export function Hero({ isAuthenticated = false }: Props) {
           <div className="mx-auto max-w-4xl">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-text-secondary">
               <Sparkles className="h-3.5 w-3.5 text-accent" />
-              Netherlands Jobs &amp; MBO Internships · BYOK Muse AI
+              Netherlands Jobs &amp; MBO Internships · Works with Muse
             </div>
 
             <h1 className="text-[clamp(2.65rem,7vw,4.5rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-text-slate">

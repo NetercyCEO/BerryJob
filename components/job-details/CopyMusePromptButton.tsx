@@ -1,29 +1,32 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, ExternalLink, Sparkles } from "lucide-react";
 
 type Props = {
   label: string;
   prompt: string;
   variant?: "primary" | "secondary";
+  openMuse?: boolean;
 };
 
 export function CopyMusePromptButton({
   label,
   prompt,
   variant = "secondary",
+  openMuse = true,
 }: Props) {
   const [copied, setCopied] = useState(false);
 
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(prompt);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard unavailable
+  function handleClick() {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(prompt).catch(() => {});
     }
+    if (openMuse) {
+      window.open("https://muse.ai/", "_blank", "noopener,noreferrer");
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 3500);
   }
 
   const className =
@@ -32,16 +35,17 @@ export function CopyMusePromptButton({
       : "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary";
 
   return (
-    <button type="button" onClick={handleCopy} className={className}>
+    <button type="button" onClick={handleClick} className={className}>
       {copied ? (
         <>
-          <Check className="h-3.5 w-3.5 text-success" />
-          Copied! Paste in muse.ai
+          <Check className="h-3.5 w-3.5" />
+          Opened Muse! Just paste
         </>
       ) : (
         <>
-          <Copy className="h-3.5 w-3.5" />
+          <Sparkles className="h-3.5 w-3.5" />
           {label}
+          {openMuse && <ExternalLink className="h-3 w-3 opacity-80" />}
         </>
       )}
     </button>

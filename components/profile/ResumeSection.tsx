@@ -3,10 +3,10 @@
 import { useRef, useState, useTransition } from "react";
 import {
   Check,
-  Copy,
   ExternalLink,
   FileText,
   Loader2,
+  Sparkles,
   UploadCloud,
 } from "lucide-react";
 
@@ -63,14 +63,13 @@ export function ResumeSection({ existingResumeUrl }: Props) {
     });
   }
 
-  async function handleCopyExtractPrompt() {
-    try {
-      await navigator.clipboard.writeText(EXTRACT_PROMPT);
-      setCopiedExtractPrompt(true);
-      setTimeout(() => setCopiedExtractPrompt(false), 2000);
-    } catch {
-      // Clipboard unavailable
+  function handleCopyExtractPrompt() {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(EXTRACT_PROMPT).catch(() => {});
     }
+    window.open("https://muse.ai/", "_blank", "noopener,noreferrer");
+    setCopiedExtractPrompt(true);
+    setTimeout(() => setCopiedExtractPrompt(false), 3500);
   }
 
   function handleGenerate() {
@@ -107,8 +106,8 @@ export function ResumeSection({ existingResumeUrl }: Props) {
             Resume (PDF)
           </h2>
           <p className="mt-0.5 text-sm text-text-secondary">
-            Upload your existing resume PDF for Muse to parse and tailor, or
-            generate a clean base PDF directly from your profile.
+            Upload your resume PDF and let Muse fill in your profile, or
+            generate a clean PDF directly from your details.
           </p>
         </div>
 
@@ -196,12 +195,13 @@ export function ResumeSection({ existingResumeUrl }: Props) {
             {copiedExtractPrompt ? (
               <>
                 <Check className="h-4 w-4" />
-                Copied! Paste in muse.ai
+                Opened Muse! Paste &amp; send
               </>
             ) : (
               <>
-                <Copy className="h-4 w-4" />
-                Copy &ldquo;Extract Profile&rdquo; Prompt for Muse
+                <Sparkles className="h-4 w-4" />
+                Auto-fill Profile with Muse
+                <ExternalLink className="h-3.5 w-3.5 opacity-80" />
               </>
             )}
           </button>

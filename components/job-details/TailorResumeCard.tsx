@@ -140,7 +140,7 @@ export function TailorResumeCard({
         </button>
 
         <CopyMusePromptButton
-          label="Copy Deep Tailor Prompt for Muse"
+          label="Tailor with Muse"
           prompt={tailorPrompt}
         />
 
@@ -211,7 +211,7 @@ export function TailorResumeCard({
           rows={8}
           value={coverLetter}
           onChange={(e) => setCoverLetter(e.target.value)}
-          placeholder="Click 'Generate Tailored PDF' for a starter draft, or copy the Muse prompt for a fully customized cover letter."
+          placeholder="Click 'Generate Tailored PDF' for a quick starter draft, or click 'Tailor with Muse' for a fully customized cover letter."
           className="w-full rounded-xl border border-border bg-surface-secondary px-4 py-3 text-sm leading-6 text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
         />
         {saveMsg && <p className="mt-2 text-xs text-success">{saveMsg}</p>}

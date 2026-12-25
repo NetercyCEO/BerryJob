@@ -119,45 +119,72 @@ export function OAuthConsentCard({ authorizationId }: Props) {
         <div>
           <div className="inline-flex items-center gap-2 rounded-full bg-accent-muted px-3 py-1 text-xs font-medium text-accent">
             <ShieldCheck className="h-3.5 w-3.5" />
-            OAuth 2.1 MCP Authorization
+            Connect to BerryJob
           </div>
 
           <h1 className="mt-4 text-2xl font-semibold text-text-primary">
-            Authorize {state.clientName}
+            Connect {state.clientName} to BerryJob
           </h1>
           <p className="mt-2 text-sm leading-6 text-text-secondary">
-            This assistant is requesting access to your BerryJob account so it
-            can read your profile, search Netherlands jobs, save company
-            research, generate PDF resumes, and update your tracker.
+            Allow Muse to help you with your job search right from chat. You can
+            disconnect anytime from your Profile page.
           </p>
 
-          <div className="mt-6 space-y-4 rounded-xl border border-border bg-surface-secondary p-4">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-text-muted">
-                Requested Scopes
-              </p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {state.scopes.map((scope) => (
-                  <span
-                    key={scope}
-                    className="inline-flex items-center gap-1 rounded-full bg-success-lightest px-2.5 py-0.5 text-xs font-medium text-success-foreground"
-                  >
-                    <CheckCircle2 className="h-3 w-3" />
-                    {scope}
-                  </span>
-                ))}
+          <div className="mt-6 rounded-xl border border-border bg-surface-secondary p-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-text-muted">
+              What Muse will be able to do
+            </p>
+            <ul className="mt-3 space-y-2.5 text-sm text-text-primary">
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-success" />
+                <span>Read and update your profile &amp; resume</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-success" />
+                <span>
+                  Search Netherlands jobs and save company research
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-success" />
+                <span>
+                  Create tailored PDF resumes and update your job tracker
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <details className="mt-4 rounded-xl border border-border bg-surface p-3">
+            <summary className="cursor-pointer select-none text-xs font-medium text-text-muted hover:text-text-secondary">
+              Technical details
+            </summary>
+            <div className="mt-3 space-y-3">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-text-muted">
+                  Requested Scopes
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {state.scopes.map((scope) => (
+                    <span
+                      key={scope}
+                      className="rounded-full border border-border bg-surface-secondary px-2.5 py-0.5 text-xs font-medium text-text-dark"
+                    >
+                      {scope}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-text-muted">
+                  Redirect Destination
+                </p>
+                <p className="mt-1 break-all text-xs text-text-secondary">
+                  {state.redirectUri}
+                </p>
               </div>
             </div>
-
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-text-muted">
-                Redirect Destination
-              </p>
-              <p className="mt-1 break-all text-xs text-text-secondary">
-                {state.redirectUri}
-              </p>
-            </div>
-          </div>
+          </details>
 
           {actionError && (
             <p className="mt-4 text-sm text-error">{actionError}</p>
@@ -173,7 +200,7 @@ export function OAuthConsentCard({ authorizationId }: Props) {
               {submitting === "approve" && (
                 <Loader2 className="h-4 w-4 animate-spin" />
               )}
-              Approve Access
+              Approve &amp; Connect
             </button>
 
             <button
@@ -187,7 +214,7 @@ export function OAuthConsentCard({ authorizationId }: Props) {
               ) : (
                 <XCircle className="h-4 w-4 text-text-muted" />
               )}
-              Deny
+              Not now
             </button>
           </div>
         </div>

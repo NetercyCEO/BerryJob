@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Loader2, Search, Sparkles } from "lucide-react";
+import { Check, ExternalLink, Loader2, Search, Sparkles } from "lucide-react";
 
 type SearchPayload = {
   jobTitle: string;
@@ -50,15 +50,14 @@ export function SearchControls({
     });
   }
 
-  async function handleCopyMusePrompt() {
+  function handleCopyMusePrompt() {
     const prompt = `Use my BerryJob MCP connector: call get_profile_and_resume, then call search_nl_jobs with jobTitle="${jobTitle.trim() || defaultJobTitle || "software developer"}", location="${location.trim()}", internshipOnly=${internshipOnly}, mboOnly=${mboOnly}. Score every job 0-100 against my profile, classify is_internship and accepts_mbo (yes/no/unknown with mbo_notes), and call save_scored_jobs to save them to BerryJob.`;
-    try {
-      await navigator.clipboard.writeText(prompt);
-      setCopiedPrompt(true);
-      setTimeout(() => setCopiedPrompt(false), 2000);
-    } catch {
-      // Clipboard unavailable
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(prompt).catch(() => {});
     }
+    window.open("https://muse.ai/", "_blank", "noopener,noreferrer");
+    setCopiedPrompt(true);
+    setTimeout(() => setCopiedPrompt(false), 3500);
   }
 
   return (
@@ -69,8 +68,7 @@ export function SearchControls({
             Find Jobs in the Netherlands
           </h1>
           <p className="text-xs text-text-muted">
-            Job title synced with your Profile &amp; resume · Powered by Adzuna
-            NL
+            Job titles synced with your profile &amp; resume · Netherlands
           </p>
         </div>
 
@@ -82,12 +80,13 @@ export function SearchControls({
           {copiedPrompt ? (
             <>
               <Check className="h-3.5 w-3.5 text-success" />
-              Copied for muse.ai!
+              Opened Muse! Just paste
             </>
           ) : (
             <>
-              <Copy className="h-3.5 w-3.5 text-accent" />
-              Copy Muse Search Prompt
+              <Sparkles className="h-3.5 w-3.5 text-accent" />
+              Search with Muse
+              <ExternalLink className="h-3 w-3 text-text-muted" />
             </>
           )}
         </button>

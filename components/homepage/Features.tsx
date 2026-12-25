@@ -1,4 +1,4 @@
-import { Code2, KeyRound, Search, Sparkles } from "lucide-react";
+import { Code2, Search, Sparkles } from "lucide-react";
 
 const featureItems = [
   {
@@ -12,9 +12,9 @@ const featureItems = [
       "BerryJob fetches the employer's public pages and turns them into a 9-field briefing: tech stack, culture, your edge, gaps, and smart interview questions.",
   },
   {
-    title: "Bring your own Muse AI key",
+    title: "Chat directly with Muse",
     description:
-      "Your personal Muse API key powers every AI workflow and stays encrypted in your private database record—no platform lock-in.",
+      "Connect your Muse assistant in one click—no API keys or technical setup required.",
   },
 ];
 
@@ -73,8 +73,8 @@ export function Features() {
               </div>
 
               <div className="flex items-center gap-2 rounded-xl border border-border bg-info-lightest px-4 py-3 text-xs font-medium text-info-foreground">
-                <KeyRound className="h-4 w-4" />
-                Powered by your encrypted BYOK Muse AI key
+                <Sparkles className="h-4 w-4" />
+                Works directly with your Muse assistant
               </div>
             </div>
           </div>
