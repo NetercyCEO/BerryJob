@@ -12,6 +12,7 @@ import {
 import { JobsPagination } from "@/components/find-jobs/JobsPagination";
 import { JobsTable } from "@/components/find-jobs/JobsTable";
 import { SearchControls } from "@/components/find-jobs/SearchControls";
+import { notifyGeminiUsageUpdated } from "@/components/layout/GeminiUsageBar";
 import type { Job } from "@/types";
 
 const PAGE_SIZE = 20;
@@ -144,10 +145,12 @@ export function FindJobsClient({
 
       if (!res.ok || !json.success) {
         setErrorMessage(json.error ?? "Job search failed. Please try again.");
+        notifyGeminiUsageUpdated();
         return;
       }
 
       setSuccessMessage(json.data?.successMessage ?? "Search complete.");
+      notifyGeminiUsageUpdated();
       setCurrentPage(1);
       await fetchJobs(
         filterSearch,

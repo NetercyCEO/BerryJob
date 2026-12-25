@@ -75,6 +75,7 @@ export async function POST(): Promise<NextResponse> {
 
     const extracted = await extractProfileFromResumeText(
       resumeText.slice(0, 15000),
+      { supabase, userId: user.id, feature: "profile_extract" },
     );
 
     const patch: Partial<Profile> = {};

@@ -155,7 +155,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
     if (isGeminiConfigured()) {
       try {
-        const aiTailored = await generateTailoredApplication(profile, job);
+        const aiTailored = await generateTailoredApplication(profile, job, {
+          supabase,
+          userId: user.id,
+          feature: "resume_tailor",
+        });
         content = {
           summary: aiTailored.summary,
           work_experience: aiTailored.work_experience.map((w) => ({

@@ -62,6 +62,7 @@ export async function POST(
         title: p.title,
         text: p.excerpt,
       })),
+      { supabase, userId: user.id, feature: "company_research" },
     );
 
     const { error: updateError } = await supabase

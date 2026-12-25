@@ -16,6 +16,7 @@ import {
   Users,
 } from "lucide-react";
 
+import { notifyGeminiUsageUpdated } from "@/components/layout/GeminiUsageBar";
 import type { CompanyResearchDossier } from "@/types";
 
 type Props = {
@@ -81,9 +82,11 @@ export function CompanyResearch({ company, jobId, research }: Props) {
 
         if (!res.ok || !json.success) {
           setError(json.error ?? "Company research failed. Please try again.");
+          notifyGeminiUsageUpdated();
           return;
         }
 
+        notifyGeminiUsageUpdated();
         router.refresh();
       } catch {
         setError("Network error. Please try again.");

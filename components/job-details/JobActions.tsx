@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ExternalLink,
   Loader2,
+  Search,
   Trash2,
 } from "lucide-react";
 
@@ -28,6 +29,7 @@ type Props = {
   initialStatus?: ApplicationStatus;
   applyUrl?: string | null;
   company?: string;
+  title?: string;
   showBackLink?: boolean;
   showStatusSelector?: boolean;
   showApplyButton?: boolean;
@@ -38,6 +40,7 @@ export function JobActions({
   initialStatus = "new",
   applyUrl,
   company = "this company",
+  title = "",
   showBackLink = false,
   showStatusSelector = false,
   showApplyButton = false,
@@ -136,15 +139,29 @@ export function JobActions({
       )}
 
       {showApplyButton && applyUrl && (
-        <a
-          href={applyUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-3 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90"
-        >
-          Apply Now at {company}
-          <ExternalLink className="h-4 w-4" />
-        </a>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <a
+            href={applyUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-3 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90"
+          >
+            {applyUrl.includes("adzuna.")
+              ? "Apply via Adzuna"
+              : `Apply Now at ${company}`}
+            <ExternalLink className="h-4 w-4" />
+          </a>
+
+          <a
+            href={`https://www.google.com/search?q=${encodeURIComponent(`${company} ${title} vacature OR careers`)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-3 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary"
+          >
+            <Search className="h-4 w-4 text-text-secondary" />
+            Find Direct on {company} Careers
+          </a>
+        </div>
       )}
     </>
   );

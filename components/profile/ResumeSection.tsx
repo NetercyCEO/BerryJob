@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { uploadResume } from "@/actions/profile";
+import { notifyGeminiUsageUpdated } from "@/components/layout/GeminiUsageBar";
 
 type Props = {
   existingResumeUrl: string | null;
@@ -82,10 +83,12 @@ export function ResumeSection({ existingResumeUrl }: Props) {
           setExtractError(
             json.error ?? "Could not auto-fill profile from your resume.",
           );
+          notifyGeminiUsageUpdated();
           return;
         }
 
         setExtractSuccess(true);
+        notifyGeminiUsageUpdated();
         router.refresh();
       } catch {
         setExtractError("Network error. Please try again.");
@@ -107,11 +110,13 @@ export function ResumeSection({ existingResumeUrl }: Props) {
 
         if (!res.ok || !json.success) {
           setGenerateError(json.error ?? "Failed to generate resume PDF.");
+          notifyGeminiUsageUpdated();
           return;
         }
 
         setGenerateSuccess(true);
         setFileName("resume.pdf");
+        notifyGeminiUsageUpdated();
         window.open("/api/resume/download?type=base", "_blank");
       } catch {
         setGenerateError("Network error. Please try again.");

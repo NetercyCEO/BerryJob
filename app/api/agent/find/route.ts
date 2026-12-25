@@ -167,7 +167,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     >();
     if (isGeminiConfigured()) {
       try {
-        const aiScores = await scoreJobsBatch(profile ?? {}, listings);
+        const aiScores = await scoreJobsBatch(profile ?? {}, listings, {
+          supabase,
+          userId: user.id,
+          feature: "job_scoring",
+        });
         for (const item of aiScores) {
           aiByIndex.set(item.index, item);
         }

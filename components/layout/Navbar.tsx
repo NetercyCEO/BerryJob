@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut, UserCircle } from "lucide-react";
 
+import { GeminiUsageBar } from "@/components/layout/GeminiUsageBar";
 import { Logo } from "@/components/layout/Logo";
 
 const navigationItems = [
@@ -22,6 +23,7 @@ export function Navbar({ isAuthenticated = false }: Props) {
 
   return (
     <header className="border-b border-border bg-surface">
+      {isAuthenticated && <GeminiUsageBar />}
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Logo />
 

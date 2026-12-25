@@ -98,7 +98,11 @@ export async function POST(): Promise<NextResponse> {
     let content: GeneratedResumeContent;
     if (isGeminiConfigured()) {
       try {
-        const aiContent = await generateBaseResumeContent(profile);
+        const aiContent = await generateBaseResumeContent(profile, {
+          supabase,
+          userId: user.id,
+          feature: "resume_generate",
+        });
         content = {
           summary: aiContent.summary,
           work_experience: aiContent.work_experience.map((w) => ({

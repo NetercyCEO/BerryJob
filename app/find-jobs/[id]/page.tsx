@@ -81,7 +81,12 @@ export default async function JobDetailsPage({ params }: Props) {
           initialCoverLetter={job.cover_letter}
         />
 
-        <JobActions applyUrl={applyUrl} company={company} showApplyButton />
+        <JobActions
+          applyUrl={applyUrl}
+          company={company}
+          title={job.title ?? ""}
+          showApplyButton
+        />
       </main>
     </>
   );

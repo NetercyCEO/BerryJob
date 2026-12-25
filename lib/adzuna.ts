@@ -1,3 +1,5 @@
+import * as cheerio from "cheerio";
+
 import type { MboAcceptance, Profile } from "@/types";
 
 export type AdzunaJob = {
@@ -13,6 +15,9 @@ export type AdzunaJob = {
   contract_type?: string;
   created: string;
   category?: { tag: string; label: string };
+  datePosted?: string | null;
+  validThrough?: string | null;
+  employmentTypes?: string[];
 };
 
 export type SearchNlJobsInput = {
@@ -48,6 +53,7 @@ export function formatAdzunaSalary(job: AdzunaJob): string | null {
 
 const CLOSED_LISTING_PATTERNS = [
   /\bclose soon\b/i,
+  /\bsluit binnenkort\b/i,
   /vacature\s+(is\s+)?(verlopen|gesloten|niet meer beschikbaar)/i,
   /deze vacature staat niet meer online/i,
   /this job (has )?(expired|is no longer available|is closed)/i,
@@ -55,12 +61,47 @@ const CLOSED_LISTING_PATTERNS = [
   /position has been filled/i,
 ];
 
-async function isListingClosedOrClosing(url: string): Promise<boolean> {
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+function extractJobPostingJsonLd(
+  $: cheerio.CheerioAPI,
+): Record<string, unknown> | null {
+  let found: Record<string, unknown> | null = null;
+
+  $('script[type="application/ld+json"]').each((_, el) => {
+    if (found) return;
+    const raw = $(el).text().trim();
+    if (!raw) return;
+
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      const candidates = Array.isArray(parsed) ? parsed : [parsed];
+      for (const item of candidates) {
+        if (item && typeof item === "object") {
+          const obj = item as Record<string, unknown>;
+          if (obj["@type"] === "JobPosting") {
+            found = obj;
+            return;
+          }
+        }
+      }
+    } catch {
+      // Ignore malformed JSON-LD blocks
+    }
+  });
+
+  return found;
+}
+
+async function verifyAndEnrichListing(
+  job: AdzunaJob,
+  maxAgeDays: number,
+): Promise<AdzunaJob | null> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 3500);
+  const timeout = setTimeout(() => controller.abort(), 4000);
 
   try {
-    const res = await fetch(url, {
+    const res = await fetch(job.redirect_url, {
       redirect: "follow",
       signal: controller.signal,
       headers: {
@@ -71,18 +112,77 @@ async function isListingClosedOrClosing(url: string): Promise<boolean> {
     });
 
     if (res.status === 404 || res.status === 410) {
-      return true;
+      return null;
     }
 
     if (!res.ok) {
-      // Keep listing on 403/429/5xx to avoid dropping valid jobs blocked by bot checks.
-      return false;
+      // Fail-open on 403/429/5xx to avoid dropping valid jobs blocked by bot checks.
+      return job;
     }
 
-    const html = (await res.text()).slice(0, 30_000);
-    return CLOSED_LISTING_PATTERNS.some((pattern) => pattern.test(html));
+    const html = await res.text();
+    const $ = cheerio.load(html);
+
+    const bodyText = $("body").text().replace(/\s+/g, " ").slice(0, 30_000);
+    if (CLOSED_LISTING_PATTERNS.some((pattern) => pattern.test(bodyText))) {
+      return null;
+    }
+
+    const posting = extractJobPostingJsonLd($);
+    if (!posting) {
+      return job;
+    }
+
+    const now = Date.now();
+    const validThrough =
+      typeof posting.validThrough === "string" ? posting.validThrough : null;
+    if (validThrough) {
+      const validThroughMs = Date.parse(validThrough);
+      if (!Number.isNaN(validThroughMs) && validThroughMs <= now + ONE_DAY_MS) {
+        return null;
+      }
+    }
+
+    const datePosted =
+      typeof posting.datePosted === "string" ? posting.datePosted : null;
+    if (datePosted) {
+      const datePostedMs = Date.parse(datePosted);
+      if (
+        !Number.isNaN(datePostedMs) &&
+        now - datePostedMs > maxAgeDays * ONE_DAY_MS
+      ) {
+        return null;
+      }
+    }
+
+    let description = job.description;
+    if (typeof posting.description === "string" && posting.description.trim()) {
+      const cleaned = cheerio
+        .load(posting.description)
+        .text()
+        .replace(/\s+/g, " ")
+        .trim();
+      if (cleaned.length > description.length) {
+        description = cleaned.slice(0, 6000);
+      }
+    }
+
+    const rawEmp = posting.employmentType;
+    const employmentTypes = Array.isArray(rawEmp)
+      ? rawEmp.filter((t): t is string => typeof t === "string")
+      : typeof rawEmp === "string"
+        ? [rawEmp]
+        : [];
+
+    return {
+      ...job,
+      description,
+      datePosted,
+      validThrough,
+      employmentTypes,
+    };
   } catch {
-    return false;
+    return job;
   } finally {
     clearTimeout(timeout);
   }
@@ -155,22 +255,25 @@ export async function searchNlJobs({
     return params;
   };
 
-  let candidates = await fetchAdzunaPage(buildParams(maxDaysOld));
-  if (candidates.length === 0 && maxDaysOld < 30) {
-    candidates = await fetchAdzunaPage(buildParams(30));
+  const candidates14 = await fetchAdzunaPage(buildParams(maxDaysOld));
+  let verified = (
+    await Promise.all(
+      candidates14.map((job) =>
+        verifyAndEnrichListing(job, Math.max(maxDaysOld + 7, 21)),
+      ),
+    )
+  ).filter((job): job is AdzunaJob => job !== null);
+
+  if (verified.length === 0 && maxDaysOld < 30) {
+    const candidates30 = await fetchAdzunaPage(buildParams(30));
+    verified = (
+      await Promise.all(
+        candidates30.map((job) => verifyAndEnrichListing(job, 35)),
+      )
+    ).filter((job): job is AdzunaJob => job !== null);
   }
 
-  if (candidates.length === 0) {
-    return [];
-  }
-
-  const closedFlags = await Promise.all(
-    candidates.map((job) => isListingClosedOrClosing(job.redirect_url)),
-  );
-
-  return candidates
-    .filter((_, index) => !closedFlags[index])
-    .slice(0, resultsPerPage);
+  return verified.slice(0, resultsPerPage);
 }
 
 export function evaluateJobBaseline(
@@ -180,6 +283,7 @@ export function evaluateJobBaseline(
   const haystack = `${job.title} ${job.description}`.toLowerCase();
 
   const isInternship =
+    Boolean(job.employmentTypes?.some((t) => /intern/i.test(t))) ||
     /\b(stage|stagiair|stagiaire|internship|intern|afstudeerstage|meeloopstage)\b/i.test(
       haystack,
     );

@@ -1,8 +1,16 @@
 import { GoogleGenAI, Type } from "@google/genai";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 import type { AdzunaJob } from "@/lib/adzuna";
+import { recordGeminiUsage } from "@/lib/gemini-usage";
 import type { CompanyResearchDossier, Job, Profile } from "@/types";
+
+export type GeminiUsageContext = {
+  supabase: SupabaseClient;
+  userId: string;
+  feature: string;
+};
 
 export const GEMINI_DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
@@ -64,17 +72,20 @@ export async function generateStructuredJson<T>({
   prompt,
   jsonSchema,
   schema,
+  usageContext,
 }: {
   systemInstruction: string;
   prompt: string;
   jsonSchema: Record<string, unknown>;
   schema: z.ZodType<T>;
+  usageContext?: GeminiUsageContext;
 }): Promise<T> {
   const ai = getClient();
+  const model = getGeminiModel();
 
   try {
     const interaction = await ai.interactions.create({
-      model: getGeminiModel(),
+      model,
       system_instruction: systemInstruction,
       input: prompt,
       store: false,
@@ -84,6 +95,21 @@ export async function generateStructuredJson<T>({
         schema: jsonSchema,
       },
     });
+
+    if (usageContext) {
+      const inputTokens = interaction.usage?.total_input_tokens ?? 0;
+      const outputTokens = interaction.usage?.total_output_tokens ?? 0;
+      const totalTokens =
+        interaction.usage?.total_tokens ?? inputTokens + outputTokens;
+      await recordGeminiUsage(usageContext.supabase, usageContext.userId, {
+        model,
+        feature: usageContext.feature,
+        inputTokens,
+        outputTokens,
+        totalTokens,
+        status: "ok",
+      });
+    }
 
     const rawText = interaction.output_text;
     if (!rawText) {
@@ -95,7 +121,27 @@ export async function generateStructuredJson<T>({
   } catch (error) {
     if (error instanceof GeminiConfigError) throw error;
     if (isRateLimitError(error)) {
+      if (usageContext) {
+        await recordGeminiUsage(usageContext.supabase, usageContext.userId, {
+          model,
+          feature: usageContext.feature,
+          inputTokens: 0,
+          outputTokens: 0,
+          totalTokens: 0,
+          status: "rate_limited",
+        });
+      }
       throw new GeminiRateLimitError();
+    }
+    if (usageContext) {
+      await recordGeminiUsage(usageContext.supabase, usageContext.userId, {
+        model,
+        feature: usageContext.feature,
+        inputTokens: 0,
+        outputTokens: 0,
+        totalTokens: 0,
+        status: "error",
+      });
     }
     throw error;
   }
@@ -147,8 +193,10 @@ export type ExtractedProfile = z.infer<typeof extractedProfileSchema>;
 
 export async function extractProfileFromResumeText(
   resumeText: string,
+  usageContext?: GeminiUsageContext,
 ): Promise<ExtractedProfile> {
   return generateStructuredJson({
+    usageContext,
     systemInstruction:
       "You are an expert HR & Dutch education resume parser. Extract only facts present in the resume text. Never invent employers, dates, degrees, or contact info. For Netherlands education_track, classify as MBO, HBO, WO, or Other based on school/degree mentions (e.g. ROC / MBO-4 -> MBO, Hogeschool -> HBO, Universiteit -> WO). Set seeking_internship true if the resume mentions stage, stagiair, internship, or current student status. Suggest 2-5 realistic job_titles_seeking derived from their experience and skills.",
     prompt: `Extract structured BerryJob profile fields from this resume text:\n\n${resumeText}`,
@@ -234,6 +282,7 @@ export type ScoredJobEvaluation = z.infer<typeof jobScoreItemSchema>;
 export async function scoreJobsBatch(
   profile: Partial<Profile>,
   listings: AdzunaJob[],
+  usageContext?: GeminiUsageContext,
 ): Promise<ScoredJobEvaluation[]> {
   const profileSummary = {
     current_title: profile.current_title ?? null,
@@ -259,6 +308,7 @@ export async function scoreJobsBatch(
   }));
 
   const result = await generateStructuredJson({
+    usageContext,
     systemInstruction:
       "You evaluate Netherlands job listings (Dutch or English) against a candidate profile. Return one score entry per listing index. Be strict and realistic with match_score (0-100). Classify is_internship=true for Dutch stage, stagiair, meewerkstage, afstudeerstage, or intern/trainee internship roles. Classify accepts_mbo carefully: 'yes' if MBO / MBO-3 / MBO-4 / BOL / BBL / vmbo-mbo is mentioned or clearly welcome; 'no' only if explicitly HBO/WO only (e.g. 'HBO werk- en denkniveau vereist', 'minimaal HBO', 'bachelor/master required'); otherwise 'unknown'. Keep match_reason and mbo_notes concise (1-2 sentences each).",
     prompt: `Candidate profile:\n${JSON.stringify(profileSummary)}\n\nListings to score:\n${JSON.stringify(compactJobs)}`,
@@ -320,6 +370,7 @@ export async function generateCompanyDossier(
   profile: Partial<Profile> | null,
   job: Pick<Job, "company" | "title" | "location" | "about_role" | "matched_skills" | "missing_skills">,
   researchPages: Array<{ url: string; title?: string; text: string }>,
+  usageContext?: GeminiUsageContext,
 ): Promise<CompanyResearchDossier> {
   const sourceUrls = researchPages.map((p) => p.url);
   const pageContext = researchPages
@@ -330,6 +381,7 @@ export async function generateCompanyDossier(
     .join("\n\n---\n\n");
 
   const dossier = await generateStructuredJson({
+    usageContext,
     systemInstruction:
       "You create concise, grounded 9-field company research dossiers for job applicants in the Netherlands. Only reference facts supported by the provided company pages and job description; if a detail is unavailable, say so honestly instead of inventing facts. Tailor yourEdge, gapsToAddress, smartQuestions, and interviewPrep specifically to the candidate's profile.",
     prompt: `Candidate profile:\n${JSON.stringify({
@@ -405,8 +457,10 @@ export type GeneratedBaseResume = z.infer<typeof baseResumeSchema>;
 
 export async function generateBaseResumeContent(
   profile: Profile,
+  usageContext?: GeminiUsageContext,
 ): Promise<GeneratedBaseResume> {
   return generateStructuredJson({
+    usageContext,
     systemInstruction:
       "You polish a candidate's base resume into crisp, ATS-friendly A4 content. Keep EVERY company, job title, and date strictly identical to the provided profile—never fabricate employers, titles, metrics, or skills.",
     prompt: `Profile:\n${JSON.stringify({
@@ -460,10 +514,12 @@ export type GeneratedTailoredApplication = z.infer<
 export async function generateTailoredApplication(
   profile: Profile,
   job: Job,
+  usageContext?: GeminiUsageContext,
 ): Promise<GeneratedTailoredApplication> {
   const tone = profile.cover_letter_tone ?? "Warm & Direct";
 
   return generateStructuredJson({
+    usageContext,
     systemInstruction:
       "You tailor a candidate's resume summary, work experience bullets, and cover letter for a specific Netherlands job posting. NEVER fabricate employers, job titles, dates, degrees, or experience the candidate does not have. Keep bullets punchy and achievement-oriented. Write the cover letter in the same language as the job description if clearly Dutch, otherwise English, using the requested tone. Keep the cover letter concise (3-4 short paragraphs).",
     prompt: `Requested cover letter tone: ${tone}\n\nCandidate profile:\n${JSON.stringify({

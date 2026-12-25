@@ -7,7 +7,9 @@
   - Deleted the Muse dynamic OAuth client and consent rows from Supabase (`flzgmwbzsmqtedivrryj` now has 0 rows in `auth.oauth_clients` and `auth.oauth_consents`).
   - Added centralized [lib/gemini.ts](file:///d:/Desktop/App/NikooJob/lib/gemini.ts) (`gemini-3.5-flash-lite`, configurable via `GEMINI_MODEL`, `store: false`, strict JSON Schema + Zod validation, 429 handling).
   - Added `POST /api/profile/extract` (PDF → Gemini → `profiles` auto-fill) and `POST /api/jobs/[id]/research` (scraper → Gemini → 9-field `company_research`).
-  - Upgraded `POST /api/agent/find` (Gemini batch scoring + MBO classification with baseline fallback), `POST /api/resume/generate` (safety guard preventing blank overwrite + Gemini polish fallback), and `POST /api/resume/tailor` (Gemini tailored CV + cover letter + updated score with deterministic fallback).
+  - Upgraded `POST /api/agent/find` (JSON-LD `validThrough` / `datePosted` verification + full description enrichment before Gemini batch scoring + duplicate URL skipping), `POST /api/resume/generate` (safety guard preventing blank overwrite + Gemini polish fallback), and `POST /api/resume/tailor` (Gemini tailored CV + cover letter + updated score with deterministic fallback).
+  - Added real Gemini usage top bar (`GeminiUsageBar`, `GET /api/gemini/usage`, `lib/gemini-usage.ts`) tracking exact `interaction.usage` token counts and live OK/429 status in `agent_logs` (midnight PT window) with 1-click link to Google AI Studio's live quota page.
+  - Added `deleteJob` **Remove** action on job details and **Find Direct on {company} Careers** button alongside **Apply via Adzuna**.
 - **Live Production**: `https://berryjob.vercel.app` (linked to private GitHub repo `https://github.com/NetercyCEO/BerryJob`, auto-deploys on push to `main`).
 - **Backend & Auth**: Live Supabase project `flzgmwbzsmqtedivrryj` (`eu-west-1`) with RLS enabled, private `resumes` bucket, zero security advisor issues, and Supabase Email Auth (Password + Sign up + Magic Link).
 

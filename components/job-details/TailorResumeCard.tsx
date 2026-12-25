@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { saveCoverLetter } from "@/actions/jobs";
+import { notifyGeminiUsageUpdated } from "@/components/layout/GeminiUsageBar";
 
 type Props = {
   jobId: string;
@@ -56,6 +57,7 @@ export function TailorResumeCard({
 
         if (!res.ok || !json.success) {
           setTailorError(json.error ?? "Failed to generate tailored resume.");
+          notifyGeminiUsageUpdated();
           return;
         }
 
@@ -64,6 +66,7 @@ export function TailorResumeCard({
         }
 
         setTailorSuccess(true);
+        notifyGeminiUsageUpdated();
         window.open(
           `/api/resume/download?type=tailored&jobId=${jobId}`,
           "_blank",

@@ -16,8 +16,15 @@ File: `components/layout/Logo.tsx`
 
 File: `components/layout/Navbar.tsx`
 - Top bar: `border-b border-border bg-surface`, inner `mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8`.
+- Mounts `GeminiUsageBar` above the nav row when `isAuthenticated` is `true`.
 - Links: `Dashboard`, `Find Jobs`, `Tracker`, `Profile` (`text-accent` active, `text-text-dark` inactive).
 - Signed-out CTA: `landing-button-primary`. Signed-in actions: profile icon link + sign-out button.
+
+### GeminiUsageBar
+
+File: `components/layout/GeminiUsageBar.tsx`
+- Slim authenticated top strip (`border-b border-border bg-surface-secondary text-xs text-text-secondary`) displaying real per-day usage (`requestsToday`, compact `totalTokensToday` with in/out tooltip, live `Active` / `Rate limited (429)` / `Key missing` badge), midnight PT reset note, and 1-click **Live Quota in AI Studio** link (`https://aistudio.google.com/usage`).
+- Exports `notifyGeminiUsageUpdated()` to trigger instant refresh after any AI API call.
 
 ### Footer
 
