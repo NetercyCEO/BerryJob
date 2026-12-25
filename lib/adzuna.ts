@@ -21,6 +21,7 @@ export type SearchNlJobsInput = {
   internshipOnly?: boolean;
   mboOnly?: boolean;
   resultsPerPage?: number;
+  maxDaysOld?: number;
 };
 
 export type BaselineEvaluation = {
@@ -45,12 +46,69 @@ export function formatAdzunaSalary(job: AdzunaJob): string | null {
   return `€${minK}k - €${maxK}k`;
 }
 
+const CLOSED_LISTING_PATTERNS = [
+  /\bclose soon\b/i,
+  /vacature\s+(is\s+)?(verlopen|gesloten|niet meer beschikbaar)/i,
+  /deze vacature staat niet meer online/i,
+  /this job (has )?(expired|is no longer available|is closed)/i,
+  /job (is )?no longer (available|active|open)/i,
+  /position has been filled/i,
+];
+
+async function isListingClosedOrClosing(url: string): Promise<boolean> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3500);
+
+  try {
+    const res = await fetch(url, {
+      redirect: "follow",
+      signal: controller.signal,
+      headers: {
+        "User-Agent": "BerryJob/1.0 (Netherlands Job Assistant)",
+        Accept: "text/html",
+      },
+      cache: "no-store",
+    });
+
+    if (res.status === 404 || res.status === 410) {
+      return true;
+    }
+
+    if (!res.ok) {
+      // Keep listing on 403/429/5xx to avoid dropping valid jobs blocked by bot checks.
+      return false;
+    }
+
+    const html = (await res.text()).slice(0, 30_000);
+    return CLOSED_LISTING_PATTERNS.some((pattern) => pattern.test(html));
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function fetchAdzunaPage(params: URLSearchParams): Promise<AdzunaJob[]> {
+  const response = await fetch(
+    `https://api.adzuna.com/v1/api/jobs/nl/search/1?${params.toString()}`,
+    { cache: "no-store" },
+  );
+
+  if (!response.ok) {
+    throw new Error(`Adzuna NL API error: ${response.status}`);
+  }
+
+  const data = (await response.json()) as { results?: AdzunaJob[] };
+  return data.results ?? [];
+}
+
 export async function searchNlJobs({
   jobTitle,
   location = "",
   internshipOnly = false,
   mboOnly = false,
   resultsPerPage = 10,
+  maxDaysOld = 14,
 }: SearchNlJobsInput): Promise<AdzunaJob[]> {
   const appId = process.env.ADZUNA_APP_ID;
   const appKey = process.env.ADZUNA_APP_KEY;
@@ -77,29 +135,42 @@ export async function searchNlJobs({
     queryParts.push("MBO");
   }
 
-  const params = new URLSearchParams({
-    app_id: appId,
-    app_key: appKey,
-    what: queryParts.filter(Boolean).join(" "),
-    results_per_page: String(Math.min(Math.max(resultsPerPage, 1), 25)),
-    "content-type": "application/json",
-  });
+  const fetchCount = Math.min(Math.max(resultsPerPage * 2, 15), 25);
 
-  if (location.trim()) {
-    params.set("where", location.trim());
+  const buildParams = (daysOld: number) => {
+    const params = new URLSearchParams({
+      app_id: appId,
+      app_key: appKey,
+      what: queryParts.filter(Boolean).join(" "),
+      results_per_page: String(fetchCount),
+      max_days_old: String(daysOld),
+      sort_by: "date",
+      "content-type": "application/json",
+    });
+
+    if (location.trim()) {
+      params.set("where", location.trim());
+    }
+
+    return params;
+  };
+
+  let candidates = await fetchAdzunaPage(buildParams(maxDaysOld));
+  if (candidates.length === 0 && maxDaysOld < 30) {
+    candidates = await fetchAdzunaPage(buildParams(30));
   }
 
-  const response = await fetch(
-    `https://api.adzuna.com/v1/api/jobs/nl/search/1?${params.toString()}`,
-    { cache: "no-store" },
+  if (candidates.length === 0) {
+    return [];
+  }
+
+  const closedFlags = await Promise.all(
+    candidates.map((job) => isListingClosedOrClosing(job.redirect_url)),
   );
 
-  if (!response.ok) {
-    throw new Error(`Adzuna NL API error: ${response.status}`);
-  }
-
-  const data = (await response.json()) as { results?: AdzunaJob[] };
-  return data.results ?? [];
+  return candidates
+    .filter((_, index) => !closedFlags[index])
+    .slice(0, resultsPerPage);
 }
 
 export function evaluateJobBaseline(

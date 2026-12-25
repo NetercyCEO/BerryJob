@@ -112,3 +112,31 @@ export async function saveCoverLetter(
     return { success: false, error: "Failed to save cover letter." };
   }
 }
+
+export async function deleteJob(
+  jobId: string,
+): Promise<{ success: boolean; error?: string }> {
+  const user = await requireUser();
+
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from("jobs")
+      .delete()
+      .eq("id", jobId)
+      .eq("user_id", user.id);
+
+    if (error) {
+      console.error("[actions/jobs] deleteJob", error);
+      return { success: false, error: "Failed to remove job." };
+    }
+
+    revalidatePath("/find-jobs");
+    revalidatePath("/tracker");
+    revalidatePath("/dashboard");
+    return { success: true };
+  } catch (error) {
+    console.error("[actions/jobs] deleteJob", error);
+    return { success: false, error: "Failed to remove job." };
+  }
+}

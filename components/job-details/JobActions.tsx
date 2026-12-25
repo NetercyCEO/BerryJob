@@ -1,10 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { ArrowLeft, ChevronDown, ExternalLink, Loader2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronDown,
+  ExternalLink,
+  Loader2,
+  Trash2,
+} from "lucide-react";
 
-import { updateApplicationStatus } from "@/actions/jobs";
+import { deleteJob, updateApplicationStatus } from "@/actions/jobs";
 import type { ApplicationStatus } from "@/types";
 
 const STATUS_OPTIONS: Array<{ value: ApplicationStatus; label: string }> = [
@@ -35,9 +42,11 @@ export function JobActions({
   showStatusSelector = false,
   showApplyButton = false,
 }: Props) {
+  const router = useRouter();
   const [status, setStatus] = useState<ApplicationStatus>(initialStatus);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [isDeleting, startDeleteTransition] = useTransition();
 
   function handleStatusChange(next: ApplicationStatus) {
     if (!jobId) return;
@@ -49,6 +58,17 @@ export function JobActions({
       if (res.success) {
         setSavedMsg("Status updated");
         setTimeout(() => setSavedMsg(null), 1800);
+      }
+    });
+  }
+
+  function handleDelete() {
+    if (!jobId) return;
+    startDeleteTransition(async () => {
+      const res = await deleteJob(jobId);
+      if (res.success) {
+        router.push("/find-jobs");
+        router.refresh();
       }
     });
   }
@@ -96,6 +116,20 @@ export function JobActions({
                 </select>
                 <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
               </div>
+
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={handleDelete}
+                className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:text-error disabled:opacity-60"
+              >
+                {isDeleting ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Trash2 className="h-3.5 w-3.5" />
+                )}
+                Remove
+              </button>
             </div>
           )}
         </div>

@@ -84,13 +84,51 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
     runId = run.id;
 
-    const listings = await searchNlJobs({
+    const rawListings = await searchNlJobs({
       jobTitle,
       location,
       internshipOnly,
       mboOnly,
       resultsPerPage: 10,
     });
+
+    if (rawListings.length === 0) {
+      await supabase
+        .from("agent_runs")
+        .update({
+          status: "completed",
+          jobs_found: 0,
+          completed_at: new Date().toISOString(),
+        })
+        .eq("id", runId)
+        .eq("user_id", user.id);
+
+      return NextResponse.json({
+        success: true,
+        data: {
+          jobs: [],
+          successMessage:
+            "No fresh open Netherlands listings matched that search. Try a broader title or city.",
+        },
+      });
+    }
+
+    const candidateUrls = rawListings.map((j) => j.redirect_url);
+    const { data: existingRows } = await supabase
+      .from("jobs")
+      .select("source_url")
+      .eq("user_id", user.id)
+      .in("source_url", candidateUrls);
+
+    const existingUrls = new Set(
+      (existingRows ?? [])
+        .map((r) => r.source_url)
+        .filter((u): u is string => typeof u === "string"),
+    );
+
+    const listings = rawListings.filter(
+      (job) => !existingUrls.has(job.redirect_url),
+    );
 
     if (listings.length === 0) {
       await supabase
@@ -108,7 +146,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         data: {
           jobs: [],
           successMessage:
-            "No Netherlands listings matched that search. Try a broader title or city.",
+            "All fresh Netherlands listings for this search are already in your list.",
         },
       });
     }
