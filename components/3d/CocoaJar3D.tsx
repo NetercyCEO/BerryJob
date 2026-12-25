@@ -132,7 +132,7 @@ function createLabelTexture(): THREE.CanvasTexture | null {
 
   // Bold Nutella-inspired front wordmark: espresso "b" + velvet berry-red "erry"
   ctx.textBaseline = "middle";
-  ctx.font = "800 118px 'Plus Jakarta Sans', system-ui, sans-serif";
+  ctx.font = "800 132px 'Plus Jakarta Sans', system-ui, sans-serif";
   const leftText = "b";
   const restText = "erry";
   const leftW = ctx.measureText(leftText).width;
@@ -141,19 +141,20 @@ function createLabelTexture(): THREE.CanvasTexture | null {
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#1a1211";
-  ctx.fillText(leftText, startX, 152);
+  ctx.fillText(leftText, startX, 146);
   ctx.fillStyle = "#c41e4a";
-  ctx.fillText(restText, startX + leftW, 152);
+  ctx.fillText(restText, startX + leftW, 146);
 
   // Subtle subtitle at bottom
   ctx.textAlign = "center";
   ctx.fillStyle = "#6d5f5b";
   ctx.font = "600 22px 'Plus Jakarta Sans', system-ui, sans-serif";
-  ctx.fillText("HAZELNUT  ·  BERRY  ·  NL", cx, 372);
+  ctx.fillText("HAZELNUT  ·  BERRY  ·  NL", cx, 376);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
+  tex.needsUpdate = true;
   return tex;
 }
 
@@ -370,7 +371,7 @@ export function CocoaJar3D({
         });
         const labelMesh = new THREE.Mesh(labelGeo, labelMat);
         labelMesh.position.y = -0.18;
-        labelMesh.rotation.y = 0;
+        labelMesh.rotation.y = Math.PI;
         labelMesh.scale.set(1.06, 1.0, 0.8);
         root.add(labelMesh);
         geometries.push(labelGeo);

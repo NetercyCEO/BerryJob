@@ -72,11 +72,6 @@ export function Berry3DMarkSvg({ className = "h-10 w-10" }: { className?: string
           <stop offset="58%" stopColor="#a31c4e" />
           <stop offset="100%" stopColor="#650e2e" />
         </radialGradient>
-        <radialGradient id="b-logo-blue" cx="34%" cy="30%" r="70%">
-          <stop offset="0%" stopColor="#7e89c9" />
-          <stop offset="55%" stopColor="#424b7f" />
-          <stop offset="100%" stopColor="#262c52" />
-        </radialGradient>
         <radialGradient id="b-logo-leaf" cx="30%" cy="28%" r="75%">
           <stop offset="0%" stopColor="#7cc097" />
           <stop offset="55%" stopColor="#4e8765" />
@@ -84,36 +79,30 @@ export function Berry3DMarkSvg({ className = "h-10 w-10" }: { className?: string
         </radialGradient>
       </defs>
 
-      <ellipse cx="32" cy="56" rx="18" ry="4" fill="#d8c7c0" opacity="0.55" />
+      <ellipse cx="32" cy="57" rx="14" ry="3.6" fill="#d8c7c0" opacity="0.55" />
 
       <path
-        d="M32 19 C25 10, 14 10, 12 20 C20 22, 28 22, 32 19Z"
+        d="M32 18 C24 8, 12 8, 10 19 C19 22, 27 21, 32 18Z"
         fill="url(#b-logo-leaf)"
       />
       <path
-        d="M32 19 C39 10, 50 10, 52 20 C44 22, 36 22, 32 19Z"
+        d="M32 18 C40 8, 52 8, 54 19 C45 22, 37 21, 32 18Z"
         fill="url(#b-logo-leaf)"
       />
 
-      <circle cx="15" cy="41" r="9.5" fill="url(#b-logo-blue)" />
-      <circle cx="12.5" cy="37.5" r="2.2" fill="#ffffff" opacity="0.42" />
+      <circle cx="23.5" cy="27" r="10.4" fill="url(#b-logo-ruby)" />
+      <circle cx="40.5" cy="27" r="10.4" fill="url(#b-logo-ruby-d)" />
+      <circle cx="32" cy="23" r="9.6" fill="url(#b-logo-ruby)" />
+      <circle cx="21.5" cy="38.5" r="10.6" fill="url(#b-logo-ruby-d)" />
+      <circle cx="42.5" cy="38.5" r="10.6" fill="url(#b-logo-ruby-d)" />
+      <circle cx="32" cy="35" r="11.4" fill="url(#b-logo-ruby)" />
+      <circle cx="26.5" cy="47.5" r="9.2" fill="url(#b-logo-ruby-d)" />
+      <circle cx="37.5" cy="47.5" r="9.2" fill="url(#b-logo-ruby-d)" />
+      <circle cx="32" cy="50.5" r="8.2" fill="url(#b-logo-ruby)" />
 
-      <circle cx="49" cy="40" r="10.2" fill="url(#b-logo-blue)" />
-      <circle cx="46" cy="36.2" r="2.4" fill="#ffffff" opacity="0.42" />
-
-      <circle cx="24.5" cy="27" r="9.2" fill="url(#b-logo-ruby)" />
-      <circle cx="39.5" cy="27" r="9.2" fill="url(#b-logo-ruby-d)" />
-      <circle cx="32" cy="23.5" r="8.6" fill="url(#b-logo-ruby)" />
-      <circle cx="22.5" cy="37.5" r="9.4" fill="url(#b-logo-ruby-d)" />
-      <circle cx="41.5" cy="37.5" r="9.4" fill="url(#b-logo-ruby-d)" />
-      <circle cx="32" cy="34.5" r="10.2" fill="url(#b-logo-ruby)" />
-      <circle cx="27" cy="46.5" r="8.2" fill="url(#b-logo-ruby-d)" />
-      <circle cx="37" cy="46.5" r="8.2" fill="url(#b-logo-ruby-d)" />
-      <circle cx="32" cy="49.2" r="7.4" fill="url(#b-logo-ruby)" />
-
-      <circle cx="29" cy="30.5" r="2.6" fill="#ffffff" opacity="0.58" />
-      <circle cx="22" cy="23.8" r="1.9" fill="#ffffff" opacity="0.46" />
-      <circle cx="37.2" cy="24.2" r="1.7" fill="#ffffff" opacity="0.38" />
+      <circle cx="28.5" cy="30.5" r="2.9" fill="#ffffff" opacity="0.58" />
+      <circle cx="20.8" cy="23.5" r="2.1" fill="#ffffff" opacity="0.46" />
+      <circle cx="37.8" cy="23.8" r="1.8" fill="#ffffff" opacity="0.38" />
     </svg>
   );
 }
@@ -170,7 +159,7 @@ export function BerryLogo3D() {
 
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 20);
-        camera.position.set(0, 0.35, 4.3);
+        camera.position.set(0, 0.25, 3.65);
         camera.lookAt(0, 0.04, 0);
 
         const hemi = new THREE.HemisphereLight("#fff7f2", "#d8c4be", 1.85);
@@ -221,21 +210,8 @@ export function BerryLogo3D() {
         tip.position.set(0, -0.7, 0);
         tip.scale.setScalar(0.78);
         raspberry.add(tip);
+        raspberry.scale.setScalar(1.12);
         root.add(raspberry);
-
-        // Two plump blueberries nestled beside the raspberry
-        const blueGeo = new THREE.SphereGeometry(0.42, 12, 10);
-        const blueMat = createFresnelMat("#424b7f", [0.7, 0.76, 1.0], 0.36, 0.04);
-        geometries.push(blueGeo);
-        materials.push(blueMat);
-
-        const b1 = new THREE.Mesh(blueGeo, blueMat);
-        b1.position.set(0.8, -0.46, -0.1);
-        b1.scale.set(1.0, 0.9, 1.0);
-        const b2 = new THREE.Mesh(blueGeo, blueMat);
-        b2.position.set(-0.76, -0.5, 0.2);
-        b2.scale.set(0.88, 0.8, 0.88);
-        root.add(b1, b2);
 
         // Two simple mint leaves
         const leafShape = new THREE.Shape();

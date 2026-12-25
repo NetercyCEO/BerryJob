@@ -10,8 +10,6 @@ const rubyGrad =
   "radial-gradient(circle at 35% 30%, #f46a99 0%, #c1265d 52%, #7a1237 100%)";
 const rubyDarkGrad =
   "radial-gradient(circle at 35% 30%, #de4d80 0%, #a31c4e 58%, #650e2e 100%)";
-const blueGrad =
-  "radial-gradient(circle at 34% 30%, #7e89c9 0%, #424b7f 55%, #262c52 100%)";
 const leafGrad =
   "radial-gradient(circle at 30% 28%, #7cc097 0%, #4e8765 55%, #2f5a40 100%)";
 
@@ -66,30 +64,6 @@ export default function AppleIcon() {
             top: 30,
             left: 90,
             transform: "rotate(18deg)",
-          }}
-        />
-
-        {/* Blueberries */}
-        <div
-          style={{
-            position: "absolute",
-            width: 48,
-            height: 48,
-            borderRadius: "50%",
-            background: blueGrad,
-            top: 90,
-            left: 24,
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            width: 52,
-            height: 52,
-            borderRadius: "50%",
-            background: blueGrad,
-            top: 86,
-            left: 104,
           }}
         />
 

@@ -17,7 +17,7 @@ const CocoaJar3D = dynamic(
 );
 
 const LETTERS = ["B", "e", "r", "r", "y", "J", "o", "b"] as const;
-const SESSION_KEY = "berryjob_loaded_v2";
+const SESSION_KEY = "berryjob_loaded_v3";
 const MIN_LOADER_MS = 3000;
 
 /**
