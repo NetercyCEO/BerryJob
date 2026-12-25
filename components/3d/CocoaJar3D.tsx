@@ -60,101 +60,82 @@ function createJarShadowMaterial() {
   return { mat, uPulse };
 }
 
-function createLabelTexture(): THREE.CanvasTexture | null {
-  const w = 1024;
-  const h = 440;
+function createLabelTexture(onLoaded?: () => void): THREE.CanvasTexture | null {
+  // Exact 1:1 undistorted wrap aspect ratio matching the oval jar label:
+  // (2 * pi * 0.975 * 1.06) / 0.98 = 6.626  ->  2650 / 400 = 6.625
+  const w = 2650;
+  const h = 400;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  // Satin white/ivory label background
-  ctx.fillStyle = "#fffcf9";
-  ctx.fillRect(0, 0, w, h);
+  const drawFrame = (bgColor: string) => {
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, w, h);
 
-  // Subtle top and bottom border bands
-  ctx.fillStyle = "#e6d8d0";
-  ctx.fillRect(0, 22, w, 4);
-  ctx.fillRect(0, h - 26, w, 4);
+    // Subtle top and bottom border bands
+    ctx.fillStyle = "#e6d8d0";
+    ctx.fillRect(0, 14, w, 3);
+    ctx.fillRect(0, h - 17, w, 3);
+  };
 
+  // Immediate crisp fallback wordmark so frame 1 is never blank
   const cx = w * 0.5;
-
-  // Cute minimal toast + hazelnut-cocoa swirl + berry motif below wordmark
-  ctx.save();
-  // Golden brioche toast silhouette
-  ctx.fillStyle = "#e5b178";
-  ctx.beginPath();
-  ctx.roundRect(cx - 104, 240, 208, 92, [42, 42, 22, 22]);
-  ctx.fill();
-  ctx.strokeStyle = "#c98b4e";
-  ctx.lineWidth = 5;
-  ctx.stroke();
-
-  // Inner soft crumb highlight
-  ctx.fillStyle = "#f4cfa0";
-  ctx.beginPath();
-  ctx.roundRect(cx - 90, 252, 180, 68, [34, 34, 16, 16]);
-  ctx.fill();
-
-  // Smooth glossy cocoa swirl wave on top
-  ctx.fillStyle = "#4b2618";
-  ctx.beginPath();
-  ctx.moveTo(cx - 88, 286);
-  ctx.bezierCurveTo(cx - 42, 246, cx + 18, 246, cx + 88, 278);
-  ctx.bezierCurveTo(cx + 62, 314, cx - 22, 322, cx - 88, 286);
-  ctx.closePath();
-  ctx.fill();
-
-  // Subtle glossy highlight on cocoa swirl
-  ctx.strokeStyle = "rgba(255, 228, 205, 0.35)";
-  ctx.lineWidth = 6;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(cx - 46, 274);
-  ctx.quadraticCurveTo(cx + 2, 256, cx + 44, 270);
-  ctx.stroke();
-
-  // Two tiny ruby berries + mint leaf accent on the right of the toast
-  ctx.fillStyle = "#4e8765";
-  ctx.beginPath();
-  ctx.ellipse(cx + 88, 242, 16, 8, -0.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#c41e4a";
-  ctx.beginPath();
-  ctx.arc(cx + 76, 260, 14, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#9c163a";
-  ctx.beginPath();
-  ctx.arc(cx + 96, 268, 12, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  // Bold Nutella-inspired front wordmark: espresso "b" + velvet berry-red "erry"
+  drawFrame("#ffffff");
   ctx.textBaseline = "middle";
-  ctx.font = "800 132px 'Plus Jakarta Sans', system-ui, sans-serif";
+  ctx.font = "800 128px 'Plus Jakarta Sans', system-ui, sans-serif";
   const leftText = "b";
   const restText = "erry";
   const leftW = ctx.measureText(leftText).width;
   const restW = ctx.measureText(restText).width;
   const startX = cx - (leftW + restW) / 2;
-
   ctx.textAlign = "left";
-  ctx.fillStyle = "#1a1211";
-  ctx.fillText(leftText, startX, 146);
-  ctx.fillStyle = "#c41e4a";
-  ctx.fillText(restText, startX + leftW, 146);
-
-  // Subtle subtitle at bottom
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#6d5f5b";
-  ctx.font = "600 22px 'Plus Jakarta Sans', system-ui, sans-serif";
-  ctx.fillText("HAZELNUT  ·  BERRY  ·  NL", cx, 376);
+  ctx.fillStyle = "#14100f";
+  ctx.fillText(leftText, startX, h * 0.5);
+  ctx.fillStyle = "#c81d38";
+  ctx.fillText(restText, startX + leftW, h * 0.5);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   tex.needsUpdate = true;
+
+  // Asynchronously composite studio-quality front label graphic without distortion
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    try {
+      // Sample corner pixel RGB so the 360 wrap band matches seamlessly
+      let bgColor = "#ffffff";
+      const sampleCanvas = document.createElement("canvas");
+      sampleCanvas.width = 4;
+      sampleCanvas.height = 4;
+      const sampleCtx = sampleCanvas.getContext("2d");
+      if (sampleCtx) {
+        sampleCtx.drawImage(img, 0, 0, 4, 4);
+        const px = sampleCtx.getImageData(0, 0, 1, 1).data;
+        bgColor = `rgb(${px[0]}, ${px[1]}, ${px[2]})`;
+      }
+
+      drawFrame(bgColor);
+
+      const maxW = 720;
+      const maxH = 360;
+      const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
+      const drawW = img.naturalWidth * scale;
+      const drawH = img.naturalHeight * scale;
+      ctx.drawImage(img, cx - drawW / 2, (h - drawH) / 2, drawW, drawH);
+
+      tex.needsUpdate = true;
+      onLoaded?.();
+    } catch {
+      // Keep clean fallback wordmark
+    }
+  };
+  img.src = "/images/jar-label.jpg";
+
   return tex;
 }
 
@@ -352,8 +333,11 @@ export function CocoaJar3D({
         geometries.push(jarGeo);
         materials.push(cocoaMat);
 
-        // Wrapped satin ivory label facing dead-center (+Z camera at rotation.y = 0)
-        const labelTex = createLabelTexture();
+        // Wrapped satin ivory label facing dead-center (+Z camera at rotation.y = Math.PI)
+        let redrawOnce: (() => void) | null = null;
+        const labelTex = createLabelTexture(() => {
+          redrawOnce?.();
+        });
         if (labelTex) textures.push(labelTex);
         const labelGeo = new THREE.CylinderGeometry(
           0.975,
@@ -366,7 +350,7 @@ export function CocoaJar3D({
         const labelMat = new THREE.MeshStandardNodeMaterial({
           color: new THREE.Color("#ffffff"),
           map: labelTex ?? null,
-          roughness: 0.58,
+          roughness: 0.62,
           metalness: 0.0,
         });
         const labelMesh = new THREE.Mesh(labelGeo, labelMat);
@@ -410,25 +394,6 @@ export function CocoaJar3D({
         root.add(capGroup);
         geometries.push(capGeo, ribGeo);
         materials.push(capMat);
-
-        // Two miniature glossy berries orbiting the jar
-        const miniBerryGeo = new THREE.SphereGeometry(0.14, 18, 14);
-        const miniBerryMat = new THREE.MeshStandardNodeMaterial({
-          color: new THREE.Color("#c1265d"),
-          roughness: 0.25,
-          metalness: 0.05,
-        });
-        const miniBlueMat = new THREE.MeshStandardNodeMaterial({
-          color: new THREE.Color("#424b7f"),
-          roughness: 0.35,
-          metalness: 0.04,
-        });
-        const orb1 = new THREE.Mesh(miniBerryGeo, miniBerryMat);
-        const orb2 = new THREE.Mesh(miniBerryGeo, miniBlueMat);
-        orb2.scale.setScalar(0.84);
-        root.add(orb1, orb2);
-        geometries.push(miniBerryGeo);
-        materials.push(miniBerryMat, miniBlueMat);
 
         let targetRotY = 0;
         let targetRotX = 0;
@@ -501,19 +466,6 @@ export function CocoaJar3D({
           uSheen.value = 0.32 + popEnergy * 0.55;
           shadow.uPulse.value = popEnergy;
 
-          const orbAngle = reducedMotion ? 0.8 : elapsed * 0.7;
-          const orbR = 1.32 + popEnergy * 0.28;
-          orb1.position.set(
-            Math.cos(orbAngle) * orbR,
-            0.3 + Math.sin(elapsed * 1.8) * 0.1,
-            Math.sin(orbAngle) * orbR,
-          );
-          orb2.position.set(
-            Math.cos(orbAngle + Math.PI) * (orbR - 0.08),
-            -0.38 + Math.cos(elapsed * 1.6) * 0.09,
-            Math.sin(orbAngle + Math.PI) * (orbR - 0.08),
-          );
-
           renderer.render(scene, camera);
         };
 
@@ -521,6 +473,11 @@ export function CocoaJar3D({
         markJarReady();
 
         const startTime = performance.now();
+        redrawOnce = () => {
+          if (!disposed) {
+            renderFrame((performance.now() - startTime) / 1000);
+          }
+        };
         const loop = () => {
           if (disposed || !inView || !tabVisible) {
             raf = 0;
