@@ -40,7 +40,7 @@ export function TailorResumeCard({
   const [isTailoring, startTailorTransition] = useTransition();
   const [isSavingLetter, startSaveTransition] = useTransition();
 
-  const tailorPrompt = `Use my NikooJob MCP connector: call get_profile_and_resume and list_jobs (find jobId="${jobId}" — ${title} at ${company}). Write a tailored professional summary, achievement-focused work_experience bullets, a concise tailored cover_letter, and an updated tailored_match_score. Then call generate_resume_pdf with jobId="${jobId}", summary, work_experience, cover_letter, and tailored_match_score.`;
+  const tailorPrompt = `Use my BerryJob MCP connector: call get_profile_and_resume and list_jobs (find jobId="${jobId}" — ${title} at ${company}). Write a tailored professional summary, achievement-focused work_experience bullets, a concise tailored cover_letter, and an updated tailored_match_score. Then call generate_resume_pdf with jobId="${jobId}", summary, work_experience, cover_letter, and tailored_match_score.`;
 
   function handleGenerateTailored() {
     setTailorError(null);

@@ -126,7 +126,7 @@ export function OAuthConsentCard({ authorizationId }: Props) {
             Authorize {state.clientName}
           </h1>
           <p className="mt-2 text-sm leading-6 text-text-secondary">
-            This assistant is requesting access to your NikooJob account so it
+            This assistant is requesting access to your BerryJob account so it
             can read your profile, search Netherlands jobs, save company
             research, generate PDF resumes, and update your tracker.
           </p>

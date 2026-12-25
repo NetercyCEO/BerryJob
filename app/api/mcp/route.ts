@@ -46,7 +46,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "get_profile_and_resume",
     description:
-      "Read the user's NikooJob profile and extract plain text from their uploaded base resume PDF.",
+      "Read the user's BerryJob profile and extract plain text from their uploaded base resume PDF.",
     annotations: { readOnlyHint: true },
     inputSchema: {
       type: "object",
@@ -56,7 +56,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "update_profile",
     description:
-      "Update the user's NikooJob profile fields (including Netherlands education_track MBO/HBO/WO/Other, seeking_internship, job_titles_seeking, skills, work_experience, education).",
+      "Update the user's BerryJob profile fields (including Netherlands education_track MBO/HBO/WO/Other, seeking_internship, job_titles_seeking, skills, work_experience, education).",
     annotations: { readOnlyHint: false },
     inputSchema: {
       type: "object",
@@ -123,7 +123,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "save_scored_jobs",
     description:
-      "Save Muse-scored Netherlands jobs and MBO internship classifications to the user's NikooJob database.",
+      "Save Muse-scored Netherlands jobs and MBO internship classifications to the user's BerryJob database.",
     annotations: { readOnlyHint: false },
     inputSchema: {
       type: "object",
@@ -162,7 +162,7 @@ const TOOL_DEFINITIONS = [
   },
   {
     name: "list_jobs",
-    description: "List and filter the user's saved NikooJob listings.",
+    description: "List and filter the user's saved BerryJob listings.",
     annotations: { readOnlyHint: true },
     inputSchema: {
       type: "object",
@@ -307,7 +307,7 @@ export async function OPTIONS(): Promise<NextResponse> {
 export async function GET(): Promise<NextResponse> {
   return NextResponse.json(
     {
-      name: "nikoojob-mcp",
+      name: "berryjob-mcp",
       version: "1.0.0",
       transport: "streamable-http",
       auth: "oauth2.1-bearer",
@@ -383,7 +383,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return jsonRpcResult(id, {
       protocolVersion: PROTOCOL_VERSION,
       capabilities: { tools: {} },
-      serverInfo: { name: "nikoojob-mcp", version: "1.0.0" },
+      serverInfo: { name: "berryjob-mcp", version: "1.0.0" },
     });
   }
 

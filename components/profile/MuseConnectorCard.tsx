@@ -72,7 +72,7 @@ export function MuseConnectorCard() {
     };
   }, []);
 
-  const setupPrompt = `Create a custom connector for NikooJob using its remote MCP server: ${mcpUrl}. Use standard MCP over HTTP with OAuth. If sign-in is required, provide the authorization link so I can complete it, and reuse the authenticated connection for all NikooJob tool calls.`;
+  const setupPrompt = `Create a custom connector for BerryJob using its remote MCP server: ${mcpUrl}. Use standard MCP over HTTP with OAuth. If sign-in is required, provide the authorization link so I can complete it, and reuse the authenticated connection for all BerryJob tool calls.`;
 
   async function copyText(text: string, target: "url" | "prompt") {
     try {
@@ -111,7 +111,7 @@ export function MuseConnectorCard() {
               Muse Custom Connector (MCP + OAuth 2.1)
             </h2>
             <p className="mt-0.5 text-sm text-text-secondary">
-              Connect NikooJob directly inside{" "}
+              Connect BerryJob directly inside{" "}
               <a
                 href="https://muse.ai/"
                 target="_blank"
@@ -121,7 +121,7 @@ export function MuseConnectorCard() {
                 muse.ai
               </a>{" "}
               so you chat with Muse and it runs all job hunting actions on your
-              NikooJob account—no API key required.
+              your BerryJob account—no API key required.
             </p>
           </div>
         </div>
@@ -204,7 +204,7 @@ export function MuseConnectorCard() {
           <p className="mt-2 text-xs text-text-muted">{grantsError}</p>
         ) : grants.length === 0 ? (
           <p className="mt-2 text-xs text-text-muted">
-            No MCP clients connected yet. Deploy NikooJob to a public HTTPS URL
+            No MCP clients connected yet. Open this page on your live HTTPS URL
             and paste the setup prompt inside muse.ai to connect.
           </p>
         ) : (

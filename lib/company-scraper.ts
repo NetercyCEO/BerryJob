@@ -85,7 +85,7 @@ async function fetchHtml(url: string): Promise<{ finalUrl: string; html: string 
       redirect: "follow",
       signal: controller.signal,
       headers: {
-        "User-Agent": "NikooJobResearchBot/1.0 (+https://nikoojob.app)",
+        "User-Agent": "BerryJobResearchBot/1.0 (+https://berryjob.vercel.app)",
         Accept: "text/html,application/xhtml+xml",
       },
     });

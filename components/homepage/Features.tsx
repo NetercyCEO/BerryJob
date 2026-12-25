@@ -9,7 +9,7 @@ const featureItems = [
   {
     title: "Automatic company research dossiers",
     description:
-      "NikooJob fetches the employer's public pages and turns them into a 9-field briefing: tech stack, culture, your edge, gaps, and smart interview questions.",
+      "BerryJob fetches the employer's public pages and turns them into a 9-field briefing: tech stack, culture, your edge, gaps, and smart interview questions.",
   },
   {
     title: "Bring your own Muse AI key",

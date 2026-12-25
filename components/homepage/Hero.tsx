@@ -78,7 +78,7 @@ export function Hero({ isAuthenticated = false }: Props) {
                 <span className="h-2.5 w-2.5 rounded-full bg-border-muted" />
               </div>
               <span className="rounded-md border border-border bg-surface px-3 py-0.5 text-xs text-text-muted">
-                nikoojob.app/dashboard
+                berryjob.vercel.app/dashboard
               </span>
               <span className="text-xs font-medium text-accent">Muse AI</span>
             </div>

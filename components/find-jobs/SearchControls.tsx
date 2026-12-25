@@ -51,7 +51,7 @@ export function SearchControls({
   }
 
   async function handleCopyMusePrompt() {
-    const prompt = `Use my NikooJob MCP connector: call get_profile_and_resume, then call search_nl_jobs with jobTitle="${jobTitle.trim() || defaultJobTitle || "software developer"}", location="${location.trim()}", internshipOnly=${internshipOnly}, mboOnly=${mboOnly}. Score every job 0-100 against my profile, classify is_internship and accepts_mbo (yes/no/unknown with mbo_notes), and call save_scored_jobs to save them to NikooJob.`;
+    const prompt = `Use my BerryJob MCP connector: call get_profile_and_resume, then call search_nl_jobs with jobTitle="${jobTitle.trim() || defaultJobTitle || "software developer"}", location="${location.trim()}", internshipOnly=${internshipOnly}, mboOnly=${mboOnly}. Score every job 0-100 against my profile, classify is_internship and accepts_mbo (yes/no/unknown with mbo_notes), and call save_scored_jobs to save them to BerryJob.`;
     try {
       await navigator.clipboard.writeText(prompt);
       setCopiedPrompt(true);

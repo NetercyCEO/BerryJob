@@ -17,7 +17,7 @@ type Props = {
 };
 
 const EXTRACT_PROMPT =
-  "Use my NikooJob MCP connector: call get_profile_and_resume, read my uploaded resume PDF text carefully, extract all structured fields (including education_track as MBO/HBO/WO/Other, seeking_internship, skills, work_experience, education, and job_titles_seeking), and call update_profile to save them.";
+  "Use my BerryJob MCP connector: call get_profile_and_resume, read my uploaded resume PDF text carefully, extract all structured fields (including education_track as MBO/HBO/WO/Other, seeking_internship, skills, work_experience, education, and job_titles_seeking), and call update_profile to save them.";
 
 export function ResumeSection({ existingResumeUrl }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);

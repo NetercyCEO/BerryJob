@@ -61,7 +61,7 @@ function ResearchList({ title, items, icon: Icon, variant }: SectionProps) {
 }
 
 export function CompanyResearch({ company, jobId, title, research }: Props) {
-  const researchPrompt = `Use my NikooJob MCP connector: call fetch_company_pages with jobId="${jobId}" and get_profile_and_resume. Synthesize a concise, grounded 9-field CompanyResearchDossier for ${company} (${title}) connecting my profile to their stack, culture, and role. Include companyOverview, techStack, culture, whyThisRole, yourEdge, gapsToAddress, smartQuestions, interviewPrep, and sources. Then call save_company_research with jobId="${jobId}" and dossier.`;
+  const researchPrompt = `Use my BerryJob MCP connector: call fetch_company_pages with jobId="${jobId}" and get_profile_and_resume. Synthesize a concise, grounded 9-field CompanyResearchDossier for ${company} (${title}) connecting my profile to their stack, culture, and role. Include companyOverview, techStack, culture, whyThisRole, yourEdge, gapsToAddress, smartQuestions, interviewPrep, and sources. Then call save_company_research with jobId="${jobId}" and dossier.`;
 
   return (
     <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card">

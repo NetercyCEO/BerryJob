@@ -8,7 +8,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "NikooJob — Netherlands AI Job & Internship Assistant",
+  title: "BerryJob — Netherlands AI Job & Internship Assistant",
   description:
     "Discover Netherlands jobs and MBO-eligible internships, research companies automatically, tailor resumes and cover letters with Muse AI, and track every application.",
 };

@@ -139,7 +139,7 @@ export function LoginCard({ error, next }: Props) {
               Email Auth secured by Supabase
             </div>
             <h1 className="mt-8 max-w-xl text-[clamp(2.2rem,4.5vw,3.9rem)] font-semibold leading-[0.98] tracking-[-0.04em] text-text-slate">
-              Sign in and connect NikooJob to Muse.
+              Sign in and connect BerryJob to Muse.
             </h1>
             <p className="mt-6 max-w-lg text-base leading-7 text-text-secondary">
               Discover Netherlands jobs and MBO-eligible internships, research
@@ -154,7 +154,7 @@ export function LoginCard({ error, next }: Props) {
               <span className="font-semibold text-text-primary">
                 Official Muse Custom Connector (MCP + OAuth 2.1):
               </span>{" "}
-              No API keys required. After signing in, copy your NikooJob MCP
+              No API keys required. After signing in, copy your BerryJob MCP
               URL from the Profile page and connect it directly inside muse.ai.
             </p>
           </div>
@@ -170,7 +170,7 @@ export function LoginCard({ error, next }: Props) {
           </h2>
           <p className="mt-2 text-sm leading-6 text-text-secondary">
             {mode === "signin"
-              ? "Enter your email and password to access NikooJob."
+              ? "Enter your email and password to access BerryJob."
               : mode === "signup"
                 ? "Register with your email to start finding Netherlands jobs."
                 : "We will send a 1-click sign-in link to your email."}

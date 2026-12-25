@@ -1,6 +1,6 @@
 # UI Tokens
 
-Design tokens for NikooJob (clean light SaaS baseline). All colors, typography, spacing, and radii are defined in `app/globals.css` using Tailwind CSS v4 `@theme`. Never hardcode hex values or raw Tailwind color classes (`bg-purple-500`, `text-gray-600`) in components.
+Design tokens for BerryJob (clean light SaaS with warm berry accents). All colors, typography, spacing, and radii are defined in `app/globals.css` using Tailwind CSS v4 `@theme`. Never hardcode hex values or raw Tailwind color classes (`bg-purple-500`, `text-gray-600`) in components.
 
 ---
 
@@ -11,17 +11,17 @@ Design tokens for NikooJob (clean light SaaS baseline). All colors, typography, 
   /* Font */
   --font-sans: "Inter", sans-serif;
 
-  /* Page and surface backgrounds */
-  --color-background: #f6f7fb;
+  /* Page and surface backgrounds — soft berry tint */
+  --color-background: #faf7fa;
   --color-surface: #ffffff;
-  --color-surface-secondary: #f9fafb;
-  --color-surface-tertiary: #f2f5f7;
-  --color-surface-muted: #f4f5fb;
+  --color-surface-secondary: #fcf9fc;
+  --color-surface-tertiary: #f5eff5;
+  --color-surface-muted: #f7f0f6;
 
   /* Borders */
-  --color-border: #e7eaf3;
-  --color-border-light: #e5e7eb;
-  --color-border-muted: #dfe1e7;
+  --color-border: #ece3ec;
+  --color-border-light: #efe8ef;
+  --color-border-muted: #e2d6e2;
 
   /* Text */
   --color-text-primary: #101828;
@@ -35,11 +35,11 @@ Design tokens for NikooJob (clean light SaaS baseline). All colors, typography, 
   --color-text-slate-medium: #666d80;
   --color-chart-axis: #9ca3af;
 
-  /* Primary accent — purple */
-  --color-accent: #7c5cfc;
-  --color-accent-dark: #5e4cff;
-  --color-accent-light: #f3e8ff;
-  --color-accent-muted: #faf5ff;
+  /* Primary accent — berry */
+  --color-accent: #b8296a;
+  --color-accent-dark: #8f1d53;
+  --color-accent-light: #fce7f3;
+  --color-accent-muted: #fdf2f8;
   --color-accent-foreground: #ffffff;
 
   /* Success — green */
