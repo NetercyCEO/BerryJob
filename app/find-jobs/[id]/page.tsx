@@ -36,6 +36,19 @@ export default async function JobDetailsPage({ params }: Props) {
 
   const company = job.company ?? "this company";
   const applyUrl = job.external_apply_url ?? job.source_url;
+  let currentStatus = job.application_status;
+
+  if (currentStatus === "new") {
+    const { error: promoteError } = await supabase
+      .from("jobs")
+      .update({ application_status: "saved" })
+      .eq("id", job.id)
+      .eq("user_id", user.id)
+      .eq("application_status", "new");
+    if (!promoteError) {
+      currentStatus = "saved";
+    }
+  }
 
   return (
     <>
@@ -43,7 +56,7 @@ export default async function JobDetailsPage({ params }: Props) {
       <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[820px] flex-col gap-6 px-4 py-8 sm:px-6 lg:px-0">
         <JobActions
           jobId={job.id}
-          initialStatus={job.application_status}
+          initialStatus={currentStatus}
           showBackLink
           showStatusSelector
         />
@@ -83,6 +96,8 @@ export default async function JobDetailsPage({ params }: Props) {
         />
 
         <ApplyOptionsCard
+          jobId={job.id}
+          initialStatus={currentStatus}
           title={job.title ?? ""}
           company={company}
           location={job.location}

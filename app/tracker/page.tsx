@@ -10,6 +10,13 @@ export default async function TrackerPage() {
   const user = await requireUser();
   const supabase = await createClient();
 
+  await supabase
+    .from("jobs")
+    .update({ application_status: "saved" })
+    .eq("user_id", user.id)
+    .eq("application_status", "new")
+    .or("is_tailored.eq.true,company_research.not.is.null");
+
   const { data: jobs } = await supabase
     .from("jobs")
     .select("*")

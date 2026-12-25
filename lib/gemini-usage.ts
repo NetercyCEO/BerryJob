@@ -125,6 +125,8 @@ export async function getTodayGeminiUsage(
   let totalTokensToday = 0;
   let lastStatus: GeminiUsageStatus | "idle" = "idle";
   let lastCalledAt: string | null = null;
+  const nowMs = Date.now();
+  const TRANSIENT_RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000;
 
   for (const row of data) {
     if (typeof row.message !== "string") continue;
@@ -136,10 +138,19 @@ export async function getTodayGeminiUsage(
       outputTokensToday += typeof parsed.outputTokens === "number" ? parsed.outputTokens : 0;
       totalTokensToday += typeof parsed.totalTokens === "number" ? parsed.totalTokens : 0;
 
-      if (lastCalledAt === null && typeof row.created_at === "string") {
+      if (
+        lastCalledAt === null &&
+        typeof row.created_at === "string" &&
+        parsed.feature !== "verify_links"
+      ) {
+        const ageMs = nowMs - Date.parse(row.created_at);
+        const isStaleRateLimit =
+          parsed.status === "rate_limited" &&
+          ageMs > TRANSIENT_RATE_LIMIT_WINDOW_MS;
         lastCalledAt = row.created_at;
-        lastStatus =
-          parsed.status === "rate_limited" || parsed.status === "error"
+        lastStatus = isStaleRateLimit
+          ? "ok"
+          : parsed.status === "rate_limited" || parsed.status === "error"
             ? parsed.status
             : "ok";
       }

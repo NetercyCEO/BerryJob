@@ -1,6 +1,15 @@
-import { ExternalLink, Search } from "lucide-react";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { CheckCircle2, ExternalLink, Loader2, Search } from "lucide-react";
+
+import { updateApplicationStatus } from "@/actions/jobs";
+import type { ApplicationStatus } from "@/types";
 
 type Props = {
+  jobId: string;
+  initialStatus: ApplicationStatus;
   title: string;
   company: string;
   location: string | null;
@@ -8,11 +17,18 @@ type Props = {
 };
 
 export function ApplyOptionsCard({
+  jobId,
+  initialStatus,
   title,
   company,
   location,
   applyUrl,
 }: Props) {
+  const router = useRouter();
+  const [status, setStatus] = useState<ApplicationStatus>(initialStatus);
+  const [clickedApply, setClickedApply] = useState(false);
+  const [isPending, startTransition] = useTransition();
+
   const searchQuery = `${title} ${company}`.trim();
   const loc = location ?? "Nederland";
   const directGoogleHref = `https://www.google.com/search?q=${encodeURIComponent(`${company} ${title} vacature OR careers`)}`;
@@ -40,6 +56,16 @@ export function ApplyOptionsCard({
     },
   ];
 
+  function handleMarkApplied() {
+    startTransition(async () => {
+      const res = await updateApplicationStatus(jobId, "applied");
+      if (res.success) {
+        setStatus("applied");
+        router.refresh();
+      }
+    });
+  }
+
   return (
     <section className="rounded-2xl border border-border bg-surface p-6 shadow-card">
       <div>
@@ -57,6 +83,7 @@ export function ApplyOptionsCard({
           href={directGoogleHref}
           target="_blank"
           rel="noreferrer"
+          onClick={() => setClickedApply(true)}
           className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90"
         >
           <Search className="h-4 w-4" />
@@ -69,6 +96,7 @@ export function ApplyOptionsCard({
             href={applyUrl}
             target="_blank"
             rel="noreferrer"
+            onClick={() => setClickedApply(true)}
             className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary"
           >
             {applyUrl.includes("adzuna.")
@@ -90,6 +118,7 @@ export function ApplyOptionsCard({
               href={board.href}
               target="_blank"
               rel="noreferrer"
+              onClick={() => setClickedApply(true)}
               className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-secondary px-3 py-1.5 text-xs font-medium text-text-primary transition-colors hover:bg-accent-muted hover:text-accent"
             >
               {board.label}
@@ -97,6 +126,40 @@ export function ApplyOptionsCard({
             </a>
           ))}
         </div>
+      </div>
+
+      <div className="mt-5 border-t border-border pt-4">
+        {status === "applied" ? (
+          <div className="inline-flex items-center gap-2 rounded-full bg-success-lightest px-3.5 py-1.5 text-xs font-medium text-success-foreground">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            Marked as Applied on your Tracker
+          </div>
+        ) : (
+          <div
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 transition-colors ${
+              clickedApply
+                ? "border-accent bg-accent-muted"
+                : "border-border bg-surface-secondary"
+            }`}
+          >
+            <p className="text-xs font-medium text-text-primary">
+              Submitted your application?
+            </p>
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={handleMarkApplied}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-xs font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+            >
+              {isPending ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <CheckCircle2 className="h-3.5 w-3.5" />
+              )}
+              Mark as Applied
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

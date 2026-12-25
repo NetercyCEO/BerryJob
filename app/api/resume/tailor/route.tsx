@@ -204,14 +204,19 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       );
     }
 
+    const jobUpdate: Record<string, unknown> = {
+      tailored_resume_url: storagePath,
+      is_tailored: true,
+      tailored_match_score: tailoredScore,
+      cover_letter: savedCoverLetter,
+    };
+    if (job.application_status === "new") {
+      jobUpdate.application_status = "saved";
+    }
+
     const { error: updateError } = await supabase
       .from("jobs")
-      .update({
-        tailored_resume_url: storagePath,
-        is_tailored: true,
-        tailored_match_score: tailoredScore,
-        cover_letter: savedCoverLetter,
-      })
+      .update(jobUpdate)
       .eq("id", jobId)
       .eq("user_id", user.id);
 

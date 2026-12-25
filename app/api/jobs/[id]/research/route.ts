@@ -65,9 +65,14 @@ export async function POST(
       { supabase, userId: user.id, feature: "company_research" },
     );
 
+    const updatePatch: Record<string, unknown> = { company_research: dossier };
+    if (job.application_status === "new") {
+      updatePatch.application_status = "saved";
+    }
+
     const { error: updateError } = await supabase
       .from("jobs")
-      .update({ company_research: dossier })
+      .update(updatePatch)
       .eq("id", id)
       .eq("user_id", user.id);
 

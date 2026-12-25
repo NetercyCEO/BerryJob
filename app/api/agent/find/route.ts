@@ -113,12 +113,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       });
     }
 
-    const candidateUrls = rawListings.map((j) => j.redirect_url);
     const { data: existingRows } = await supabase
       .from("jobs")
-      .select("source_url")
-      .eq("user_id", user.id)
-      .in("source_url", candidateUrls);
+      .select("source_url, title, company")
+      .eq("user_id", user.id);
 
     const existingUrls = new Set(
       (existingRows ?? [])
@@ -126,9 +124,21 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         .filter((u): u is string => typeof u === "string"),
     );
 
-    const listings = rawListings.filter(
-      (job) => !existingUrls.has(job.redirect_url),
+    const makeKey = (title: string | null, company: string | null) =>
+      `${(title ?? "").trim().toLowerCase()}::${(company ?? "").trim().toLowerCase()}`;
+
+    const seenKeys = new Set(
+      (existingRows ?? []).map((r) => makeKey(r.title, r.company)),
     );
+
+    const listings = rawListings.filter((job) => {
+      const key = makeKey(job.title, job.company.display_name);
+      if (existingUrls.has(job.redirect_url) || seenKeys.has(key)) {
+        return false;
+      }
+      seenKeys.add(key);
+      return true;
+    });
 
     if (listings.length === 0) {
       await supabase
