@@ -106,14 +106,18 @@
 .line-mask {
   display: block;
   overflow: hidden;
-  padding-block: 0.08em;
-  margin-block: -0.08em;
+  padding-top: 0.08em;
+  padding-bottom: 0.18em;
+  margin-top: -0.08em;
+  margin-bottom: -0.18em;
 }
 
 .line {
   display: inline-block;
-  padding-block: 0.08em;
-  margin-block: -0.08em;
+  padding-top: 0.08em;
+  padding-bottom: 0.18em;
+  margin-top: -0.08em;
+  margin-bottom: -0.18em;
   padding-right: 0.14em;
 }
 
@@ -125,6 +129,40 @@
   padding-right: 0.15em;
   margin-right: -0.08em;
   overflow: visible;
+}
+
+/* Short landscape viewports (e.g. rotated phones) switch hero side-by-side */
+@media (max-height: 540px) and (min-width: 560px) {
+  .hero-stage {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    text-align: left;
+  }
+
+  .hero-copy {
+    align-items: flex-start;
+    max-width: 52%;
+  }
+
+  .hero-copy p {
+    margin-inline: 0;
+  }
+
+  .hero-cta {
+    justify-content: flex-start;
+  }
+
+  .hero-visual {
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .hero-berry {
+    height: min(62dvh, 230px) !important;
+    width: min(42vw, 260px) !important;
+  }
 }
 
 .shadow-card {

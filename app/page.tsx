@@ -8,7 +8,7 @@ export default async function HomePage() {
 
   return (
     <LandingMotion>
-      <main className="min-h-[100svh] overflow-x-clip">
+      <main className="min-h-[100dvh] overflow-x-clip">
         <Hero isAuthenticated={isAuthenticated} />
       </main>
     </LandingMotion>

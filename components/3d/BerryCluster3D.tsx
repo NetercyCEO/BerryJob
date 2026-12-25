@@ -109,12 +109,18 @@ function BerryClusterFallback() {
   );
 }
 
+type BerryClusterProps = {
+  className?: string;
+};
+
 /**
  * Ultra-lightweight procedural Three.js + TSL Berry Cluster sculpture.
  * Renders via WebGPU when available, falling back cleanly to WebGL2 on iOS/mobile
  * or an inline SVG if neither is supported.
  */
-export function BerryCluster3D() {
+export function BerryCluster3D({
+  className = "h-[clamp(160px,32dvh,290px)] w-[min(92vw,360px)]",
+}: BerryClusterProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const bounceRef = useRef<(() => void) | null>(null);
@@ -478,7 +484,7 @@ export function BerryCluster3D() {
           handleTap();
         }
       }}
-      className="relative mx-auto flex h-[240px] w-full max-w-[380px] cursor-pointer select-none items-center justify-center focus:outline-none sm:h-[290px] lg:h-[320px]"
+      className={`relative mx-auto flex cursor-pointer select-none items-center justify-center focus:outline-none ${className}`}
     >
       {failed ? (
         <BerryClusterFallback />
