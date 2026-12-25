@@ -570,3 +570,107 @@ export async function generateTailoredApplication(
     schema: tailoredApplicationSchema,
   });
 }
+
+// ---------------------------------------------------------------------------
+// 5. Live Google Search Grounding for Direct Apply Links
+// ---------------------------------------------------------------------------
+
+export type GroundedJobSearchResult = {
+  summary: string;
+  citations: Array<{ title: string; url: string }>;
+};
+
+export async function findLiveJobLinksWithGoogleSearch(
+  job: { title: string; company: string; location: string | null },
+  usageContext?: GeminiUsageContext,
+): Promise<GroundedJobSearchResult> {
+  const ai = getClient();
+  const model = getGeminiModel();
+
+  try {
+    const interaction = await ai.interactions.create({
+      model,
+      system_instruction:
+        "You help a job seeker in the Netherlands find direct, currently open places to apply for a specific job. Use Google Search to locate the exact posting on the employer's own careers site and major Dutch job boards (Indeed NL, Nationale Vacaturebank, Jobbird, Werkzoeken.nl, Magnet.me, Stage.nl, etc.). Reply in 1-2 short, honest sentences stating whether the job appears currently open and which sites have it.",
+      input: `Find live application links for this Netherlands job:\nTitle: ${job.title}\nCompany: ${job.company}\nLocation: ${job.location ?? "Netherlands"}`,
+      tools: [{ type: "google_search" }],
+      store: false,
+    });
+
+    if (usageContext) {
+      const inputTokens = interaction.usage?.total_input_tokens ?? 0;
+      const outputTokens = interaction.usage?.total_output_tokens ?? 0;
+      const totalTokens =
+        interaction.usage?.total_tokens ?? inputTokens + outputTokens;
+      await recordGeminiUsage(usageContext.supabase, usageContext.userId, {
+        model,
+        feature: usageContext.feature,
+        inputTokens,
+        outputTokens,
+        totalTokens,
+        status: "ok",
+      });
+    }
+
+    const seen = new Set<string>();
+    const citations: Array<{ title: string; url: string }> = [];
+
+    for (const step of interaction.steps ?? []) {
+      if (step.type !== "model_output") continue;
+      for (const item of step.content ?? []) {
+        if (item.type !== "text" || !Array.isArray(item.annotations)) continue;
+        for (const ann of item.annotations) {
+          if (
+            ann.type === "url_citation" &&
+            typeof ann.url === "string" &&
+            ann.url.startsWith("http") &&
+            !seen.has(ann.url)
+          ) {
+            seen.add(ann.url);
+            citations.push({
+              title:
+                typeof ann.title === "string" && ann.title.trim()
+                  ? ann.title.trim()
+                  : ann.url,
+              url: ann.url,
+            });
+            if (citations.length >= 8) break;
+          }
+        }
+        if (citations.length >= 8) break;
+      }
+      if (citations.length >= 8) break;
+    }
+
+    return {
+      summary: interaction.output_text?.trim() ?? "",
+      citations,
+    };
+  } catch (error) {
+    if (error instanceof GeminiConfigError) throw error;
+    if (isRateLimitError(error)) {
+      if (usageContext) {
+        await recordGeminiUsage(usageContext.supabase, usageContext.userId, {
+          model,
+          feature: usageContext.feature,
+          inputTokens: 0,
+          outputTokens: 0,
+          totalTokens: 0,
+          status: "rate_limited",
+        });
+      }
+      throw new GeminiRateLimitError();
+    }
+    if (usageContext) {
+      await recordGeminiUsage(usageContext.supabase, usageContext.userId, {
+        model,
+        feature: usageContext.feature,
+        inputTokens: 0,
+        outputTokens: 0,
+        totalTokens: 0,
+        status: "error",
+      });
+    }
+    throw error;
+  }
+}

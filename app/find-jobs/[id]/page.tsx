@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { notFound } from "next/navigation";
 
+import { ApplyOptionsCard } from "@/components/job-details/ApplyOptionsCard";
 import { CompanyResearch } from "@/components/job-details/CompanyResearch";
 import { JobActions } from "@/components/job-details/JobActions";
 import { JobDescription } from "@/components/job-details/JobDescription";
@@ -81,11 +82,12 @@ export default async function JobDetailsPage({ params }: Props) {
           initialCoverLetter={job.cover_letter}
         />
 
-        <JobActions
-          applyUrl={applyUrl}
-          company={company}
+        <ApplyOptionsCard
+          jobId={job.id}
           title={job.title ?? ""}
-          showApplyButton
+          company={company}
+          location={job.location}
+          applyUrl={applyUrl}
         />
       </main>
     </>
