@@ -40,21 +40,21 @@ function ActivityDot({ type }: { type: ActivityType }) {
 
 export function RecentActivity({ items }: Props) {
   return (
-    <div className="rounded-2xl border border-border bg-surface p-6 shadow-card">
-      <h2 className="text-base font-semibold leading-6 text-text-primary">
+    <div className="rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-6">
+      <h2 className="text-sm font-semibold leading-5 text-text-primary sm:text-base sm:leading-6">
         Recent Activity
       </h2>
       {items.length === 0 ? (
-        <p className="mt-5 text-sm text-text-muted">
+        <p className="mt-3.5 text-sm text-text-muted sm:mt-5">
           No activity yet. Start by searching Netherlands roles on Find Jobs.
         </p>
       ) : (
-        <ul className="mt-5 space-y-4">
+        <ul className="mt-3.5 space-y-3 sm:mt-5 sm:space-y-4">
           {items.map((item) => (
             <li key={item.id} className="flex items-start gap-3">
               <ActivityDot type={item.type} />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium leading-5 text-text-primary">
+                <p className="line-clamp-2 text-[13px] font-medium leading-5 text-text-primary sm:text-sm">
                   {item.text}
                 </p>
                 <p className="text-xs text-text-muted">{item.time}</p>

@@ -186,7 +186,7 @@ export default async function DashboardPage() {
   });
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[1440px] flex-col gap-5 px-4 pb-28 pt-5 sm:px-6 sm:pt-8 md:pb-8 lg:px-8">
+    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[1440px] flex-col gap-3.5 px-4 pb-28 pt-5 sm:gap-5 sm:px-6 sm:pt-8 md:pb-8 lg:px-8">
         {completionPercent < 100 && (
           <ProfileAttentionBanner
             completionPercent={completionPercent}
@@ -201,12 +201,12 @@ export default async function DashboardPage() {
           jobsThisWeek={jobsThisWeek}
         />
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3.5 sm:gap-5 lg:grid-cols-2">
           <RecentActivity items={activityItems} />
           <CompanyResearchChart data={researchActivityData} />
         </div>
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3.5 sm:gap-5 lg:grid-cols-2">
           <JobsOverTimeChart data={jobsOverTimeData} />
           <MatchDistributionChart data={matchDistributionData} />
         </div>

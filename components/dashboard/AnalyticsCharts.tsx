@@ -15,7 +15,7 @@ import {
 type DayCount = { day: string; count: number };
 type MatchBucket = { range: string; count: number };
 
-const AXIS_STYLE = { fill: "var(--color-chart-axis)", fontSize: 12 };
+const AXIS_STYLE = { fill: "var(--color-chart-axis)", fontSize: 11 };
 
 function ChartEmptyState({ message }: { message: string }) {
   return (
@@ -29,18 +29,18 @@ export function CompanyResearchChart({ data }: { data: DayCount[] }) {
   const hasData = data.some((d) => d.count > 0);
 
   return (
-    <div className="rounded-2xl border border-border bg-surface p-6 shadow-card">
-      <h2 className="text-base font-semibold leading-6 text-text-primary">
+    <div className="rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-6">
+      <h2 className="text-sm font-semibold leading-5 text-text-primary sm:text-base sm:leading-6">
         Company Research Activity
       </h2>
-      <div className="mt-6 h-56">
+      <div className="mt-4 h-44 sm:mt-6 sm:h-56">
         {!hasData ? (
           <ChartEmptyState message="No company research dossiers generated in the last 7 days yet." />
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}
-              margin={{ top: 4, right: 4, left: -20, bottom: 0 }}
+              margin={{ top: 4, right: 6, left: -24, bottom: 0 }}
             >
               <CartesianGrid
                 vertical={false}
@@ -85,18 +85,18 @@ export function JobsOverTimeChart({ data }: { data: DayCount[] }) {
   const hasData = data.some((d) => d.count > 0);
 
   return (
-    <div className="rounded-2xl border border-border bg-surface p-6 shadow-card">
-      <h2 className="text-base font-semibold leading-6 text-text-primary">
+    <div className="rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-6">
+      <h2 className="text-sm font-semibold leading-5 text-text-primary sm:text-base sm:leading-6">
         Jobs Found Over Time (Last 7 Days)
       </h2>
-      <div className="mt-6 h-56">
+      <div className="mt-4 h-44 sm:mt-6 sm:h-56">
         {!hasData ? (
           <ChartEmptyState message="No jobs saved in the last 7 days yet." />
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={data}
-              margin={{ top: 4, right: 4, left: -20, bottom: 0 }}
+              margin={{ top: 4, right: 6, left: -24, bottom: 0 }}
             >
               <defs>
                 <linearGradient id="jobsAreaFill" x1="0" y1="0" x2="0" y2="1">
@@ -156,18 +156,18 @@ export function MatchDistributionChart({ data }: { data: MatchBucket[] }) {
   const hasData = data.some((d) => d.count > 0);
 
   return (
-    <div className="rounded-2xl border border-border bg-surface p-6 shadow-card">
-      <h2 className="text-base font-semibold leading-6 text-text-primary">
+    <div className="rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-6">
+      <h2 className="text-sm font-semibold leading-5 text-text-primary sm:text-base sm:leading-6">
         Match Score Distribution
       </h2>
-      <div className="mt-6 h-56">
+      <div className="mt-4 h-44 sm:mt-6 sm:h-56">
         {!hasData ? (
           <ChartEmptyState message="Save scored jobs to see your match score distribution." />
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}
-              margin={{ top: 4, right: 4, left: -20, bottom: 0 }}
+              margin={{ top: 4, right: 6, left: -24, bottom: 0 }}
             >
               <CartesianGrid
                 vertical={false}
