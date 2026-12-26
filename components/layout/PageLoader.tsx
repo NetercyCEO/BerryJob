@@ -393,17 +393,18 @@ export function PageLoader() {
     <div
       key={runId}
       ref={rootRef}
-      aria-hidden="true"
+      role="status"
+      aria-label="Loading BerryJob"
       className="landing-hero-glow fixed inset-0 z-[100] grid select-none place-items-center overflow-hidden bg-background text-text-primary"
       style={{ willChange: "transform", contain: "layout style paint" }}
     >
       <div className="flex flex-col items-center justify-center gap-2 px-4">
         <CocoaJar3D
           immediate
-          interactive={false}
+          interactive
           className="h-[220px] w-[260px] sm:h-[270px] sm:w-[320px]"
         />
-        <div className="flex items-end">
+        <div className="flex items-end" aria-hidden="true">
           {LETTERS.map((ch, idx) => (
             <span key={idx} className="block px-[0.018em]">
               <span
@@ -429,6 +430,7 @@ export function PageLoader() {
 
       <div
         ref={footRef}
+        aria-hidden="true"
         className="absolute inset-x-6 bottom-11 flex items-baseline justify-between sm:inset-x-10 sm:bottom-12"
       >
         <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-text-muted">
@@ -449,6 +451,7 @@ export function PageLoader() {
 
       <div
         ref={barWrapRef}
+        aria-hidden="true"
         className="absolute inset-x-6 bottom-6 h-px bg-border sm:inset-x-10 sm:bottom-7"
       >
         <i

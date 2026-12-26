@@ -139,24 +139,34 @@ function createLabelTexture(onLoaded?: () => void): THREE.CanvasTexture | null {
   return tex;
 }
 
-function CocoaJarFallback() {
+function CocoaJarFallback({ popping = false }: { popping?: boolean }) {
   return (
     <svg
       viewBox="0 0 220 220"
-      className="h-full w-full max-w-[230px]"
+      className="h-full w-full max-w-[230px] overflow-visible"
       aria-hidden="true"
     >
       <ellipse cx="110" cy="196" rx="56" ry="9" fill="#dfd2cb" />
-      <rect
-        x="66"
-        y="34"
-        width="88"
-        height="28"
-        rx="7"
-        fill="#fffcf9"
-        stroke="#dfd2cb"
-        strokeWidth="2"
-      />
+      <g
+        style={{
+          transformOrigin: "110px 48px",
+          transform: popping
+            ? "translateY(-18px) rotate(-9deg)"
+            : "translateY(0px) rotate(0deg)",
+          transition: "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+      >
+        <rect
+          x="66"
+          y="34"
+          width="88"
+          height="28"
+          rx="7"
+          fill="#fffcf9"
+          stroke="#dfd2cb"
+          strokeWidth="2"
+        />
+      </g>
       <path
         d="M58 70 C58 60, 162 60, 162 70 L166 174 C166 188, 54 188, 54 174 Z"
         fill="#4e2e22"
@@ -207,12 +217,22 @@ export function CocoaJar3D({
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const popRef = useRef<(() => void) | null>(null);
+  const popTimerRef = useRef<number | null>(null);
   const [failed, setFailed] = useState(false);
+  const [svgPopping, setSvgPopping] = useState(false);
 
   const handleTap = () => {
     if (!interactive) return;
     triggerJarFeedback();
     popRef.current?.();
+    setSvgPopping(true);
+    if (popTimerRef.current !== null) {
+      window.clearTimeout(popTimerRef.current);
+    }
+    popTimerRef.current = window.setTimeout(() => {
+      setSvgPopping(false);
+      popTimerRef.current = null;
+    }, 260);
   };
 
   useEffect(() => {
@@ -266,8 +286,8 @@ export function CocoaJar3D({
 
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 40);
-        camera.position.set(0, 0.42, 5.5);
-        camera.lookAt(0, 0.02, 0);
+        camera.position.set(0, 0.48, 5.85);
+        camera.lookAt(0, 0.08, 0);
 
         const hemi = new THREE.HemisphereLight("#fff7f2", "#ccb7ae", 1.9);
         const key = new THREE.DirectionalLight("#fff3eb", 2.25);
@@ -292,6 +312,9 @@ export function CocoaJar3D({
 
         const root = new THREE.Group();
         scene.add(root);
+
+        const bodyGroup = new THREE.Group();
+        root.add(bodyGroup);
 
         // Smooth iconic rounded-shoulder jar profile (SplineCurve -> LatheGeometry)
         const jarControlPoints = [
@@ -329,7 +352,7 @@ export function CocoaJar3D({
 
         const jarMesh = new THREE.Mesh(jarGeo, cocoaMat);
         jarMesh.scale.set(1.06, 1.0, 0.8);
-        root.add(jarMesh);
+        bodyGroup.add(jarMesh);
         geometries.push(jarGeo);
         materials.push(cocoaMat);
 
@@ -357,7 +380,7 @@ export function CocoaJar3D({
         labelMesh.position.y = -0.18;
         labelMesh.rotation.y = Math.PI;
         labelMesh.scale.set(1.06, 1.0, 0.8);
-        root.add(labelMesh);
+        bodyGroup.add(labelMesh);
         geometries.push(labelGeo);
         materials.push(labelMat);
 
@@ -398,9 +421,24 @@ export function CocoaJar3D({
         let targetRotY = 0;
         let targetRotX = 0;
         let popEnergy = 0;
+        let capJumpY = 0;
+        let capVelY = 0;
+        let capSpinAngle = 0;
+        let capSpinVel = 0;
+        let capTiltDir = 1;
+        let bodySquash = 0;
+        let bodySquashVel = 0;
+        let bodyTwist = 0;
+        let bodyTwistVel = 0;
+        const GRAVITY = 13.5;
 
         popRef.current = () => {
           popEnergy = 1.0;
+          capTiltDir = -capTiltDir;
+          capVelY = Math.min(4.6, Math.max(3.4, capVelY * 0.35 + 3.55));
+          capSpinVel = capTiltDir * 9.5;
+          bodySquashVel = -2.4;
+          bodyTwistVel = -capTiltDir * 3.8;
         };
 
         const onPointerMove = (e: PointerEvent) => {
@@ -438,12 +476,48 @@ export function CocoaJar3D({
           "(prefers-reduced-motion: reduce)",
         )?.matches;
 
-        const renderFrame = (elapsed: number) => {
+        let prevFrameMs = performance.now();
+
+        const renderFrame = (elapsed: number, nowMs = performance.now()) => {
+          const dt = Math.min(0.05, Math.max(0.001, (nowMs - prevFrameMs) / 1000));
+          prevFrameMs = nowMs;
+
           if (popEnergy > 0.001) {
-            popEnergy *= 0.9;
+            popEnergy *= Math.exp(-5.2 * dt);
           } else {
             popEnergy = 0;
           }
+
+          // Cap vertical jump + gravity + soft rim landing bounce
+          capVelY -= GRAVITY * dt;
+          capJumpY += capVelY * dt;
+          if (capJumpY > 0.6) {
+            capJumpY = 0.6;
+            if (capVelY > 0) capVelY = 0;
+          }
+          if (capJumpY <= 0) {
+            capJumpY = 0;
+            if (capVelY < -0.65) {
+              capVelY = -capVelY * 0.28;
+              bodySquashVel -= 1.0;
+            } else {
+              capVelY = 0;
+            }
+          }
+
+          // Cap spin damping
+          capSpinAngle += capSpinVel * dt;
+          capSpinVel *= Math.exp(-4.5 * dt);
+          if (Math.abs(capSpinVel) < 0.01) capSpinVel = 0;
+
+          // Jar body squash-and-stretch and twist springs
+          bodySquashVel += (-85 * bodySquash - 11 * bodySquashVel) * dt;
+          bodySquash = Math.max(
+            -0.14,
+            Math.min(0.14, bodySquash + bodySquashVel * dt),
+          );
+          bodyTwistVel += (-65 * bodyTwist - 10 * bodyTwistVel) * dt;
+          bodyTwist += bodyTwistVel * dt;
 
           const sway = reducedMotion
             ? 0
@@ -454,28 +528,40 @@ export function CocoaJar3D({
           root.rotation.x += (targetRotX - root.rotation.x) * 0.08;
           root.position.y = reducedMotion ? 0 : Math.sin(elapsed * 1.5) * 0.05;
 
-          // Playful lid pop & tilt (gentle idle bob when used as a loader)
-          const loaderLidBob =
-            immediate && !reducedMotion
-              ? Math.max(0, Math.sin(elapsed * 2.4)) * 0.055
-              : 0;
-          capGroup.position.y = 0.96 + popEnergy * 0.22 + loaderLidBob;
-          capGroup.rotation.z =
-            Math.sin(popEnergy * Math.PI * 3.0) * popEnergy * 0.16;
+          bodyGroup.scale.set(
+            1 - bodySquash * 0.45,
+            1 + bodySquash,
+            1 - bodySquash * 0.45,
+          );
+          bodyGroup.rotation.y = bodyTwist;
 
-          uSheen.value = 0.32 + popEnergy * 0.55;
+          // Playful lid jump, spin & tilt (gentle idle bob when resting in loader)
+          const loaderLidBob =
+            immediate && !reducedMotion && capJumpY === 0
+              ? Math.max(0, Math.sin(elapsed * 2.4)) * 0.045
+              : 0;
+          capGroup.position.y =
+            0.96 + capJumpY + loaderLidBob + Math.max(0, bodySquash * 0.35);
+          capGroup.rotation.y = capSpinAngle;
+          capGroup.rotation.z =
+            capTiltDir * Math.sin(popEnergy * Math.PI * 2.5) * popEnergy * 0.24;
+          capGroup.rotation.x =
+            Math.sin(popEnergy * Math.PI * 2.0) * popEnergy * 0.12;
+
+          uSheen.value = 0.32 + popEnergy * 0.65;
           shadow.uPulse.value = popEnergy;
 
           renderer.render(scene, camera);
         };
 
-        renderFrame(0);
+        renderFrame(0, prevFrameMs);
         markJarReady();
 
         const startTime = performance.now();
         redrawOnce = () => {
           if (!disposed) {
-            renderFrame((performance.now() - startTime) / 1000);
+            const now = performance.now();
+            renderFrame((now - startTime) / 1000, now);
           }
         };
         const loop = () => {
@@ -483,7 +569,8 @@ export function CocoaJar3D({
             raf = 0;
             return;
           }
-          renderFrame((performance.now() - startTime) / 1000);
+          const now = performance.now();
+          renderFrame((now - startTime) / 1000, now);
           raf = window.requestAnimationFrame(loop);
         };
 
@@ -527,6 +614,10 @@ export function CocoaJar3D({
     return () => {
       disposed = true;
       popRef.current = null;
+      if (popTimerRef.current !== null) {
+        window.clearTimeout(popTimerRef.current);
+        popTimerRef.current = null;
+      }
       if (raf) window.cancelAnimationFrame(raf);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       resizeObserver?.disconnect();
@@ -570,10 +661,10 @@ export function CocoaJar3D({
           handleTap();
         }
       }}
-      className={`relative mx-auto flex cursor-pointer select-none items-center justify-center focus:outline-none ${className}`}
+      className={`relative mx-auto flex cursor-pointer touch-manipulation select-none items-center justify-center focus:outline-none ${className}`}
     >
       {failed ? (
-        <CocoaJarFallback />
+        <CocoaJarFallback popping={svgPopping} />
       ) : (
         <canvas
           ref={canvasRef}
