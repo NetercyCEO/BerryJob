@@ -26,6 +26,7 @@ let unlockInFlight = false;
 let iosHapticLabel: HTMLLabelElement | null = null;
 let lastDirectIOSHapticAt = 0;
 let lastPointerDownAt = 0;
+let lastFeedbackAt = 0;
 let pendingIOSFallbackExpiresAt = 0;
 let pendingAndroidPattern: { pattern: number[]; expiresAt: number } | null = null;
 let hapticListenersInstalled = false;
@@ -66,7 +67,7 @@ export function subscribeSoundEnabled(onChange: () => void): () => void {
 export function isIOSDevice(): boolean {
   if (typeof navigator === "undefined") return false;
   return (
-    /iPad|iPhone|iPod|CriOS|FxiOS/.test(navigator.userAgent) ||
+    /iPad|iPhone|iPod|CriOS|FxiOS|EdgiOS/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
   );
 }
@@ -117,7 +118,7 @@ function ensureIOSHapticControl(): HTMLLabelElement | null {
       input.setAttribute("aria-hidden", "true");
       input.setAttribute("switch", "");
       input.style.cssText =
-        "position:fixed;top:0;left:0;width:1px;height:1px;margin:0;padding:0;border:0;opacity:0;pointer-events:none;";
+        "position:fixed;top:0;left:0;width:1px;height:1px;margin:0;padding:0;opacity:0;pointer-events:none;-webkit-appearance:auto;appearance:auto;background-color:revert;border:revert;border-radius:revert;";
       input.addEventListener("click", (e) => e.stopPropagation());
 
       const label = document.createElement("label");
@@ -348,19 +349,25 @@ function hasUserActivation(): boolean {
 
 function unlockAudio(): void {
   if (sharedAudioCtx?.state === "running") {
+    hasUnlockedOnce = true;
     startKeepAlive(sharedAudioCtx);
     return;
   }
-  if (unlockInFlight) return;
   const graph = ensureAudioGraph();
   if (!graph) return;
   const { ctx } = graph;
   if (ctx.state === "running") {
     hasUnlockedOnce = true;
+    primeHardware(ctx);
     startKeepAlive(ctx);
     return;
   }
 
+  // Prime hardware synchronously inside the user gesture so iOS Safari unlocks
+  // on the very first tap instead of waiting for an async resume callback.
+  primeHardware(ctx);
+
+  if (unlockInFlight) return;
   unlockInFlight = true;
   ctx
     .resume()
@@ -435,15 +442,15 @@ export function initAudioWarmup(): () => void {
 
 function getAudioOutput(): { ctx: AudioContext; out: AudioNode } | null {
   if (!isSoundEnabled()) return null;
-  if (!sharedAudioCtx && !hasUserActivation()) return null;
+  const activeGesture = hasUserActivation();
+  if (!sharedAudioCtx && !activeGesture) return null;
   const graph = ensureAudioGraph();
   if (!graph) return null;
   try {
     if (graph.ctx.state !== "running") {
-      if (hasUserActivation()) {
+      if (activeGesture) {
         unlockAudio();
-      }
-      if (!hasUnlockedOnce) {
+      } else if (!hasUnlockedOnce) {
         return null;
       }
     }
@@ -521,6 +528,10 @@ function playSmoothSine(
 
 /** Soft velvety marimba pop for navigation & button taps. */
 export function triggerNavFeedback(): void {
+  const nowMs = typeof performance !== "undefined" ? performance.now() : 0;
+  if (nowMs > 0 && nowMs - lastFeedbackAt < 50) return;
+  lastFeedbackAt = nowMs;
+
   const audio = getAudioOutput();
   if (audio) {
     try {
@@ -530,11 +541,14 @@ export function triggerNavFeedback(): void {
       // Ignore
     }
   }
-  vibrate([38]);
+  vibrate([45]);
 }
 
 /** Warm two-note shimmer for clicking the BerryJob logo. */
 export function triggerLogoFeedback(): void {
+  if (typeof performance !== "undefined") {
+    lastFeedbackAt = performance.now();
+  }
   const audio = getAudioOutput();
   if (audio) {
     try {
@@ -554,11 +568,14 @@ export function triggerLogoFeedback(): void {
       // Ignore
     }
   }
-  vibrate([45]);
+  vibrate([55]);
 }
 
 /** Bright, playful double dewdrop chime for tapping the 3D Berry Cluster. */
 export function triggerBerryFeedback(): void {
+  if (typeof performance !== "undefined") {
+    lastFeedbackAt = performance.now();
+  }
   const audio = getAudioOutput();
   if (audio) {
     try {
@@ -583,6 +600,9 @@ export function triggerBerryFeedback(): void {
 
 /** Warm, playful glass/wooden lid pop for tapping the 3D Cocoa Jar. */
 export function triggerJarFeedback(): void {
+  if (typeof performance !== "undefined") {
+    lastFeedbackAt = performance.now();
+  }
   const audio = getAudioOutput();
   if (audio) {
     try {
@@ -607,6 +627,9 @@ export function triggerJarFeedback(): void {
 
 /** Gentle ascending chime for successful saves or confirmations. */
 export function triggerSuccessFeedback(): void {
+  if (typeof performance !== "undefined") {
+    lastFeedbackAt = performance.now();
+  }
   const audio = getAudioOutput();
   if (audio) {
     try {

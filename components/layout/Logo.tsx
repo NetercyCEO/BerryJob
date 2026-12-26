@@ -35,7 +35,7 @@ export function Logo({ href = "/" }: Props) {
         <span className="relative flex h-10 w-10 flex-shrink-0 items-center justify-center transition-transform duration-200 group-hover:scale-105">
           <BerryLogo3D />
         </span>
-        <span className="font-display text-[23px] font-semibold leading-none tracking-[-0.02em] text-text-darkest">
+        <span className="hidden font-display text-[23px] font-semibold leading-none tracking-[-0.02em] text-text-darkest md:inline">
           Berry<span className="italic text-accent">Job</span>
         </span>
       </Link>

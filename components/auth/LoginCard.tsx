@@ -227,52 +227,42 @@ export function LoginCard({ error, next }: Props) {
           )}
 
           <form ref={formRef} onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="auth-email"
-                className="text-xs font-medium uppercase tracking-wide text-text-secondary"
-              >
+            <div className="relative">
+              <label htmlFor="auth-email" className="sr-only">
                 Email
               </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
-                <input
-                  id="auth-email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className={inputClass}
-                />
-              </div>
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+              <input
+                id="auth-email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Email"
+                className={inputClass}
+              />
             </div>
 
             {mode !== "magic" && (
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="auth-password"
-                  className="text-xs font-medium uppercase tracking-wide text-text-secondary"
-                >
+              <div className="relative">
+                <label htmlFor="auth-password" className="sr-only">
                   Password
                 </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
-                  <input
-                    id="auth-password"
-                    type="password"
-                    autoComplete={
-                      mode === "signin" ? "current-password" : "new-password"
-                    }
-                    required
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="At least 6 characters"
-                    className={inputClass}
-                  />
-                </div>
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+                <input
+                  id="auth-password"
+                  type="password"
+                  autoComplete={
+                    mode === "signin" ? "current-password" : "new-password"
+                  }
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Password (6+ characters)"
+                  className={inputClass}
+                />
               </div>
             )}
 

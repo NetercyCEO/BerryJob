@@ -31,12 +31,18 @@ export function ExperienceProvider({ children }: Props) {
     const onClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
+      if (target.closest('[data-ios-haptic="true"]')) return;
       const interactive = target.closest(
-        'button, a, [role="button"]',
+        'button, a, [role="button"], summary',
       ) as HTMLElement | null;
       if (!interactive) return;
       if (interactive.dataset.feedback === "custom") return;
-      if (interactive.hasAttribute("disabled")) return;
+      if (
+        interactive.hasAttribute("disabled") ||
+        interactive.getAttribute("aria-disabled") === "true"
+      ) {
+        return;
+      }
       triggerNavFeedback();
     };
 
@@ -52,7 +58,13 @@ export function ExperienceProvider({ children }: Props) {
     <>
       <PageLoader />
       {showAccountNav && <Navbar isAuthenticated />}
-      {children}
+      {showAccountNav ? (
+        <div key={pathname} className="animate-fg-route flex flex-1 flex-col">
+          {children}
+        </div>
+      ) : (
+        children
+      )}
     </>
   );
 }

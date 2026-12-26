@@ -1,6 +1,6 @@
 export default function JobDetailsLoading() {
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[820px] flex-col gap-5 px-4 pb-28 pt-5 sm:px-6 sm:pt-8 md:pb-8 lg:px-0">
+    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[820px] flex-col gap-5 px-4 pb-36 pt-5 sm:px-6 sm:pt-8 md:pb-8 lg:px-0">
       <div className="flex items-center justify-between gap-3">
         <div className="h-9 w-28 animate-pulse rounded-full bg-surface-tertiary" />
         <div className="h-9 w-32 animate-pulse rounded-full bg-surface-tertiary" />

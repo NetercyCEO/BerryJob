@@ -1,6 +1,6 @@
 export default function TrackerLoading() {
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[1440px] flex-col gap-5 px-4 pb-28 pt-5 sm:px-6 sm:pt-8 md:pb-8 lg:px-8">
+    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[1440px] flex-col gap-5 px-4 pb-36 pt-5 sm:px-6 sm:pt-8 md:pb-8 lg:px-8">
       <div className="flex items-center justify-between gap-3">
         <div className="h-6 w-44 animate-pulse rounded bg-surface-tertiary" />
         <div className="h-9 w-28 animate-pulse rounded-full bg-surface-tertiary" />

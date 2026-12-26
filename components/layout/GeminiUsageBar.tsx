@@ -17,22 +17,31 @@ export function notifyGeminiUsageUpdated(): void {
   }
 }
 
-function formatResetCountdown(iso: string): string {
+type ResetCountdown = {
+  short: string;
+  full: string;
+};
+
+function formatResetCountdown(iso: string): ResetCountdown {
   const diffMs = Date.parse(iso) - Date.now();
   if (Number.isNaN(diffMs) || diffMs <= 60_000) {
-    return "Resets soon";
+    return { short: "Soon", full: "Resets soon" };
   }
   const totalMinutes = Math.floor(diffMs / 60_000);
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   if (hours <= 0) {
-    return `Resets in ${minutes}m`;
+    return { short: `${minutes}m`, full: `Resets in ${minutes}m` };
   }
-  return `Resets in ${hours}h ${minutes}m`;
+  return {
+    short: `${hours}h ${minutes}m`,
+    full: `Resets in ${hours}h ${minutes}m`,
+  };
 }
 
 export function GeminiUsageBar() {
   const [usage, setUsage] = useState<UsageData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   const loadUsage = useCallback(async () => {
     try {
@@ -44,6 +53,8 @@ export function GeminiUsageBar() {
       }
     } catch {
       // Non-blocking status bar
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
@@ -68,6 +79,37 @@ export function GeminiUsageBar() {
     };
   }, [loadUsage]);
 
+  if (isLoading) {
+    return (
+      <div
+        className="border-t border-border/80 bg-surface-secondary/85"
+        aria-busy="true"
+        aria-label="Loading daily usage"
+      >
+        <div className="mx-auto flex min-h-4 max-w-[1440px] items-center justify-between gap-2 px-4 py-1.5 text-[11px] leading-4 sm:gap-4 sm:px-6 sm:py-2 sm:text-xs lg:px-8">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+            <Sparkles
+              className="h-3.5 w-3.5 flex-shrink-0 animate-pulse text-accent/50"
+              aria-hidden="true"
+            />
+            <span
+              className="h-1.5 flex-1 max-w-[96px] animate-pulse rounded-full bg-surface-tertiary sm:max-w-[140px]"
+              aria-hidden="true"
+            />
+            <span
+              className="h-3 w-16 flex-shrink-0 animate-pulse rounded-full bg-surface-tertiary sm:w-20"
+              aria-hidden="true"
+            />
+          </div>
+          <span
+            className="h-3 w-12 flex-shrink-0 animate-pulse rounded-full bg-surface-tertiary sm:w-24"
+            aria-hidden="true"
+          />
+        </div>
+      </div>
+    );
+  }
+
   if (!usage) return null;
 
   const remainingPercent =
@@ -84,19 +126,28 @@ export function GeminiUsageBar() {
       : 0;
 
   const barFillClass = remainingPercent === 0 ? "bg-error" : "bg-accent";
+  const countdown = formatResetCountdown(usage.nextResetAt);
 
   return (
-    <div className="border-t border-border/80 bg-surface-secondary/85">
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-1.5 text-[11px] sm:gap-4 sm:px-6 sm:py-2 sm:text-xs lg:px-8">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-          <span className="inline-flex flex-shrink-0 items-center gap-1 font-medium text-text-secondary sm:gap-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-            AI Quota
-          </span>
+    <div
+      className="border-t border-border/80 bg-surface-secondary/85"
+      role="region"
+      aria-label="Daily usage"
+    >
+      <div className="mx-auto flex min-h-4 max-w-[1440px] items-center justify-between gap-2 px-4 py-1.5 text-[11px] leading-4 sm:gap-4 sm:px-6 sm:py-2 sm:text-xs lg:px-8">
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+          <Sparkles
+            className="h-3.5 w-3.5 flex-shrink-0 text-accent"
+            aria-hidden="true"
+          />
 
           <span
-            className="h-1.5 w-16 flex-shrink-0 overflow-hidden rounded-full bg-border-light sm:w-28"
-            aria-hidden="true"
+            role="progressbar"
+            aria-label="Remaining daily requests"
+            aria-valuenow={remainingPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="h-1.5 min-w-[36px] flex-1 max-w-[96px] overflow-hidden rounded-full bg-border-light sm:max-w-[140px]"
           >
             <span
               className={`block h-full rounded-full transition-all ${barFillClass}`}
@@ -104,7 +155,7 @@ export function GeminiUsageBar() {
             />
           </span>
 
-          <span className="truncate tabular-nums">
+          <span className="flex-shrink-0 whitespace-nowrap tabular-nums">
             <span className="font-semibold text-text-primary">
               {remainingPercent}%
             </span>{" "}
@@ -114,8 +165,13 @@ export function GeminiUsageBar() {
           </span>
         </div>
 
-        <span className="flex-shrink-0 whitespace-nowrap tabular-nums text-text-muted">
-          {formatResetCountdown(usage.nextResetAt)}
+        <span
+          className="flex-shrink-0 whitespace-nowrap tabular-nums text-text-muted"
+          title={countdown.full}
+          aria-label={countdown.full}
+        >
+          <span className="sm:hidden">{countdown.short}</span>
+          <span className="hidden sm:inline">{countdown.full}</span>
         </span>
       </div>
     </div>

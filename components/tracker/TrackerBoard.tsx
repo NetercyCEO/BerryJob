@@ -13,7 +13,7 @@ import {
 
 import { updateApplicationStatus, updateJobNotes } from "@/actions/jobs";
 import { HapticBox } from "@/components/layout/IOSHapticOverlay";
-import { triggerNavFeedback } from "@/lib/feedback";
+import { triggerNavFeedback, triggerSuccessFeedback } from "@/lib/feedback";
 import { formatDate, getMatchScoreTextColor } from "@/lib/utils";
 import type { ApplicationStatus, Job } from "@/types";
 
@@ -92,6 +92,21 @@ export function TrackerBoard({ initialJobs }: Props) {
     }
   }
 
+  function toggleNotesEditor(job: Job) {
+    triggerNavFeedback();
+    if (editingNotesId === job.id) {
+      setEditingNotesId(null);
+    } else {
+      setEditingNotesId(job.id);
+      setNotesDraft(job.notes ?? "");
+    }
+  }
+
+  function closeNotesEditor() {
+    triggerNavFeedback();
+    setEditingNotesId(null);
+  }
+
   async function saveNotes(jobId: string) {
     setSavingNotesId(jobId);
     const res = await updateJobNotes(jobId, notesDraft);
@@ -104,6 +119,7 @@ export function TrackerBoard({ initialJobs }: Props) {
         ),
       );
       setEditingNotesId(null);
+      triggerSuccessFeedback();
     } else {
       setErrorMsg(res.error ?? "Failed to save notes.");
     }
@@ -161,7 +177,10 @@ export function TrackerBoard({ initialJobs }: Props) {
                 <button
                   type="button"
                   aria-pressed={isActive}
-                  onClick={() => setActiveMobileCol(col.key)}
+                  onClick={() => {
+                    triggerNavFeedback();
+                    setActiveMobileCol(col.key);
+                  }}
                   className={`inline-flex min-h-8 items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-all duration-500 ease-out ${
                     isActive
                       ? "border-accent/40 bg-accent-light text-accent"
@@ -240,23 +259,27 @@ export function TrackerBoard({ initialJobs }: Props) {
                     </div>
 
                     <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-border pt-2.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (isEditing) {
-                            setEditingNotesId(null);
-                          } else {
-                            setEditingNotesId(job.id);
-                            setNotesDraft(job.notes ?? "");
-                          }
-                        }}
-                        className="inline-flex flex-shrink-0 items-center gap-1 text-[11px] font-medium text-text-secondary hover:text-accent"
+                      <HapticBox
+                        className="relative inline-flex flex-shrink-0"
+                        overlayClassName="rounded-full"
+                        onTap={() => toggleNotesEditor(job)}
                       >
-                        <StickyNote className="h-3 w-3" />
-                        {job.notes ? "Edit note" : "Note"}
-                      </button>
+                        <button
+                          type="button"
+                          aria-expanded={isEditing}
+                          onClick={() => toggleNotesEditor(job)}
+                          className={`inline-flex min-h-7 flex-shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium transition-colors ${
+                            job.notes
+                              ? "bg-accent-muted text-accent"
+                              : "text-text-secondary hover:bg-surface-secondary hover:text-accent"
+                          }`}
+                        >
+                          <StickyNote className="h-3 w-3" />
+                          {job.notes ? "Notes" : "Note"}
+                        </button>
+                      </HapticBox>
 
-                      <div className="relative w-36 flex-shrink-0">
+                      <div className="relative w-32 flex-shrink-0">
                         <select
                           aria-label="Move job status"
                           value={job.application_status}
@@ -288,24 +311,41 @@ export function TrackerBoard({ initialJobs }: Props) {
                           className="block w-full min-w-0 max-w-full resize-none rounded-lg border border-border bg-surface-secondary px-2.5 py-1.5 text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
                         />
                         <div className="flex justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setEditingNotesId(null)}
-                            className="rounded-full border border-border px-3 py-1 text-[11px] text-text-secondary hover:bg-surface-secondary"
+                          <HapticBox
+                            overlayClassName="rounded-full"
+                            onTap={closeNotesEditor}
                           >
-                            Cancel
-                          </button>
-                          <button
-                            type="button"
+                            <button
+                              type="button"
+                              onClick={closeNotesEditor}
+                              className="rounded-full border border-border px-3 py-1 text-[11px] font-medium text-text-secondary transition-colors hover:bg-surface-secondary"
+                            >
+                              Cancel
+                            </button>
+                          </HapticBox>
+                          <HapticBox
+                            overlayClassName="rounded-full"
                             disabled={savingNotesId === job.id}
-                            onClick={() => saveNotes(job.id)}
-                            className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-[11px] font-medium text-accent-foreground"
+                            onTap={() => {
+                              triggerNavFeedback();
+                              void saveNotes(job.id);
+                            }}
                           >
-                            {savingNotesId === job.id && (
-                              <Loader2 className="h-3 w-3 animate-spin" />
-                            )}
-                            Save
-                          </button>
+                            <button
+                              type="button"
+                              disabled={savingNotesId === job.id}
+                              onClick={() => {
+                                triggerNavFeedback();
+                                void saveNotes(job.id);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-[11px] font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+                            >
+                              {savingNotesId === job.id && (
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                              )}
+                              Save
+                            </button>
+                          </HapticBox>
                         </div>
                       </div>
                     )}
@@ -425,21 +465,25 @@ export function TrackerBoard({ initialJobs }: Props) {
                               {formatDate(job.applied_at ?? job.found_at)}
                             </span>
 
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (isEditing) {
-                                  setEditingNotesId(null);
-                                } else {
-                                  setEditingNotesId(job.id);
-                                  setNotesDraft(job.notes ?? "");
-                                }
-                              }}
-                              className="inline-flex items-center gap-1 text-[11px] font-medium text-text-secondary hover:text-accent"
+                            <HapticBox
+                              className="relative inline-flex flex-shrink-0"
+                              overlayClassName="rounded-full"
+                              onTap={() => toggleNotesEditor(job)}
                             >
-                              <StickyNote className="h-3 w-3" />
-                              {job.notes ? "Edit note" : "Note"}
-                            </button>
+                              <button
+                                type="button"
+                                aria-expanded={isEditing}
+                                onClick={() => toggleNotesEditor(job)}
+                                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                                  job.notes
+                                    ? "bg-accent-muted text-accent"
+                                    : "text-text-secondary hover:bg-surface-secondary hover:text-accent"
+                                }`}
+                              >
+                                <StickyNote className="h-3 w-3" />
+                                {job.notes ? "Notes" : "Note"}
+                              </button>
+                            </HapticBox>
                           </div>
 
                           {isEditing && (
@@ -452,24 +496,41 @@ export function TrackerBoard({ initialJobs }: Props) {
                                 className="block w-full min-w-0 max-w-full resize-none rounded-lg border border-border bg-surface-secondary px-2.5 py-1.5 text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
                               />
                               <div className="flex justify-end gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() => setEditingNotesId(null)}
-                                  className="rounded-md border border-border px-2 py-1 text-[11px] text-text-secondary hover:bg-surface-secondary"
+                                <HapticBox
+                                  overlayClassName="rounded-full"
+                                  onTap={closeNotesEditor}
                                 >
-                                  Cancel
-                                </button>
-                                <button
-                                  type="button"
+                                  <button
+                                    type="button"
+                                    onClick={closeNotesEditor}
+                                    className="rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-text-secondary transition-colors hover:bg-surface-secondary"
+                                  >
+                                    Cancel
+                                  </button>
+                                </HapticBox>
+                                <HapticBox
+                                  overlayClassName="rounded-full"
                                   disabled={savingNotesId === job.id}
-                                  onClick={() => saveNotes(job.id)}
-                                  className="inline-flex items-center gap-1 rounded-md bg-accent px-2.5 py-1 text-[11px] font-medium text-accent-foreground"
+                                  onTap={() => {
+                                    triggerNavFeedback();
+                                    void saveNotes(job.id);
+                                  }}
                                 >
-                                  {savingNotesId === job.id && (
-                                    <Loader2 className="h-3 w-3 animate-spin" />
-                                  )}
-                                  Save
-                                </button>
+                                  <button
+                                    type="button"
+                                    disabled={savingNotesId === job.id}
+                                    onClick={() => {
+                                      triggerNavFeedback();
+                                      void saveNotes(job.id);
+                                    }}
+                                    className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[11px] font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+                                  >
+                                    {savingNotesId === job.id && (
+                                      <Loader2 className="h-3 w-3 animate-spin" />
+                                    )}
+                                    Save
+                                  </button>
+                                </HapticBox>
                               </div>
                             </div>
                           )}
@@ -488,7 +549,7 @@ export function TrackerBoard({ initialJobs }: Props) {
                             >
                               {COLUMNS.map((c) => (
                                 <option key={c.key} value={c.key}>
-                                  Move to: {c.label}
+                                  {c.label}
                                 </option>
                               ))}
                             </select>
@@ -537,7 +598,10 @@ export function TrackerBoard({ initialJobs }: Props) {
                 >
                   <button
                     type="button"
-                    onClick={() => moveJob(job.id, "saved")}
+                    onClick={() => {
+                      triggerNavFeedback();
+                      void moveJob(job.id, "saved");
+                    }}
                     className="inline-flex flex-shrink-0 items-center gap-1 rounded-lg bg-accent px-2.5 py-1.5 text-xs font-medium text-accent-foreground transition-opacity hover:opacity-90"
                   >
                     <BookmarkPlus className="h-3.5 w-3.5" />

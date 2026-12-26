@@ -246,20 +246,6 @@ export function JobsTable({ jobs, isLoading = false }: Props) {
           </tbody>
         </table>
       </div>
-
-      {jobs.length > 0 && (
-        <p className="text-right text-xs text-text-muted">
-          Jobs by{" "}
-          <a
-            href="https://www.adzuna.nl"
-            target="_blank"
-            rel="noreferrer"
-            className="font-medium text-text-secondary underline underline-offset-2 hover:text-text-primary"
-          >
-            Adzuna
-          </a>
-        </p>
-      )}
     </div>
   );
 }

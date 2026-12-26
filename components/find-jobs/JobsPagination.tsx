@@ -2,6 +2,9 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { HapticBox } from "@/components/layout/IOSHapticOverlay";
+import { triggerNavFeedback } from "@/lib/feedback";
+
 type Props = {
   currentPage: number;
   totalCount: number;
@@ -16,10 +19,14 @@ export function JobsPagination({
   onPageChange,
 }: Props) {
   const totalPages = Math.ceil(totalCount / pageSize);
-  const from = (currentPage - 1) * pageSize + 1;
-  const to = Math.min(currentPage * pageSize, totalCount);
 
   if (totalCount === 0) return null;
+
+  function selectPage(page: number) {
+    if (page < 1 || page > totalPages || page === currentPage) return;
+    triggerNavFeedback();
+    onPageChange(page);
+  }
 
   function getPageNumbers(): (number | "...")[] {
     if (totalPages <= 7) {
@@ -40,60 +47,77 @@ export function JobsPagination({
     return pages;
   }
 
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-      <p className="text-sm text-text-muted">
-        Showing <span className="font-medium text-text-primary">{from}</span> to{" "}
-        <span className="font-medium text-text-primary">{to}</span> of{" "}
-        <span className="font-medium text-text-primary">{totalCount}</span>{" "}
-        results
-      </p>
+  const prevDisabled = currentPage <= 1;
+  const nextDisabled = currentPage >= totalPages;
 
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          disabled={currentPage <= 1}
-          onClick={() => onPageChange(currentPage - 1)}
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-surface px-2.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-40"
+  return (
+    <nav
+      aria-label="Pagination"
+      className="flex items-center justify-center pt-1"
+    >
+      <div className="flex items-center gap-1.5">
+        <HapticBox
+          overlayClassName="rounded-full"
+          disabled={prevDisabled}
+          onTap={() => selectPage(currentPage - 1)}
         >
-          <ChevronLeft className="h-4 w-4" />
-          Prev
-        </button>
+          <button
+            type="button"
+            aria-label="Previous page"
+            disabled={prevDisabled}
+            onClick={() => selectPage(currentPage - 1)}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-40"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+        </HapticBox>
 
         {getPageNumbers().map((item, idx) =>
           item === "..." ? (
             <span
               key={`ellipsis-${idx}`}
-              className="px-2 text-sm text-text-muted"
+              className="px-1.5 text-sm text-text-muted"
             >
-              ...
+              …
             </span>
           ) : (
-            <button
+            <HapticBox
               key={item}
-              type="button"
-              onClick={() => onPageChange(item)}
-              className={`h-8 w-8 rounded-lg border text-sm font-medium transition-colors ${
-                item === currentPage
-                  ? "border-accent bg-accent text-accent-foreground"
-                  : "border-border bg-surface text-text-primary hover:bg-surface-secondary"
-              }`}
+              overlayClassName="rounded-full"
+              onTap={() => selectPage(item)}
             >
-              {item}
-            </button>
+              <button
+                type="button"
+                aria-current={item === currentPage ? "page" : undefined}
+                onClick={() => selectPage(item)}
+                className={`inline-flex h-9 min-w-9 items-center justify-center rounded-full border px-2.5 text-sm font-medium tabular-nums transition-colors ${
+                  item === currentPage
+                    ? "border-accent bg-accent text-accent-foreground"
+                    : "border-border bg-surface text-text-primary hover:bg-surface-secondary"
+                }`}
+              >
+                {item}
+              </button>
+            </HapticBox>
           ),
         )}
 
-        <button
-          type="button"
-          disabled={currentPage >= totalPages}
-          onClick={() => onPageChange(currentPage + 1)}
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-surface px-2.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-40"
+        <HapticBox
+          overlayClassName="rounded-full"
+          disabled={nextDisabled}
+          onTap={() => selectPage(currentPage + 1)}
         >
-          Next
-          <ChevronRight className="h-4 w-4" />
-        </button>
+          <button
+            type="button"
+            aria-label="Next page"
+            disabled={nextDisabled}
+            onClick={() => selectPage(currentPage + 1)}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-40"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </HapticBox>
       </div>
-    </div>
+    </nav>
   );
 }

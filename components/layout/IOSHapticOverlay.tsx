@@ -57,6 +57,7 @@ export function IOSHapticOverlay({
   return (
     <label
       aria-hidden="true"
+      data-ios-haptic="true"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           e.stopPropagation();
@@ -79,7 +80,7 @@ export function IOSHapticOverlay({
           }
           onTap?.(e);
         }}
-        className="m-0 h-full w-full cursor-pointer border-0 p-0 opacity-0 [touch-action:pan-y]"
+        className="m-0 h-full w-full cursor-pointer appearance-auto p-0 opacity-0 [touch-action:pan-y]"
       />
     </label>
   );
@@ -95,7 +96,8 @@ interface HapticBoxProps {
 
 /**
  * Convenience wrapper keeping `<IOSHapticOverlay />` strictly as a sibling
- * to the wrapped button or link inside a `relative` container.
+ * to the wrapped button or link inside a positioned container, with a subtle
+ * FlowGen-style press transition that responds on both desktop and iOS.
  */
 export function HapticBox({
   children,
@@ -104,14 +106,43 @@ export function HapticBox({
   disabled = false,
   onTap,
 }: HapticBoxProps) {
+  const boxRef = useRef<HTMLSpanElement | null>(null);
+
+  const positionedClass = /\b(relative|absolute|fixed|sticky)\b/.test(
+    className,
+  )
+    ? className
+    : `relative ${className}`;
+  const pressClass = disabled
+    ? ""
+    : "transition-transform duration-150 ease-premium active:scale-[0.98]";
+
+  const handleTap = useCallback(
+    (e: React.MouseEvent<HTMLInputElement>) => {
+      if (onTap) {
+        onTap(e);
+        return;
+      }
+      const target = boxRef.current?.querySelector<HTMLElement>(
+        'button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"])',
+      );
+      target?.click();
+    },
+    [onTap],
+  );
+
   return (
-    <span className={className}>
+    <span
+      ref={boxRef}
+      data-haptic-box="true"
+      className={`${positionedClass} ${pressClass}`.trim()}
+    >
       {children}
       <IOSHapticOverlay
         className={overlayClassName}
         disabled={disabled}
         stopPropagation
-        onTap={onTap}
+        onTap={handleTap}
       />
     </span>
   );

@@ -76,6 +76,10 @@
   /* Shadows — soft warm elevation */
   --shadow-card: 0px 1px 3px rgba(31, 23, 22, 0.05),
     0px 4px 16px -6px rgba(31, 23, 22, 0.06);
+
+  /* Motion easing — FlowGen signature curves */
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-glide: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* FlowGen-inspired matte charcoal dark mode with luminous berry accents */
@@ -192,6 +196,17 @@ html.dark {
 
   textarea {
     max-width: 100%;
+  }
+
+  /* Preserve native WebKit switch rendering for iOS 17.4+ Taptic Engine haptics.
+     Tailwind CSS v4 preflight resets background-color, border, and border-radius
+     on all inputs, which can devolve RenderThemeIOS switch controls on Safari. */
+  input[type="checkbox"][switch] {
+    -webkit-appearance: auto;
+    appearance: auto;
+    background-color: revert;
+    border: revert;
+    border-radius: revert;
   }
 }
 
@@ -420,6 +435,47 @@ html.dark .landing-button-secondary {
   background-color: var(--color-surface-secondary);
 }
 
+.landing-button-primary:active,
+.landing-button-secondary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* FlowGen signature smooth entrance animation */
+@keyframes fgFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-fg-fade {
+  animation: fgFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fg-route {
+  animation: fgFadeIn 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Subtle FlowGen-style interactive lift & press transitions */
+.fg-interactive {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fg-interactive:hover {
+  transform: translateY(-1px);
+}
+
+.fg-interactive:active {
+  transform: translateY(0) scale(0.985);
+}
+
 .landing-browser-shadow {
   box-shadow: 0 24px 60px -20px rgba(31, 23, 22, 0.14),
     0 2px 8px rgba(31, 23, 22, 0.04);
@@ -454,5 +510,10 @@ html.dark .landing-card-shadow {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+
+  .animate-fg-fade,
+  .animate-fg-route {
+    animation: none !important;
   }
 }

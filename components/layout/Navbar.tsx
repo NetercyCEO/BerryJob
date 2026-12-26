@@ -78,15 +78,24 @@ export function Navbar({ isAuthenticated = false }: Props) {
   const measureNav = useCallback(() => {
     const track = navTrackRef.current;
     if (!track) return;
-    const trackRect = track.getBoundingClientRect();
     const nextRects = navigationItems.map((_, idx) => {
       const el = linkRefs.current[idx];
       if (!el) return { left: 0, width: 0 };
-      const r = el.getBoundingClientRect();
-      return { left: r.left - trackRect.left, width: r.width };
+      return { left: el.offsetLeft, width: el.offsetWidth };
     });
     if (nextRects.some((r) => r.width > 0)) {
-      setItemRects(nextRects);
+      setItemRects((prev) => {
+        if (
+          prev.length === nextRects.length &&
+          prev.every(
+            (r, i) =>
+              r.left === nextRects[i].left && r.width === nextRects[i].width,
+          )
+        ) {
+          return prev;
+        }
+        return nextRects;
+      });
     }
   }, []);
 
@@ -159,7 +168,7 @@ export function Navbar({ isAuthenticated = false }: Props) {
               <span
                 aria-hidden="true"
                 className={[
-                  "pointer-events-none absolute inset-y-1 left-0 rounded-full border border-accent/15 bg-accent-muted transition-[transform,width,opacity] duration-[550ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform",
+                  "pointer-events-none absolute inset-y-1 left-0 rounded-full border border-accent/15 bg-accent-muted transition-[transform,width,opacity] duration-[550ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform backface-hidden",
                   hoverRect ? "opacity-100" : "opacity-0",
                 ].join(" ")}
                 style={{
@@ -172,7 +181,7 @@ export function Navbar({ isAuthenticated = false }: Props) {
             {activeRect && activeRect.width > 0 && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-1 left-0 rounded-full border border-accent/20 bg-accent-light shadow-xs transition-[transform,width,opacity] duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                className="pointer-events-none absolute inset-y-1 left-0 rounded-full border border-accent/20 bg-accent-light shadow-xs transition-[transform,width,opacity] duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform backface-hidden"
                 style={{
                   width: `${activeRect.width}px`,
                   transform: `translate3d(${activeRect.left}px, 0, 0)`,
@@ -191,6 +200,7 @@ export function Navbar({ isAuthenticated = false }: Props) {
                   }}
                   href={item.href}
                   prefetch
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() =>
                     setPendingNav({ target: item.href, fromPath: pathname })
                   }
@@ -198,7 +208,7 @@ export function Navbar({ isAuthenticated = false }: Props) {
                   onFocus={() => handleHoverEnter(idx)}
                   onBlur={() => setHoveredIndex(null)}
                   className={[
-                    "relative z-10 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-500 ease-out",
+                    "relative z-10 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
                     isActive
                       ? "text-accent"
                       : "text-text-dark hover:text-text-primary",
@@ -274,13 +284,13 @@ export function Navbar({ isAuthenticated = false }: Props) {
       {isAuthenticated && (
         <nav
           aria-label="Mobile navigation"
-          className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-[calc(1.35rem+env(safe-area-inset-bottom))] md:hidden"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] md:hidden"
         >
-          <div className="glass-dock pointer-events-auto relative mx-auto grid max-w-[380px] grid-cols-4 rounded-full border border-border/90 p-1.5">
+          <div className="glass-dock pointer-events-auto relative mx-auto grid max-w-[290px] grid-cols-4 rounded-full border border-border/90 p-1.5">
             {activeIndex >= 0 && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-1.5 left-1.5 rounded-full border border-accent/20 bg-accent-light transition-[transform,opacity] duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                className="pointer-events-none absolute inset-y-1.5 left-1.5 rounded-full border border-accent/20 bg-accent-light transition-[transform,opacity] duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform backface-hidden"
                 style={{
                   width: "calc((100% - 0.75rem) / 4)",
                   transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
@@ -297,18 +307,20 @@ export function Navbar({ isAuthenticated = false }: Props) {
                   <Link
                     href={item.href}
                     prefetch
+                    aria-label={item.label}
+                    title={item.label}
+                    aria-current={isActive ? "page" : undefined}
                     onClick={() =>
                       setPendingNav({ target: item.href, fromPath: pathname })
                     }
                     className={[
-                      "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[10px] font-medium transition-colors duration-500 ease-out",
+                      "flex h-12 items-center justify-center rounded-full transition-colors duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
                       isActive
                         ? "text-accent"
                         : "text-text-secondary hover:text-text-primary",
                     ].join(" ")}
                   >
-                    <Icon className="h-[18px] w-[18px]" />
-                    <span>{item.label}</span>
+                    <Icon className="h-5 w-5" aria-hidden="true" />
                   </Link>
                   <IOSHapticOverlay
                     className="z-20 rounded-full"

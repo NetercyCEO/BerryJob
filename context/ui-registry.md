@@ -11,8 +11,8 @@ Living document tracking built UI components and their token-driven classes. Che
 Files: `components/layout/PageLoader.tsx`, `components/layout/ExperienceProvider.tsx`, `components/layout/IOSHapticOverlay.tsx`, `lib/feedback.ts`, `lib/routes.ts`, `lib/gpuProfile.ts`, `lib/gpu.ts`, `lib/sceneReady.ts`
 - Airy porcelain-blue GPU-composited transition loader featuring the live 3D Nutella/hazelnut cocoa jar (`CocoaJar3D immediate interactive={false}`) above the `BerryJob` Cormorant Garamond wordmark, sapphire blue progress bar, percentage, **3-second minimum display duration**, hard 6.5s safety cap, and reduced-motion instant exit.
 - Plays **only** when transitioning from `/` or `/login` into an account route (`/dashboard`, `/find-jobs`, `/tracker`, `/profile`), or once per session on a direct initial load into an account route — never on `/`, `/login`, between account tabs, or during searches.
-- Mounts `<Navbar isAuthenticated />` persistently across account routes via `lib/routes.ts` so sliding nav pills glide smoothly across route changes without tearing down `BerryLogo3D`.
-- FlowGen-adapted Web Audio tactile chimes (1150 Hz low-pass sine waves, persisted `localStorage` mute toggle) gated strictly by trusted user activation (zero autoplay console warnings) + cross-platform haptics (Android `navigator.vibrate`, iOS 17.4+ `<input type="checkbox" switch>` Taptic Engine overlay).
+- Mounts `<Navbar isAuthenticated />` persistently across account routes via `lib/routes.ts` and wraps account route `{children}` in a keyed `<div key={pathname} className="animate-fg-route flex flex-1 flex-col">` sibling so sliding nav pills glide smoothly across route changes without remounting `Navbar` or tearing down `BerryLogo3D`, paired with FlowGen-style `@keyframes fgFadeIn` / `.animate-fg-fade` / `.fg-interactive` motion utilities in `app/globals.css` (reduced-motion safe).
+- FlowGen-adapted Web Audio tactile chimes (1150 Hz low-pass sine waves, persisted `localStorage` mute toggle) gated strictly by trusted user activation (zero autoplay console warnings, 50ms dedupe, synchronous iOS first-tap hardware prime) + cross-platform haptics (Android `navigator.vibrate`, iOS 17.4+ `<input type="checkbox" switch>` Taptic Engine overlay with Tailwind v4 `input[type="checkbox"][switch]` native WebKit appearance preservation).
 
 ### 3D Sculptures & Favicons (Three.js WebGPU/TSL)
 
@@ -26,16 +26,16 @@ Files: `components/3d/BerryCluster3D.tsx`, `components/3d/BerryLogo3D.tsx`, `com
 
 File: `components/layout/Logo.tsx`
 - Live spinning 3D berry cluster mark (`BerryLogo3D`, dynamic `ssr: false` with `Berry3DMarkSvg` fallback).
-- Wordmark: `font-display text-[23px] font-semibold leading-none tracking-[-0.02em] text-text-darkest` (`Berry` + italic berry `Job`), plays `triggerLogoFeedback()`.
+- Wordmark: `hidden md:inline font-display text-[23px] font-semibold leading-none tracking-[-0.02em] text-text-darkest` (`Berry` + italic berry `Job` hidden on mobile so mobile shows only the 3D berry mark, keeping `aria-label="BerryJob home"`), plays `triggerLogoFeedback()`.
 
 ### Navbar
 
 File: `components/layout/Navbar.tsx`, `components/layout/PwaInstallButton.tsx`
 - Sticky cross-browser frosted header using `.glass-nav` (`-webkit-backdrop-filter` + `backdrop-filter: saturate(160%) blur(14px)` + `color-mix()` surface + warm porcelain / matte charcoal scrollbar styling in `app/globals.css`), mounted persistently in `ExperienceProvider` on account routes.
 - Mounts `GeminiUsageBar` **below** the main `h-16` nav row **only** on `/profile` and `/find-jobs*`.
-- Desktop nav track uses slow GPU-composited gliding backdrop pills (`550ms` hover pill in `bg-accent-muted`, `600ms` active pill in `bg-accent-light`, `cubic-bezier(0.22, 1, 0.36, 1)`) measured via `ResizeObserver` + `document.fonts.ready`.
+- Desktop nav track uses slow GPU-composited gliding backdrop pills (`550ms` hover pill in `bg-accent-muted`, `600ms` active pill in `bg-accent-light`, `cubic-bezier(0.22, 1, 0.36, 1)`, `backface-hidden`) measured via `el.offsetLeft`/`offsetWidth` + `ResizeObserver` + `document.fonts.ready`.
 - Includes `PwaInstallButton` (iOS Safari Share → Add to Home Screen popover; Chrome/Edge/Android use the native install prompt without `beforeinstallprompt.preventDefault()`), `ThemeToggle` (`lib/theme.ts`, Sun/Moon light/dark switch with FlowGen-inspired matte charcoal gray dark mode), and persistent **Sound On/Off** icon button.
-- On mobile (`md:hidden`) when authenticated, renders a curved floating `.glass-dock` bottom navigation bar with a single sliding `600ms` active pill and sibling `<IOSHapticOverlay />`.
+- On mobile (`md:hidden`) when authenticated, renders a compact (`max-w-[290px]`) curved floating `.glass-dock` icon-only bottom navigation bar lifted into the thumb zone (`pb-[calc(2.5rem+env(safe-area-inset-bottom))]`, with `pb-36 md:pb-8` on all account `<main>` pages and skeletons), featuring `h-5 w-5` icons (`aria-label`/`title`/`aria-current`), a single sliding `600ms` active pill, and sibling `<IOSHapticOverlay />`.
 
 ### PWA Support
 
@@ -46,8 +46,8 @@ Files: `app/manifest.ts`, `app/icons/[size]/route.tsx`, `public/sw.js`, `next.co
 ### GeminiUsageBar
 
 File: `components/layout/GeminiUsageBar.tsx`
-- Minimal, calm quota strip shown **only** on `/find-jobs` (including `/find-jobs/[id]`) and `/profile`.
-- Displays `AI Quota`, thin `bg-accent` progress bar, percentage + count (`94% (94 / 100)`), and subtle reset countdown (`Resets in Xh Ym`). No status pills, token counts, or model jargon.
+- Minimal, responsive quota strip shown **only** on `/find-jobs` (including `/find-jobs/[id]`) and `/profile`, with a matching-height slim loading skeleton to prevent CLS.
+- Displays only the `Sparkles` icon, responsive `bg-accent` progress bar (`h-1.5 flex-1 max-w-[96px] sm:max-w-[140px]`), compact percentage + count (`XX% (rem/limit)`), and compact reset countdown (`Xh Ym` on mobile, `Resets in Xh Ym` on `sm:` desktop). Zero `"AI Quota"` label, status pills, token counts, or overflow on 320px–390px viewports.
 - Exports `notifyGeminiUsageUpdated()` to trigger instant refresh after any AI API call.
 
 ### Footer
@@ -67,7 +67,7 @@ File: `components/auth/LoginCard.tsx`
 - Full-viewport `min-h-[100svh]` auth screen (`app/(auth)/login/page.tsx` renders without navbar/footer).
 - Two-panel shell: `rounded-[24px] border border-border bg-surface shadow-card`.
 - Left panel: `landing-hero-glow`, `<Logo href="/" />`, interactive `CocoaJar3D` (`Tap the jar`), and 1-line editorial welcome (*"Your calm space for Dutch roles & internships."*).
-- Right panel: Email/password Sign in, Sign up, and Magic Link tabs powered by Supabase Email Auth + `rounded-full` berry CTA button + inline status/error banners.
+- Right panel: Email/password Sign in, Sign up, and Magic Link tabs powered by Supabase Email Auth, using clean `sr-only` labels + in-field placeholders (`Email`, `Password (6+ characters)`), `rounded-full` berry CTA button, and inline status/error banners.
 
 ### ProfileAttentionBanner
 
@@ -85,9 +85,9 @@ File: `components/profile/ResumeSection.tsx`
 ### ProfileForm
 
 File: `components/profile/ProfileForm.tsx`
-- Focused single-column layout (`max-w-3xl` in `app/profile/page.tsx`).
-- **Always visible — Your Essentials**: `Full Name`, `Location (Netherlands)`, `Current Role or Study`, `Education Track (NL)`, interactive **`Looking for an internship (Stage)`** pill toggle, `Job Titles Seeking` chips, and `Skills` chips.
-- **3 collapsible `<details>` drawers** (closed by default, showing live counts/summaries): `Work Experience`, `Education`, and `Contact & Preferences` (Email, Phone, Portfolio URL with `https://` normalization, Work Auth, Experience Level, Years Exp, Industries, Preferred Locations, Remote Preference, Salary / Stage Stipend, Cover Letter Tone).
+- Focused single-column layout (`max-w-3xl` in `app/profile/page.tsx`) with clean in-field placeholders, `sr-only` accessible labels on every field (zero visible above-field label clutter), and descriptive disabled placeholder `<option value="">` entries on all `<select>` inputs (`text-text-muted` when empty, `text-text-primary` when selected).
+- **Always visible — Your Essentials**: `Full name`, `Location (e.g. Amsterdam)`, `Current role or study`, `Education track (MBO / HBO / WO)`, interactive **`Looking for an internship (Stage)`** pill toggle, `Job titles seeking` chips, and `Skills` chips.
+- **3 collapsible `<details>` drawers** (closed by default, showing live counts/summaries only when populated): `Work Experience`, `Education`, and `Contact & Preferences` (Email, Phone, Portfolio URL with `https://` normalization, Work Auth, Experience Level, Years Exp, Industries, Preferred Cities, Remote Preference, Salary / Stage Stipend, Cover Letter Tone).
 
 ### Find Jobs Components
 
@@ -95,7 +95,8 @@ Files: `app/find-jobs/page.tsx`, `components/find-jobs/{SearchControls,JobFilter
 - Focused `max-w-5xl` container.
 - `SearchControls`: Clean 1-row search bar (`What role?` + `City (optional)` + berry pill **`Find Jobs`**), 1-tap pill toggles (**`Internship (Stage)`**, **`Accepts MBO`**), and clickable `From your CV` suggestion chips.
 - `JobFilters`: 1-tap quick-filter pills (**`All`**, **`Best Matches (70%+)`**, **`Internships`**, **`Accepts MBO`**) + right-aligned **`More filters`** toggle revealing keyword search, MBO status select, Role Type select, and Sort select.
-- `JobsTable`: Responsive dual view — tappable **mobile cards** (`md:hidden`, zero horizontal scrolling) and airy **4-column desktop table** (`hidden md:block`: `Role & Company`, `Match`, `Status`, `Found`), hiding noisy `MBO ?` badges and showing salary inline only when present.
+- `JobsTable`: Responsive dual view — tappable **mobile cards** (`md:hidden`, zero horizontal scrolling) and airy **4-column desktop table** (`hidden md:block`: `Role & Company`, `Match`, `Status`, `Found`), hiding noisy `MBO ?` badges, showing salary inline only when present, and omitting external attribution footer copy.
+- `JobsPagination`: Centered arrow-only pagination (`ChevronLeft` / `ChevronRight` `h-9 w-9 rounded-full` icon buttons + rounded page pills wrapped in `<HapticBox overlayClassName="rounded-full">` with `triggerNavFeedback()`), with no result-range counter or `Prev`/`Next` text.
 
 ### ProfilePageClient
 
@@ -121,5 +122,5 @@ Files: `components/dashboard/{StatsBar,RecentActivity,AnalyticsCharts}.tsx`
 
 File: `components/tracker/TrackerBoard.tsx`
 - Shows the **Tracker status pills & board first**, with **Quick Save** below capped at the first 3 `new` jobs in a compact 1→3 col grid (no horizontal scroll).
-- Mobile (`md:hidden`): wrapping status tab pills (`flex-wrap`, zero horizontal scroll) for `Saved`, `Applied`, `Interview`, `Offer`, `Rejected` with counts + compact cards (`line-clamp-2`, Note + Move dropdown on one row).
-- Desktop (`hidden md:block`): 5-column Kanban board with HTML5 drag-and-drop, status dropdown, and inline notes editor.
+- Mobile (`md:hidden`): wrapping status tab pills (`flex-wrap`, zero horizontal scroll) for `Saved`, `Applied`, `Interview`, `Offer`, `Rejected` with counts + compact cards (`line-clamp-2`, `Stage` badge, `<HapticBox>`-wrapped `Note`/`Notes` toggle, Cancel/Save buttons, and compact status dropdown on one row).
+- Desktop (`hidden md:block`): 5-column Kanban board with HTML5 drag-and-drop, clean status dropdown, and `<HapticBox>`-wrapped inline notes editor.

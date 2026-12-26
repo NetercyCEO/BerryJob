@@ -1,6 +1,6 @@
 export default function FindJobsLoading() {
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-5xl flex-col gap-5 px-4 pb-28 pt-5 sm:px-6 sm:pt-8 md:pb-8">
+    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-5xl flex-col gap-5 px-4 pb-36 pt-5 sm:px-6 sm:pt-8 md:pb-8">
       <div className="animate-pulse rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-6">
         <div className="h-7 w-32 rounded bg-surface-tertiary" />
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[1.35fr_1fr_auto]">

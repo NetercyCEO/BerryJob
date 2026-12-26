@@ -59,24 +59,23 @@ const DEGREE_OPTIONS = [
 const REMOTE_OPTIONS = ["Any", "Remote Only", "Hybrid", "On-site"];
 const TONE_OPTIONS = ["Professional", "Warm & Direct", "Concise", "Enthusiastic"];
 
-const inputClass =
-  "block box-border w-full min-w-0 max-w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm leading-5 text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent";
-const labelClass =
-  "text-xs font-medium uppercase tracking-wide text-text-secondary";
+const baseFieldClass =
+  "block box-border w-full min-w-0 max-w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm leading-5 placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent";
+const inputClass = `${baseFieldClass} text-text-primary`;
+const selectClass = (value: string) =>
+  `${baseFieldClass} ${value ? "text-text-primary" : "text-text-muted"}`;
 
 function TagInput({
   id,
   label,
   tags,
   placeholder,
-  helper,
   onChange,
 }: {
   id: string;
   label: string;
   tags: string[];
   placeholder: string;
-  helper?: string;
   onChange: (next: string[]) => void;
 }) {
   const [draft, setDraft] = useState("");
@@ -92,7 +91,7 @@ function TagInput({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className={labelClass}>
+      <label htmlFor={id} className="sr-only">
         {label}
       </label>
       <div className="flex gap-2">
@@ -118,7 +117,6 @@ function TagInput({
           Add
         </button>
       </div>
-      {helper && <p className="text-xs text-text-muted">{helper}</p>}
       {tags.length > 0 && (
         <div className="mt-1 flex flex-wrap gap-2">
           {tags.map((tag) => (
@@ -204,7 +202,7 @@ export function ProfileForm({ profile }: Props) {
     profile?.preferred_locations ?? [],
   );
   const [coverLetterTone, setCoverLetterTone] = useState(
-    profile?.cover_letter_tone ?? "Professional",
+    profile?.cover_letter_tone ?? "",
   );
 
   const [error, setError] = useState<string | null>(null);
@@ -280,10 +278,10 @@ export function ProfileForm({ profile }: Props) {
 
       <div className="space-y-5 p-4 sm:space-y-6 sm:p-6">
         {/* Always-Visible Essentials */}
-        <section className="space-y-5">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="fullName" className={labelClass}>
+        <section className="space-y-4">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
+            <div className="min-w-0">
+              <label htmlFor="fullName" className="sr-only">
                 Full Name
               </label>
               <input
@@ -291,13 +289,13 @@ export function ProfileForm({ profile }: Props) {
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Jan de Vries"
+                placeholder="Full name"
                 className={inputClass}
               />
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="location" className={labelClass}>
+            <div className="min-w-0">
+              <label htmlFor="location" className="sr-only">
                 Location (Netherlands)
               </label>
               <input
@@ -305,13 +303,13 @@ export function ProfileForm({ profile }: Props) {
                 type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                placeholder="Amsterdam, Netherlands"
+                placeholder="Location (e.g. Amsterdam)"
                 className={inputClass}
               />
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="currentTitle" className={labelClass}>
+            <div className="min-w-0">
+              <label htmlFor="currentTitle" className="sr-only">
                 Current Role or Study
               </label>
               <input
@@ -319,13 +317,13 @@ export function ProfileForm({ profile }: Props) {
                 type="text"
                 value={currentTitle}
                 onChange={(e) => setCurrentTitle(e.target.value)}
-                placeholder="Marketing Student"
+                placeholder="Current role or study"
                 className={inputClass}
               />
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="educationTrack" className={labelClass}>
+            <div className="min-w-0">
+              <label htmlFor="educationTrack" className="sr-only">
                 Education Track (NL)
               </label>
               <select
@@ -334,11 +332,17 @@ export function ProfileForm({ profile }: Props) {
                 onChange={(e) =>
                   setEducationTrack(e.target.value as EducationTrack | "")
                 }
-                className={inputClass}
+                className={selectClass(educationTrack)}
               >
-                <option value="">Select track...</option>
+                <option value="" disabled>
+                  Education track (MBO / HBO / WO)
+                </option>
                 {EDUCATION_TRACKS.map((opt) => (
-                  <option key={opt} value={opt}>
+                  <option
+                    key={opt}
+                    value={opt}
+                    className="text-text-primary"
+                  >
                     {opt}
                   </option>
                 ))}
@@ -371,20 +375,19 @@ export function ProfileForm({ profile }: Props) {
             </button>
           </HapticBox>
 
-          <div className="grid grid-cols-1 gap-4">
+          <div className="grid grid-cols-1 gap-3.5 sm:gap-4">
             <TagInput
               id="jobTitlesSeeking"
               label="Job Titles Seeking"
               tags={jobTitlesSeeking}
-              placeholder="e.g. Marketing Stage, Frontend Developer"
-              helper="Shown as quick suggestions on Find Jobs."
+              placeholder="Job titles seeking (e.g. Marketing Stage)"
               onChange={setJobTitlesSeeking}
             />
             <TagInput
               id="skills"
               label="Skills"
               tags={skills}
-              placeholder="Add a skill (e.g. Social Media, TypeScript)"
+              placeholder="Skills (e.g. TypeScript)"
               onChange={setSkills}
             />
           </div>
@@ -397,19 +400,19 @@ export function ProfileForm({ profile }: Props) {
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary [&::-webkit-details-marker]:hidden">
               <span>Work Experience</span>
               <span className="flex items-center gap-2 text-xs font-normal text-text-muted">
-                {filledRolesCount > 0
-                  ? `${filledRolesCount} ${filledRolesCount === 1 ? "role" : "roles"}`
-                  : "Optional"}
+                {filledRolesCount > 0 && (
+                  <span>
+                    {filledRolesCount}{" "}
+                    {filledRolesCount === 1 ? "role" : "roles"}
+                  </span>
+                )}
                 <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
               </span>
             </summary>
 
             <div className="space-y-4 border-t border-border bg-surface p-3 sm:p-4">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-xs text-text-muted">
-                  Add up to 3 recent roles or internships.
-                </p>
-                {workEntries.length < 3 && (
+              {workEntries.length < 3 && (
+                <div className="flex justify-end">
                   <button
                     type="button"
                     onClick={() =>
@@ -420,13 +423,13 @@ export function ProfileForm({ profile }: Props) {
                     <Plus className="h-3.5 w-3.5" />
                     Add Role
                   </button>
-                )}
-              </div>
+                </div>
+              )}
 
               {workEntries.map((entry, idx) => (
                 <div
                   key={idx}
-                  className="space-y-4 rounded-xl border border-border/80 bg-surface-secondary/70 p-3 sm:p-4"
+                  className="space-y-3.5 rounded-xl border border-border/80 bg-surface-secondary/70 p-3 sm:p-4"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
@@ -448,54 +451,72 @@ export function ProfileForm({ profile }: Props) {
                     )}
                   </div>
 
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="flex flex-col gap-1.5">
-                      <label className={labelClass}>Company Name</label>
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
+                    <div className="min-w-0">
+                      <label htmlFor={`work-${idx}-company`} className="sr-only">
+                        Company
+                      </label>
                       <input
+                        id={`work-${idx}-company`}
                         type="text"
                         value={entry.company}
                         onChange={(e) =>
                           updateWorkEntry(idx, { company: e.target.value })
                         }
-                        placeholder="Coolblue"
+                        placeholder="Company"
                         className={inputClass}
                       />
                     </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label className={labelClass}>Job Title</label>
+                    <div className="min-w-0">
+                      <label htmlFor={`work-${idx}-title`} className="sr-only">
+                        Job Title
+                      </label>
                       <input
+                        id={`work-${idx}-title`}
                         type="text"
                         value={entry.title}
                         onChange={(e) =>
                           updateWorkEntry(idx, { title: e.target.value })
                         }
-                        placeholder="IT Support Intern"
+                        placeholder="Job title"
                         className={inputClass}
                       />
                     </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label className={labelClass}>Start Date</label>
+                    <div className="min-w-0">
+                      <label htmlFor={`work-${idx}-start`} className="sr-only">
+                        Start Date
+                      </label>
                       <input
+                        id={`work-${idx}-start`}
                         type="text"
                         value={entry.start_date}
                         onChange={(e) =>
                           updateWorkEntry(idx, { start_date: e.target.value })
                         }
-                        placeholder="Sep 2024"
+                        placeholder="Start (e.g. Sep 2024)"
                         className={inputClass}
                       />
                     </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label className={labelClass}>End Date</label>
+                    <div className="min-w-0">
+                      <label htmlFor={`work-${idx}-end`} className="sr-only">
+                        End Date
+                      </label>
                       <input
+                        id={`work-${idx}-end`}
                         type="text"
                         disabled={entry.is_current}
                         value={entry.is_current ? "" : entry.end_date}
                         onChange={(e) =>
                           updateWorkEntry(idx, { end_date: e.target.value })
                         }
-                        placeholder={entry.is_current ? "Present" : "Jun 2025"}
-                        className={`${inputClass} ${entry.is_current ? "bg-surface-tertiary text-text-muted" : ""}`}
+                        placeholder={
+                          entry.is_current ? "Present" : "End (e.g. Jun 2025)"
+                        }
+                        className={`${
+                          entry.is_current
+                            ? `${baseFieldClass} bg-surface-tertiary text-text-muted`
+                            : inputClass
+                        }`}
                       />
                     </div>
                   </div>
@@ -512,9 +533,15 @@ export function ProfileForm({ profile }: Props) {
                     Currently working here
                   </label>
 
-                  <div className="flex flex-col gap-1.5">
-                    <label className={labelClass}>Key Responsibilities</label>
+                  <div className="min-w-0">
+                    <label
+                      htmlFor={`work-${idx}-responsibilities`}
+                      className="sr-only"
+                    >
+                      Key Responsibilities
+                    </label>
                     <textarea
+                      id={`work-${idx}-responsibilities`}
                       rows={3}
                       value={entry.responsibilities}
                       onChange={(e) =>
@@ -522,7 +549,7 @@ export function ProfileForm({ profile }: Props) {
                           responsibilities: e.target.value,
                         })
                       }
-                      placeholder="Summarize your tasks, projects, and results..."
+                      placeholder="Key responsibilities..."
                       className={`${inputClass} min-h-[104px] resize-none`}
                     />
                   </div>
@@ -536,34 +563,40 @@ export function ProfileForm({ profile }: Props) {
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary [&::-webkit-details-marker]:hidden">
               <span>Education</span>
               <span className="flex max-w-[55%] items-center gap-2 text-xs font-normal text-text-muted">
-                <span className="truncate">
-                  {educationSummary || "Optional"}
-                </span>
+                {educationSummary && (
+                  <span className="truncate">{educationSummary}</span>
+                )}
                 <ChevronDown className="h-4 w-4 flex-shrink-0 transition-transform group-open:rotate-180" />
               </span>
             </summary>
 
-            <div className="grid grid-cols-1 gap-4 border-t border-border bg-surface p-3 sm:grid-cols-2 sm:p-4">
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="degree" className={labelClass}>
+            <div className="grid grid-cols-1 gap-3.5 border-t border-border bg-surface p-3 sm:grid-cols-2 sm:gap-4 sm:p-4">
+              <div className="min-w-0">
+                <label htmlFor="degree" className="sr-only">
                   Highest Degree
                 </label>
                 <select
                   id="degree"
                   value={degree}
                   onChange={(e) => setDegree(e.target.value)}
-                  className={inputClass}
+                  className={selectClass(degree)}
                 >
-                  <option value="">Select degree...</option>
+                  <option value="" disabled>
+                    Highest degree
+                  </option>
                   {DEGREE_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt}>
+                    <option
+                      key={opt}
+                      value={opt}
+                      className="text-text-primary"
+                    >
                       {opt}
                     </option>
                   ))}
                 </select>
               </div>
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="fieldOfStudy" className={labelClass}>
+              <div className="min-w-0">
+                <label htmlFor="fieldOfStudy" className="sr-only">
                   Field of Study
                 </label>
                 <input
@@ -571,25 +604,25 @@ export function ProfileForm({ profile }: Props) {
                   type="text"
                   value={fieldOfStudy}
                   onChange={(e) => setFieldOfStudy(e.target.value)}
-                  placeholder="Software Development"
+                  placeholder="Field of study"
                   className={inputClass}
                 />
               </div>
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="institution" className={labelClass}>
-                  Institution Name
+              <div className="min-w-0">
+                <label htmlFor="institution" className="sr-only">
+                  School or University
                 </label>
                 <input
                   id="institution"
                   type="text"
                   value={institution}
                   onChange={(e) => setInstitution(e.target.value)}
-                  placeholder="ROC van Amsterdam"
+                  placeholder="School or university"
                   className={inputClass}
                 />
               </div>
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="graduationYear" className={labelClass}>
+              <div className="min-w-0">
+                <label htmlFor="graduationYear" className="sr-only">
                   Graduation Year
                 </label>
                 <input
@@ -597,7 +630,7 @@ export function ProfileForm({ profile }: Props) {
                   type="text"
                   value={graduationYear}
                   onChange={(e) => setGraduationYear(e.target.value)}
-                  placeholder="2027"
+                  placeholder="Graduation year"
                   className={inputClass}
                 />
               </div>
@@ -608,29 +641,27 @@ export function ProfileForm({ profile }: Props) {
           <details className="group">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary [&::-webkit-details-marker]:hidden">
               <span>Contact &amp; Preferences</span>
-              <span className="flex items-center gap-2 text-xs font-normal text-text-muted">
-                Phone, link, salary &amp; tone
-                <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
-              </span>
+              <ChevronDown className="h-4 w-4 text-text-muted transition-transform group-open:rotate-180" />
             </summary>
 
             <div className="space-y-4 border-t border-border bg-surface p-3 sm:p-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="email" className={labelClass}>
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
+                <div className="min-w-0">
+                  <label htmlFor="email" className="sr-only">
                     Email
                   </label>
                   <input
                     id="email"
                     type="email"
                     value={profile?.email ?? ""}
+                    placeholder="Email"
                     disabled
-                    className={`${inputClass} bg-surface-secondary text-text-muted`}
+                    className={`${baseFieldClass} bg-surface-secondary text-text-muted`}
                   />
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="phone" className={labelClass}>
+                <div className="min-w-0">
+                  <label htmlFor="phone" className="sr-only">
                     Phone Number
                   </label>
                   <input
@@ -638,14 +669,14 @@ export function ProfileForm({ profile }: Props) {
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+31 6 1234 5678"
+                    placeholder="Phone (+31 6 ...)"
                     className={inputClass}
                   />
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="portfolioUrl" className={labelClass}>
-                    Portfolio / Website URL
+                <div className="min-w-0">
+                  <label htmlFor="portfolioUrl" className="sr-only">
+                    Portfolio or Website URL
                   </label>
                   <input
                     id="portfolioUrl"
@@ -659,51 +690,63 @@ export function ProfileForm({ profile }: Props) {
                         setPortfolioUrl(`https://${trimmed}`);
                       }
                     }}
-                    placeholder="github.com/username or https://your-site.com"
+                    placeholder="Portfolio or website URL"
                     className={inputClass}
                   />
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="workAuth" className={labelClass}>
+                <div className="min-w-0">
+                  <label htmlFor="workAuth" className="sr-only">
                     Work Authorization (NL / EU)
                   </label>
                   <select
                     id="workAuth"
                     value={workAuth}
                     onChange={(e) => setWorkAuth(e.target.value)}
-                    className={inputClass}
+                    className={selectClass(workAuth)}
                   >
-                    <option value="">Select authorization...</option>
+                    <option value="" disabled>
+                      Work authorization (NL / EU)
+                    </option>
                     {WORK_AUTH_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
+                      <option
+                        key={opt}
+                        value={opt}
+                        className="text-text-primary"
+                      >
                         {opt}
                       </option>
                     ))}
                   </select>
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="experienceLevel" className={labelClass}>
+                <div className="min-w-0">
+                  <label htmlFor="experienceLevel" className="sr-only">
                     Experience Level
                   </label>
                   <select
                     id="experienceLevel"
                     value={experienceLevel}
                     onChange={(e) => setExperienceLevel(e.target.value)}
-                    className={inputClass}
+                    className={selectClass(experienceLevel)}
                   >
-                    <option value="">Select level...</option>
+                    <option value="" disabled>
+                      Experience level
+                    </option>
                     {EXPERIENCE_LEVELS.map((opt) => (
-                      <option key={opt} value={opt}>
+                      <option
+                        key={opt}
+                        value={opt}
+                        className="text-text-primary"
+                      >
                         {opt}
                       </option>
                     ))}
                   </select>
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="yearsExperience" className={labelClass}>
+                <div className="min-w-0">
+                  <label htmlFor="yearsExperience" className="sr-only">
                     Years of Experience
                   </label>
                   <input
@@ -713,75 +756,88 @@ export function ProfileForm({ profile }: Props) {
                     max={60}
                     value={yearsExperience}
                     onChange={(e) => setYearsExperience(e.target.value)}
-                    placeholder="0"
+                    placeholder="Years of experience"
                     className={inputClass}
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
                 <TagInput
                   id="industries"
                   label="Industries"
                   tags={industries}
-                  placeholder="e.g. Logistics, Tech"
+                  placeholder="Industries (e.g. Tech)"
                   onChange={setIndustries}
                 />
                 <TagInput
                   id="preferredLocations"
-                  label="Preferred Locations (NL)"
+                  label="Preferred Cities (NL)"
                   tags={preferredLocations}
-                  placeholder="e.g. Amsterdam, Utrecht"
+                  placeholder="Preferred cities (e.g. Amsterdam)"
                   onChange={setPreferredLocations}
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="remotePreference" className={labelClass}>
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-4">
+                <div className="min-w-0">
+                  <label htmlFor="remotePreference" className="sr-only">
                     Remote Preference
                   </label>
                   <select
                     id="remotePreference"
                     value={remotePreference}
                     onChange={(e) => setRemotePreference(e.target.value)}
-                    className={inputClass}
+                    className={selectClass(remotePreference)}
                   >
-                    <option value="">Select preference...</option>
+                    <option value="" disabled>
+                      Remote preference
+                    </option>
                     {REMOTE_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
+                      <option
+                        key={opt}
+                        value={opt}
+                        className="text-text-primary"
+                      >
                         {opt}
                       </option>
                     ))}
                   </select>
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="salaryExpectation" className={labelClass}>
-                    Salary / Stage Stipend
+                <div className="min-w-0">
+                  <label htmlFor="salaryExpectation" className="sr-only">
+                    Salary or Stage Stipend
                   </label>
                   <input
                     id="salaryExpectation"
                     type="text"
                     value={salaryExpectation}
                     onChange={(e) => setSalaryExpectation(e.target.value)}
-                    placeholder="€500/mo stage"
+                    placeholder="Salary / stage stipend (€500/mo)"
                     className={inputClass}
                   />
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="coverLetterTone" className={labelClass}>
+                <div className="min-w-0">
+                  <label htmlFor="coverLetterTone" className="sr-only">
                     Cover Letter Tone
                   </label>
                   <select
                     id="coverLetterTone"
                     value={coverLetterTone}
                     onChange={(e) => setCoverLetterTone(e.target.value)}
-                    className={inputClass}
+                    className={selectClass(coverLetterTone)}
                   >
+                    <option value="" disabled>
+                      Cover letter tone
+                    </option>
                     {TONE_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
+                      <option
+                        key={opt}
+                        value={opt}
+                        className="text-text-primary"
+                      >
                         {opt}
                       </option>
                     ))}

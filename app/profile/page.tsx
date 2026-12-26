@@ -34,7 +34,7 @@ export default async function ProfilePage() {
   });
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-3xl flex-col gap-5 px-4 pb-28 pt-5 sm:px-6 sm:pt-8 md:pb-8">
+    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-3xl flex-col gap-5 px-4 pb-36 pt-5 sm:px-6 sm:pt-8 md:pb-8">
       <ProfileAttentionBanner
         completionPercent={completionPercent}
         missingFields={missingFields}
