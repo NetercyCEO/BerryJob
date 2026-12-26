@@ -23,7 +23,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f6f9fd",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf6f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#212121" },
+  ],
 };
 
 export const metadata: Metadata = {
@@ -80,6 +83,8 @@ export const metadata: Metadata = {
   },
 };
 
+const themeInitScript = `(function(){try{var t=localStorage.getItem("berryjob_theme");var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(d){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark";}else{document.documentElement.classList.remove("dark");document.documentElement.style.colorScheme="light";}}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -88,8 +93,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${cormorantGaramond.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="flex min-h-full flex-col bg-background text-text-primary">
         <ExperienceProvider>{children}</ExperienceProvider>
       </body>

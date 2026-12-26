@@ -31,10 +31,10 @@ File: `components/layout/Logo.tsx`
 ### Navbar
 
 File: `components/layout/Navbar.tsx`, `components/layout/PwaInstallButton.tsx`
-- Sticky cross-browser frosted header using `.glass-nav` (`-webkit-backdrop-filter` + `backdrop-filter: saturate(160%) blur(14px)` + `color-mix()` surface + airy porcelain-blue scrollbar styling in `app/globals.css`), mounted persistently in `ExperienceProvider` on account routes.
+- Sticky cross-browser frosted header using `.glass-nav` (`-webkit-backdrop-filter` + `backdrop-filter: saturate(160%) blur(14px)` + `color-mix()` surface + warm porcelain / matte charcoal scrollbar styling in `app/globals.css`), mounted persistently in `ExperienceProvider` on account routes.
 - Mounts `GeminiUsageBar` **below** the main `h-16` nav row **only** on `/profile` and `/find-jobs*`.
 - Desktop nav track uses slow GPU-composited gliding backdrop pills (`550ms` hover pill in `bg-accent-muted`, `600ms` active pill in `bg-accent-light`, `cubic-bezier(0.22, 1, 0.36, 1)`) measured via `ResizeObserver` + `document.fonts.ready`.
-- Includes `PwaInstallButton` (iOS Safari Share → Add to Home Screen popover; Chrome/Edge/Android use the native install prompt without `beforeinstallprompt.preventDefault()`) and persistent **Sound On/Off** icon button.
+- Includes `PwaInstallButton` (iOS Safari Share → Add to Home Screen popover; Chrome/Edge/Android use the native install prompt without `beforeinstallprompt.preventDefault()`), `ThemeToggle` (`lib/theme.ts`, Sun/Moon light/dark switch with FlowGen-inspired matte charcoal gray dark mode), and persistent **Sound On/Off** icon button.
 - On mobile (`md:hidden`) when authenticated, renders a curved floating `.glass-dock` bottom navigation bar with a single sliding `600ms` active pill and sibling `<IOSHapticOverlay />`.
 
 ### PWA Support

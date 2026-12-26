@@ -1,6 +1,6 @@
 # UI Tokens
 
-Design tokens for BerryJob (clean light SaaS with serene blue accents, keeping the red berry brand mark). All colors, typography, spacing, and radii are defined in `app/globals.css` using Tailwind CSS v4 `@theme`. Never hardcode hex values or raw Tailwind color classes (`bg-purple-500`, `text-gray-600`) in components.
+Design tokens for BerryJob (warm porcelain-cream light mode + FlowGen-inspired matte charcoal gray dark mode, both paired with velvet berry accents). All colors, typography, spacing, and radii are defined in `app/globals.css` using Tailwind CSS v4 `@theme` and `html.dark` overrides. Never hardcode hex values or raw Tailwind color classes (`bg-purple-500`, `text-gray-600`) in components.
 
 ---
 
@@ -12,35 +12,35 @@ Design tokens for BerryJob (clean light SaaS with serene blue accents, keeping t
   --font-sans: var(--font-sans), "Plus Jakarta Sans", system-ui, sans-serif;
   --font-display: var(--font-display), "Cormorant Garamond", Georgia, serif;
 
-  /* Page and surface backgrounds — airy porcelain blue */
-  --color-background: #f6f9fd;
+  /* Page and surface backgrounds — warm porcelain cream */
+  --color-background: #faf6f3;
   --color-surface: #ffffff;
-  --color-surface-secondary: #f9fbfe;
-  --color-surface-tertiary: #edf3fb;
-  --color-surface-muted: #f1f5fb;
+  --color-surface-secondary: #fdf9f7;
+  --color-surface-tertiary: #f4ece8;
+  --color-surface-muted: #f7efe9;
 
   /* Borders */
-  --color-border: #dde6f2;
-  --color-border-light: #e8eef7;
-  --color-border-muted: #ced9ea;
+  --color-border: #ebe0da;
+  --color-border-light: #f1e8e3;
+  --color-border-muted: #dfd2cb;
 
-  /* Text — cool slate ink */
-  --color-text-primary: #141c2b;
-  --color-text-secondary: #53627a;
-  --color-text-muted: #7e8da6;
-  --color-text-dark: #25324a;
-  --color-text-darker: #1c2638;
-  --color-text-darkest: #0f172a;
-  --color-text-black: #0b1120;
-  --color-text-slate: #1e293b;
-  --color-text-slate-medium: #53627a;
-  --color-chart-axis: #7e8da6;
+  /* Text — warm espresso cocoa */
+  --color-text-primary: #1f1716;
+  --color-text-secondary: #6d5f5b;
+  --color-text-muted: #998a85;
+  --color-text-dark: #3b2f2c;
+  --color-text-darker: #2d2320;
+  --color-text-darkest: #1a1211;
+  --color-text-black: #140e0d;
+  --color-text-slate: #261c1a;
+  --color-text-slate-medium: #6d5f5b;
+  --color-chart-axis: #998a85;
 
-  /* Primary accent — serene sapphire blue */
-  --color-accent: #2f66d0;
-  --color-accent-dark: #1e4ca8;
-  --color-accent-light: #e0ecff;
-  --color-accent-muted: #f0f6ff;
+  /* Primary accent — velvet berry */
+  --color-accent: #b8295e;
+  --color-accent-dark: #8c1b46;
+  --color-accent-light: #fbe7ef;
+  --color-accent-muted: #fdf3f7;
   --color-accent-foreground: #ffffff;
 
   /* Success — green */

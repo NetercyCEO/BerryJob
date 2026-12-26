@@ -39,8 +39,8 @@ function createBerryShadowMaterial() {
     toneMapped: false,
   });
 
-  const shadowTint = linearVec(0.14, 0.2, 0.34);
-  const blushTint = linearVec(0.36, 0.62, 0.96);
+  const shadowTint = linearVec(0.32, 0.14, 0.22);
+  const blushTint = linearVec(0.84, 0.36, 0.56);
 
   const evalFloor = Fn(() => {
     const p = uv().mul(2.0).sub(1.0);
@@ -94,7 +94,7 @@ function BerryClusterFallback() {
       className="h-full w-full max-w-[260px]"
       aria-hidden="true"
     >
-      <ellipse cx="120" cy="176" rx="58" ry="9" fill="#ced9ea" />
+      <ellipse cx="120" cy="176" rx="58" ry="9" fill="#dfd2cb" />
       <path d="M120 56 C100 32, 72 36, 70 60 C90 66, 112 66, 120 56Z" fill="#4f8564" />
       <path d="M120 56 C140 32, 168 36, 170 60 C150 66, 128 66, 120 56Z" fill="#5e9874" />
       <circle cx="96" cy="94" r="21" fill="#c42b62" />
@@ -180,10 +180,10 @@ export function BerryCluster3D({
         camera.position.set(0, 0.55, 5.4);
         camera.lookAt(0, 0.08, 0);
 
-        const hemi = new THREE.HemisphereLight("#f4f8ff", "#cbd5e1", 1.75);
+        const hemi = new THREE.HemisphereLight("#fff7f2", "#d8c4be", 1.75);
         const key = new THREE.DirectionalLight("#fff2e8", 2.4);
         key.position.set(3.2, 4.4, 3.8);
-        const rim = new THREE.DirectionalLight("#bfdbfe", 1.6);
+        const rim = new THREE.DirectionalLight("#f9c6dc", 1.6);
         rim.position.set(-3.4, 1.8, -2.5);
         scene.add(hemi, key, rim);
 
@@ -307,7 +307,7 @@ export function BerryCluster3D({
           profile.tier === "high" ? 28 : profile.tier === "medium" ? 18 : 10;
         const moteGeo = new THREE.SphereGeometry(0.036, 10, 8);
         const moteMat = new THREE.MeshBasicNodeMaterial({
-          color: new THREE.Color("#93c5fd"),
+          color: new THREE.Color("#f3a7c2"),
           transparent: true,
           opacity: 0.72,
         });

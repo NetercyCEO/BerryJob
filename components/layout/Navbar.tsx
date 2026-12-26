@@ -24,6 +24,7 @@ import { GeminiUsageBar } from "@/components/layout/GeminiUsageBar";
 import { HapticBox, IOSHapticOverlay } from "@/components/layout/IOSHapticOverlay";
 import { Logo } from "@/components/layout/Logo";
 import { PwaInstallButton } from "@/components/layout/PwaInstallButton";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import {
   isSoundEnabled,
   setSoundEnabled,
@@ -211,6 +212,7 @@ export function Navbar({ isAuthenticated = false }: Props) {
 
           <div className="flex items-center gap-1.5 sm:gap-2">
             <PwaInstallButton />
+            <ThemeToggle />
 
             <HapticBox overlayClassName="rounded-full" onTap={toggleSound}>
               <button

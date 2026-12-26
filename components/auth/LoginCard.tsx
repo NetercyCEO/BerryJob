@@ -7,6 +7,7 @@ import { CheckCircle2, Loader2, Lock, Mail } from "lucide-react";
 
 import { HapticBox, IOSHapticOverlay } from "@/components/layout/IOSHapticOverlay";
 import { Logo } from "@/components/layout/Logo";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { triggerNavFeedback } from "@/lib/feedback";
 import { createClient } from "@/lib/supabase/client";
 
@@ -143,8 +144,9 @@ export function LoginCard({ error, next }: Props) {
     <section className="mx-auto flex min-h-[100svh] max-w-5xl items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
       <div className="grid w-full overflow-hidden rounded-[24px] border border-border bg-surface shadow-card lg:grid-cols-[1.05fr_0.95fr]">
         <div className="landing-hero-glow flex flex-col items-center justify-between gap-4 border-b border-border p-6 text-center sm:p-10 lg:border-b-0 lg:border-r">
-          <div className="flex w-full items-center justify-start">
+          <div className="flex w-full items-center justify-between gap-2">
             <Logo href="/" />
+            <ThemeToggle className="bg-surface/80 backdrop-blur-sm" />
           </div>
 
           <div className="my-2 w-full">

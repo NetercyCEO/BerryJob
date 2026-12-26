@@ -47,3 +47,4 @@ Update this file after every completed feature.
 - [x] 17 Application Tracker Real Data (`actions/jobs.ts` drag-and-drop + status dropdown + notes)
 - [x] 18 Blue theme palette (red berry mark preserved), persistent gliding navbar pills, slow hover/tab transitions, AudioContext user-activation gating, and native Chrome PWA install banner fix
 - [x] 19 Lifted mobile bottom dock, optimistic nav glide, route `loading.tsx` skeletons, cached `getClaims()` auth, reordered TrackerBoard (status pills first + wrapping, Quick Save below showing first 3), and compact mobile cards
+- [x] 20 Restored velvet berry palette + added FlowGen-inspired matte charcoal gray dark mode (`html.dark` tokens, `lib/theme.ts`, `ThemeToggle` on Hero/Login/Navbar, zero-FOUC inline init script)

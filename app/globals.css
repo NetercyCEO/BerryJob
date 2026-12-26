@@ -5,35 +5,35 @@
   --font-sans: var(--font-sans), "Plus Jakarta Sans", system-ui, sans-serif;
   --font-display: var(--font-display), "Cormorant Garamond", Georgia, serif;
 
-  /* Page and surface backgrounds — airy porcelain blue */
-  --color-background: #f6f9fd;
+  /* Page and surface backgrounds — warm porcelain cream */
+  --color-background: #faf6f3;
   --color-surface: #ffffff;
-  --color-surface-secondary: #f9fbfe;
-  --color-surface-tertiary: #edf3fb;
-  --color-surface-muted: #f1f5fb;
+  --color-surface-secondary: #fdf9f7;
+  --color-surface-tertiary: #f4ece8;
+  --color-surface-muted: #f7efe9;
 
   /* Borders */
-  --color-border: #dde6f2;
-  --color-border-light: #e8eef7;
-  --color-border-muted: #ced9ea;
+  --color-border: #ebe0da;
+  --color-border-light: #f1e8e3;
+  --color-border-muted: #dfd2cb;
 
-  /* Text — cool slate ink */
-  --color-text-primary: #141c2b;
-  --color-text-secondary: #53627a;
-  --color-text-muted: #7e8da6;
-  --color-text-dark: #25324a;
-  --color-text-darker: #1c2638;
-  --color-text-darkest: #0f172a;
-  --color-text-black: #0b1120;
-  --color-text-slate: #1e293b;
-  --color-text-slate-medium: #53627a;
-  --color-chart-axis: #7e8da6;
+  /* Text — warm espresso cocoa */
+  --color-text-primary: #1f1716;
+  --color-text-secondary: #6d5f5b;
+  --color-text-muted: #998a85;
+  --color-text-dark: #3b2f2c;
+  --color-text-darker: #2d2320;
+  --color-text-darkest: #1a1211;
+  --color-text-black: #140e0d;
+  --color-text-slate: #261c1a;
+  --color-text-slate-medium: #6d5f5b;
+  --color-chart-axis: #998a85;
 
-  /* Primary accent — serene sapphire blue */
-  --color-accent: #2f66d0;
-  --color-accent-dark: #1e4ca8;
-  --color-accent-light: #e0ecff;
-  --color-accent-muted: #f0f6ff;
+  /* Primary accent — velvet berry */
+  --color-accent: #b8295e;
+  --color-accent-dark: #8c1b46;
+  --color-accent-light: #fbe7ef;
+  --color-accent-muted: #fdf3f7;
   --color-accent-foreground: #ffffff;
 
   /* Success — sage green */
@@ -63,8 +63,8 @@
   --color-error-foreground: #ffffff;
 
   /* Dark overlays */
-  --color-overlay: #0f172a;
-  --color-overlay-dark: #0b1120;
+  --color-overlay: #1a1211;
+  --color-overlay-dark: #140e0d;
 
   /* Border radius */
   --radius-sm: 4px;
@@ -73,9 +73,66 @@
   --radius-xl: 16px;
   --radius-full: 9999px;
 
-  /* Shadows — soft cool elevation */
-  --shadow-card: 0px 1px 3px rgba(15, 23, 42, 0.05),
-    0px 4px 16px -6px rgba(15, 23, 42, 0.06);
+  /* Shadows — soft warm elevation */
+  --shadow-card: 0px 1px 3px rgba(31, 23, 22, 0.05),
+    0px 4px 16px -6px rgba(31, 23, 22, 0.06);
+}
+
+/* FlowGen-inspired matte charcoal dark mode with luminous berry accents */
+html.dark {
+  color-scheme: dark;
+
+  --color-background: #212121;
+  --color-surface: #2a2a2a;
+  --color-surface-secondary: #252525;
+  --color-surface-tertiary: #303030;
+  --color-surface-muted: #181818;
+
+  --color-border: #383838;
+  --color-border-light: #303030;
+  --color-border-muted: #454545;
+
+  --color-text-primary: #ececec;
+  --color-text-secondary: #a3a3a3;
+  --color-text-muted: #7a7a7a;
+  --color-text-dark: #d4d4d4;
+  --color-text-darker: #e5e5e5;
+  --color-text-darkest: #f5f5f5;
+  --color-text-black: #ffffff;
+  --color-text-slate: #e5e5e5;
+  --color-text-slate-medium: #a3a3a3;
+  --color-chart-axis: #8e8e8e;
+
+  --color-accent: #e0457b;
+  --color-accent-dark: #b8295e;
+  --color-accent-light: #3c222d;
+  --color-accent-muted: #2f2027;
+  --color-accent-foreground: #ffffff;
+
+  --color-success: #34d399;
+  --color-success-alt: #10b981;
+  --color-success-dark: #6ee7b7;
+  --color-success-darker: #6ee7b7;
+  --color-success-light: #1e3a2f;
+  --color-success-lightest: #1a2f27;
+  --color-success-foreground: #6ee7b7;
+
+  --color-info: #60a5fa;
+  --color-info-dark: #93c5fd;
+  --color-info-medium: #60a5fa;
+  --color-info-light: #1e3148;
+  --color-info-lightest: #1b2838;
+  --color-info-foreground: #93c5fd;
+  --color-info-muted: #7c8da6;
+
+  --color-warning: #fb923c;
+  --color-error: #f87171;
+
+  --color-overlay: #0a0a0a;
+  --color-overlay-dark: #000000;
+
+  --shadow-card: 0px 1px 3px rgba(0, 0, 0, 0.32),
+    0px 8px 24px -8px rgba(0, 0, 0, 0.45);
 }
 
 @layer base {
@@ -206,8 +263,13 @@
 }
 
 .shadow-card {
-  box-shadow: 0px 1px 3px rgba(15, 23, 42, 0.05),
-    0px 4px 16px -6px rgba(15, 23, 42, 0.06);
+  box-shadow: 0px 1px 3px rgba(31, 23, 22, 0.05),
+    0px 4px 16px -6px rgba(31, 23, 22, 0.06);
+}
+
+html.dark .shadow-card {
+  box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.32),
+    0px 8px 24px -8px rgba(0, 0, 0, 0.45);
 }
 
 /* Cross-browser frosted glass header/bottom nav (Chrome, Safari, Firefox) */
@@ -216,7 +278,13 @@
   -webkit-backdrop-filter: saturate(160%) blur(14px);
   backdrop-filter: saturate(160%) blur(14px);
   box-shadow: 0 1px 0 var(--color-border),
-    0 8px 24px -18px rgba(15, 23, 42, 0.14);
+    0 8px 24px -18px rgba(31, 23, 22, 0.14);
+}
+
+html.dark .glass-nav {
+  background-color: color-mix(in srgb, var(--color-surface-muted) 86%, transparent);
+  box-shadow: 0 1px 0 var(--color-border),
+    0 12px 28px -18px rgba(0, 0, 0, 0.65);
 }
 
 /* Floating curved pill dock for mobile bottom navigation */
@@ -224,9 +292,16 @@
   background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
   -webkit-backdrop-filter: saturate(180%) blur(18px);
   backdrop-filter: saturate(180%) blur(18px);
-  box-shadow: 0 12px 32px -10px rgba(15, 23, 42, 0.16),
-    0 2px 8px -2px rgba(15, 23, 42, 0.06),
+  box-shadow: 0 12px 32px -10px rgba(31, 23, 22, 0.16),
+    0 2px 8px -2px rgba(31, 23, 22, 0.06),
     inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+html.dark .glass-dock {
+  background-color: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.62),
+    0 2px 10px -2px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 .landing-panel {
@@ -248,6 +323,25 @@
     radial-gradient(
       ellipse 52% 48% at 85% 75%,
       color-mix(in srgb, var(--color-accent-muted) 88%, transparent),
+      transparent 75%
+    ),
+    var(--color-background);
+}
+
+html.dark .landing-hero-glow {
+  background: radial-gradient(
+      ellipse 65% 55% at 50% 18%,
+      color-mix(in srgb, var(--color-accent) 18%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 52% 48% at 15% 78%,
+      color-mix(in srgb, var(--color-surface-tertiary) 65%, transparent),
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 52% 48% at 85% 75%,
+      color-mix(in srgb, var(--color-accent-light) 35%, transparent),
       transparent 75%
     ),
     var(--color-background);
@@ -285,6 +379,12 @@
     box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+html.dark .landing-button-primary {
+  background: linear-gradient(180deg, #c82e66 0%, #981e4b 100%);
+  box-shadow: 0 8px 24px -8px rgba(200, 46, 102, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
 .landing-button-primary:hover {
   transform: translateY(-1px);
   filter: brightness(1.06);
@@ -304,10 +404,14 @@
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--color-text-primary);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 2px rgba(31, 23, 22, 0.04);
   transition: border-color 450ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 450ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.dark .landing-button-secondary {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 .landing-button-secondary:hover {
@@ -317,13 +421,23 @@
 }
 
 .landing-browser-shadow {
-  box-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.14),
-    0 2px 8px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 24px 60px -20px rgba(31, 23, 22, 0.14),
+    0 2px 8px rgba(31, 23, 22, 0.04);
+}
+
+html.dark .landing-browser-shadow {
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.65),
+    0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
 .landing-card-shadow {
-  box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.1),
-    0 1px 3px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 12px 32px -12px rgba(31, 23, 22, 0.1),
+    0 1px 3px rgba(31, 23, 22, 0.04);
+}
+
+html.dark .landing-card-shadow {
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55),
+    0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 .logo-gradient {

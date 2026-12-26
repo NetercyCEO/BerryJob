@@ -7,6 +7,7 @@ import { useSyncExternalStore } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 
 import { HapticBox, IOSHapticOverlay } from "@/components/layout/IOSHapticOverlay";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import {
   isSoundEnabled,
   setSoundEnabled,
@@ -50,7 +51,8 @@ export function Hero({ isAuthenticated = false }: Props) {
       data-motion="hero"
       className="hero landing-hero-glow relative flex min-h-[100dvh] flex-col items-center justify-center overflow-x-clip px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] text-center sm:px-6 lg:px-8"
     >
-      <div className="absolute right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] z-10">
+      <div className="absolute right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] z-10 flex items-center gap-2">
+        <ThemeToggle className="bg-surface/80 backdrop-blur-sm" />
         <div className="relative inline-flex">
           <button
             type="button"
