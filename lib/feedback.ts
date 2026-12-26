@@ -547,7 +547,7 @@ export function triggerNavFeedback(): void {
   vibrate([45]);
 }
 
-/** 2× louder marimba pop specifically for switching navbar tabs. */
+/** Loud, crisp two-layer marimba pop tuned for phone speakers when switching navbar tabs. */
 export function triggerTabSwitchFeedback(): void {
   const nowMs = typeof performance !== "undefined" ? performance.now() : 0;
   if (nowMs > 0 && nowMs - lastFeedbackAt < 50) return;
@@ -557,7 +557,8 @@ export function triggerTabSwitchFeedback(): void {
   if (audio) {
     try {
       const now = audio.ctx.currentTime;
-      playSmoothSine(audio.ctx, audio.out, 310, 390, now, 0.11, 0.108, 0.012);
+      playSmoothSine(audio.ctx, audio.out, 360, 480, now, 0.13, 0.3, 0.008);
+      playSmoothSine(audio.ctx, audio.out, 720, 960, now, 0.095, 0.13, 0.006);
     } catch {
       // Ignore
     }
@@ -601,7 +602,7 @@ export function triggerBerryFeedback(): void {
   if (audio) {
     try {
       const now = audio.ctx.currentTime;
-      playSmoothSine(audio.ctx, audio.out, 587.33, 740, now, 0.18, 0.046, 0.01);
+      playSmoothSine(audio.ctx, audio.out, 587.33, 740, now, 0.18, 0.037, 0.01);
       playSmoothSine(
         audio.ctx,
         audio.out,
@@ -609,7 +610,7 @@ export function triggerBerryFeedback(): void {
         1046.5,
         now + 0.06,
         0.24,
-        0.032,
+        0.026,
         0.012,
       );
     } catch {
