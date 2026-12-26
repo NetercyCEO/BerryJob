@@ -10,7 +10,6 @@ import {
   type ActivityItem,
 } from "@/components/dashboard/RecentActivity";
 import { StatsBar } from "@/components/dashboard/StatsBar";
-import { Navbar } from "@/components/layout/Navbar";
 import { ProfileAttentionBanner } from "@/components/profile/ProfileAttentionBanner";
 import { requireUser } from "@/lib/auth";
 import { calculateCompletion } from "@/lib/profile-utils";
@@ -187,9 +186,7 @@ export default async function DashboardPage() {
   });
 
   return (
-    <>
-      <Navbar isAuthenticated />
-      <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[1440px] flex-col gap-5 px-4 pb-24 pt-8 sm:px-6 md:pb-8 lg:px-8">
+    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[1440px] flex-col gap-5 px-4 pb-24 pt-8 sm:px-6 md:pb-8 lg:px-8">
         {completionPercent < 100 && (
           <ProfileAttentionBanner
             completionPercent={completionPercent}
@@ -214,6 +211,5 @@ export default async function DashboardPage() {
           <MatchDistributionChart data={matchDistributionData} />
         </div>
       </main>
-    </>
   );
 }

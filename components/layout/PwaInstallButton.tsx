@@ -6,11 +6,6 @@ import { Download, Share, X } from "lucide-react";
 import { HapticBox } from "@/components/layout/IOSHapticOverlay";
 import { isIOSDevice, triggerNavFeedback } from "@/lib/feedback";
 
-type BeforeInstallPromptEvent = Event & {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-};
-
 function isStandaloneMode(): boolean {
   if (typeof window === "undefined") return false;
   const nav = window.navigator as Navigator & { standalone?: boolean };
@@ -21,14 +16,11 @@ function isStandaloneMode(): boolean {
 }
 
 /**
- * Compact cross-platform PWA install button for the Navbar:
- * - Android / Desktop Chrome & Edge: triggers native `beforeinstallprompt`.
- * - iOS Safari: opens a clean 1-line "Share -> Add to Home Screen" tip.
- * - Already installed (standalone mode): renders nothing.
+ * Compact PWA install guide for iOS Safari only.
+ * Chrome/Edge Desktop and Android use the browser's native install banner
+ * without intercepting `beforeinstallprompt`.
  */
 export function PwaInstallButton() {
-  const [deferredPrompt, setDeferredPrompt] =
-    useState<BeforeInstallPromptEvent | null>(null);
   const [showIosHint, setShowIosHint] = useState(false);
   const [canShowIos, setCanShowIos] = useState(false);
   const [installed, setInstalled] = useState(false);
@@ -44,58 +36,37 @@ export function PwaInstallButton() {
       }
     });
 
-    const onBeforeInstall = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-    };
-
     const onAppInstalled = () => {
       setInstalled(true);
-      setDeferredPrompt(null);
       setShowIosHint(false);
     };
 
-    window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onAppInstalled);
 
     return () => {
       window.cancelAnimationFrame(raf);
-      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
       window.removeEventListener("appinstalled", onAppInstalled);
     };
   }, []);
 
-  if (installed || (!deferredPrompt && !canShowIos)) {
+  if (installed || !canShowIos) {
     return null;
   }
 
-  async function handleClick() {
+  function handleClick() {
     triggerNavFeedback();
-
-    if (deferredPrompt) {
-      await deferredPrompt.prompt();
-      const choice = await deferredPrompt.userChoice;
-      if (choice.outcome === "accepted") {
-        setDeferredPrompt(null);
-      }
-      return;
-    }
-
     setShowIosHint((prev) => !prev);
   }
 
   return (
     <div className="relative">
-      <HapticBox
-        overlayClassName="rounded-full"
-        onTap={() => void handleClick()}
-      >
+      <HapticBox overlayClassName="rounded-full" onTap={handleClick}>
         <button
           type="button"
-          onClick={() => void handleClick()}
+          onClick={handleClick}
           aria-label="Install BerryJob app"
           title="Install app"
-          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary sm:px-3"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 text-xs font-medium text-text-primary transition-colors duration-300 hover:bg-surface-secondary sm:px-3"
         >
           <Download className="h-3.5 w-3.5 text-accent" />
           <span className="hidden sm:inline">Install</span>
@@ -116,7 +87,7 @@ export function PwaInstallButton() {
               type="button"
               onClick={() => setShowIosHint(false)}
               aria-label="Close install tip"
-              className="rounded-full p-0.5 text-text-muted hover:bg-surface-secondary hover:text-text-primary"
+              className="rounded-full p-0.5 text-text-muted transition-colors duration-300 hover:bg-surface-secondary hover:text-text-primary"
             >
               <X className="h-3.5 w-3.5" />
             </button>

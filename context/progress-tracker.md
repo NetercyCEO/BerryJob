@@ -45,3 +45,4 @@ Update this file after every completed feature.
 - [x] 15 Dashboard Real Data (DB-driven KPIs, Recent Activity, 3 Recharts charts)
 - [x] 16 Application Tracker Kanban — Full UI (`/tracker`)
 - [x] 17 Application Tracker Real Data (`actions/jobs.ts` drag-and-drop + status dropdown + notes)
+- [x] 18 Blue theme palette (red berry mark preserved), persistent gliding navbar pills, slow hover/tab transitions, AudioContext user-activation gating, and native Chrome PWA install banner fix

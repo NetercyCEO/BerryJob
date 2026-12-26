@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { detectGraphicsProfile } from "@/lib/gpuProfile";
+import { isAccountRoute, isEntryRoute } from "@/lib/routes";
 import { markLoaderReveal } from "@/lib/sceneReady";
 
 const CocoaJar3D = dynamic(
@@ -20,23 +21,6 @@ const CocoaJar3D = dynamic(
 const LETTERS = ["B", "e", "r", "r", "y", "J", "o", "b"] as const;
 const SESSION_KEY = "berryjob_account_loaded_v1";
 const MIN_LOADER_MS = 3000;
-
-function isAccountRoute(path: string): boolean {
-  return (
-    path === "/dashboard" ||
-    path.startsWith("/dashboard/") ||
-    path === "/find-jobs" ||
-    path.startsWith("/find-jobs/") ||
-    path === "/tracker" ||
-    path.startsWith("/tracker/") ||
-    path === "/profile" ||
-    path.startsWith("/profile/")
-  );
-}
-
-function isEntryRoute(path: string): boolean {
-  return path === "/" || path === "/login";
-}
 
 /**
  * 3-second Nutella/Cocoa Jar 3D transition loader.

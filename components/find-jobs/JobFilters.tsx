@@ -52,7 +52,7 @@ export function JobFilters({
     (matchFilter === "low" ? 1 : 0);
 
   function pillClass(active: boolean) {
-    return `inline-flex min-h-9 flex-shrink-0 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+    return `inline-flex min-h-9 flex-shrink-0 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all duration-500 ease-out ${
       active
         ? "border-accent/40 bg-accent-light text-accent"
         : "border-border bg-surface text-text-secondary hover:bg-surface-secondary hover:text-text-primary"

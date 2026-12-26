@@ -8,10 +8,11 @@ Living document tracking built UI components and their token-driven classes. Che
 
 ### PageLoader & ExperienceProvider
 
-Files: `components/layout/PageLoader.tsx`, `components/layout/ExperienceProvider.tsx`, `components/layout/IOSHapticOverlay.tsx`, `lib/feedback.ts`, `lib/gpuProfile.ts`, `lib/gpu.ts`, `lib/sceneReady.ts`
-- Warm porcelain-cream GPU-composited transition loader featuring the live 3D Nutella/hazelnut cocoa jar (`CocoaJar3D immediate interactive={false}`) above the `BerryJob` Cormorant Garamond wordmark, berry progress bar, percentage, **3-second minimum display duration**, hard 6.5s safety cap, and reduced-motion instant exit.
+Files: `components/layout/PageLoader.tsx`, `components/layout/ExperienceProvider.tsx`, `components/layout/IOSHapticOverlay.tsx`, `lib/feedback.ts`, `lib/routes.ts`, `lib/gpuProfile.ts`, `lib/gpu.ts`, `lib/sceneReady.ts`
+- Airy porcelain-blue GPU-composited transition loader featuring the live 3D Nutella/hazelnut cocoa jar (`CocoaJar3D immediate interactive={false}`) above the `BerryJob` Cormorant Garamond wordmark, sapphire blue progress bar, percentage, **3-second minimum display duration**, hard 6.5s safety cap, and reduced-motion instant exit.
 - Plays **only** when transitioning from `/` or `/login` into an account route (`/dashboard`, `/find-jobs`, `/tracker`, `/profile`), or once per session on a direct initial load into an account route — never on `/`, `/login`, between account tabs, or during searches.
-- FlowGen-adapted Web Audio tactile chimes (1150 Hz low-pass sine waves, persisted `localStorage` mute toggle) + cross-platform haptics (Android `navigator.vibrate`, iOS 17.4+ `<input type="checkbox" switch>` Taptic Engine overlay).
+- Mounts `<Navbar isAuthenticated />` persistently across account routes via `lib/routes.ts` so sliding nav pills glide smoothly across route changes without tearing down `BerryLogo3D`.
+- FlowGen-adapted Web Audio tactile chimes (1150 Hz low-pass sine waves, persisted `localStorage` mute toggle) gated strictly by trusted user activation (zero autoplay console warnings) + cross-platform haptics (Android `navigator.vibrate`, iOS 17.4+ `<input type="checkbox" switch>` Taptic Engine overlay).
 
 ### 3D Sculptures & Favicons (Three.js WebGPU/TSL)
 
@@ -30,11 +31,11 @@ File: `components/layout/Logo.tsx`
 ### Navbar
 
 File: `components/layout/Navbar.tsx`, `components/layout/PwaInstallButton.tsx`
-- Sticky cross-browser frosted header using `.glass-nav` (`-webkit-backdrop-filter` + `backdrop-filter: saturate(160%) blur(14px)` + `color-mix()` surface + warm porcelain scrollbar styling in `app/globals.css`).
+- Sticky cross-browser frosted header using `.glass-nav` (`-webkit-backdrop-filter` + `backdrop-filter: saturate(160%) blur(14px)` + `color-mix()` surface + airy porcelain-blue scrollbar styling in `app/globals.css`), mounted persistently in `ExperienceProvider` on account routes.
 - Mounts `GeminiUsageBar` **below** the main `h-16` nav row **only** on `/profile` and `/find-jobs*`.
-- Desktop nav links use rounded pill active states (`bg-accent-light text-accent`).
-- Includes `PwaInstallButton` (native `beforeinstallprompt` on Chrome/Edge + inline Share → Add to Home Screen guide on iOS Safari) and persistent **Sound On/Off** icon button.
-- On mobile (`md:hidden`) when authenticated, renders an iOS safe-area bottom navigation bar with active pill icon indicators and `<IOSHapticOverlay />`.
+- Desktop nav track uses slow GPU-composited gliding backdrop pills (`550ms` hover pill in `bg-accent-muted`, `600ms` active pill in `bg-accent-light`, `cubic-bezier(0.22, 1, 0.36, 1)`) measured via `ResizeObserver` + `document.fonts.ready`.
+- Includes `PwaInstallButton` (iOS Safari Share → Add to Home Screen popover; Chrome/Edge/Android use the native install prompt without `beforeinstallprompt.preventDefault()`) and persistent **Sound On/Off** icon button.
+- On mobile (`md:hidden`) when authenticated, renders a curved floating `.glass-dock` bottom navigation bar with a single sliding `600ms` active pill and sibling `<IOSHapticOverlay />`.
 
 ### PWA Support
 

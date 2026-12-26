@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   KanbanSquare,
   LayoutDashboard,
@@ -31,18 +38,80 @@ const navigationItems = [
   { href: "/profile", label: "Profile", icon: UserCircle },
 ];
 
+type PillRect = { left: number; width: number };
+
 type Props = {
   isAuthenticated?: boolean;
 };
 
 export function Navbar({ isAuthenticated = false }: Props) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   const router = useRouter();
   const soundOn = useSyncExternalStore(
     subscribeSoundEnabled,
     () => isSoundEnabled(),
     () => true,
   );
+
+  const navTrackRef = useRef<HTMLElement>(null);
+  const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const [itemRects, setItemRects] = useState<PillRect[]>([]);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [lastHoverRect, setLastHoverRect] = useState<PillRect | null>(null);
+
+  const activeIndex = navigationItems.findIndex((item) =>
+    item.href === "/find-jobs"
+      ? pathname.startsWith("/find-jobs")
+      : pathname === item.href,
+  );
+
+  const measureNav = useCallback(() => {
+    const track = navTrackRef.current;
+    if (!track) return;
+    const trackRect = track.getBoundingClientRect();
+    const nextRects = navigationItems.map((_, idx) => {
+      const el = linkRefs.current[idx];
+      if (!el) return { left: 0, width: 0 };
+      const r = el.getBoundingClientRect();
+      return { left: r.left - trackRect.left, width: r.width };
+    });
+    if (nextRects.some((r) => r.width > 0)) {
+      setItemRects(nextRects);
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    measureNav();
+  }, [measureNav, pathname]);
+
+  useEffect(() => {
+    const track = navTrackRef.current;
+    if (!track) return;
+
+    const ro = new ResizeObserver(() => measureNav());
+    ro.observe(track);
+
+    let active = true;
+    document.fonts?.ready
+      .then(() => {
+        if (active) measureNav();
+      })
+      .catch(() => {});
+
+    window.addEventListener("resize", measureNav, { passive: true });
+    return () => {
+      active = false;
+      ro.disconnect();
+      window.removeEventListener("resize", measureNav);
+    };
+  }, [measureNav]);
+
+  const activeRect = activeIndex >= 0 ? itemRects[activeIndex] : null;
+  const hoverRect =
+    hoveredIndex !== null && hoveredIndex !== activeIndex
+      ? itemRects[hoveredIndex] ?? null
+      : null;
+  const displayHoverRect = hoverRect ?? lastHoverRect;
 
   const showUsageBar =
     isAuthenticated &&
@@ -56,6 +125,14 @@ export function Navbar({ isAuthenticated = false }: Props) {
     }
   }
 
+  function handleHoverEnter(idx: number) {
+    setHoveredIndex(idx);
+    const rect = itemRects[idx];
+    if (rect && rect.width > 0) {
+      setLastHoverRect(rect);
+    }
+  }
+
   return (
     <>
       <header className="glass-nav sticky top-0 z-40 pt-[env(safe-area-inset-top)]">
@@ -63,24 +140,54 @@ export function Navbar({ isAuthenticated = false }: Props) {
           <Logo />
 
           <nav
+            ref={navTrackRef}
             aria-label="Main navigation"
-            className="hidden items-center gap-1.5 md:flex"
+            onMouseLeave={() => setHoveredIndex(null)}
+            className="relative hidden items-center gap-1 rounded-full border border-border/70 bg-surface-secondary/75 p-1 md:flex"
           >
-            {navigationItems.map((item) => {
-              const isActive =
-                item.href === "/find-jobs"
-                  ? pathname.startsWith("/find-jobs")
-                  : pathname === item.href;
+            {displayHoverRect && displayHoverRect.width > 0 && (
+              <span
+                aria-hidden="true"
+                className={[
+                  "pointer-events-none absolute inset-y-1 left-0 rounded-full border border-accent/15 bg-accent-muted transition-[transform,width,opacity] duration-[550ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform",
+                  hoverRect ? "opacity-100" : "opacity-0",
+                ].join(" ")}
+                style={{
+                  width: `${displayHoverRect.width}px`,
+                  transform: `translate3d(${displayHoverRect.left}px, 0, 0)`,
+                }}
+              />
+            )}
+
+            {activeRect && activeRect.width > 0 && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-1 left-0 rounded-full border border-accent/20 bg-accent-light shadow-xs transition-[transform,width,opacity] duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                style={{
+                  width: `${activeRect.width}px`,
+                  transform: `translate3d(${activeRect.left}px, 0, 0)`,
+                }}
+              />
+            )}
+
+            {navigationItems.map((item, idx) => {
+              const isActive = idx === activeIndex;
 
               return (
                 <Link
                   key={item.href}
+                  ref={(el) => {
+                    linkRefs.current[idx] = el;
+                  }}
                   href={item.href}
+                  onMouseEnter={() => handleHoverEnter(idx)}
+                  onFocus={() => handleHoverEnter(idx)}
+                  onBlur={() => setHoveredIndex(null)}
                   className={[
-                    "rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
+                    "relative z-10 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-500 ease-out",
                     isActive
-                      ? "bg-accent-light text-accent"
-                      : "text-text-dark hover:bg-surface-secondary hover:text-text-primary",
+                      ? "text-accent"
+                      : "text-text-dark hover:text-text-primary",
                   ].join(" ")}
                 >
                   {item.label}
@@ -99,7 +206,7 @@ export function Navbar({ isAuthenticated = false }: Props) {
                 onClick={toggleSound}
                 aria-label={soundOn ? "Mute sound effects" : "Enable sound effects"}
                 title={soundOn ? "Sound on" : "Sound off"}
-                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary"
+                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-text-secondary transition-colors duration-300 hover:bg-surface-secondary hover:text-text-primary"
               >
                 {soundOn ? (
                   <Volume2 className="h-4 w-4 text-accent" />
@@ -121,7 +228,7 @@ export function Navbar({ isAuthenticated = false }: Props) {
                   href="/api/auth/logout"
                   prefetch={false}
                   aria-label="Sign out"
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-2 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary sm:px-3.5 sm:text-sm"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-2 text-xs font-medium text-text-primary transition-colors duration-300 hover:bg-surface-secondary sm:px-3.5 sm:text-sm"
                 >
                   <LogOut className="h-3.5 w-3.5 text-text-secondary" />
                   <span className="hidden sm:inline">Sign out</span>
@@ -154,22 +261,30 @@ export function Navbar({ isAuthenticated = false }: Props) {
           aria-label="Mobile navigation"
           className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
         >
-          <div className="glass-dock pointer-events-auto mx-auto grid max-w-[380px] grid-cols-4 gap-1 rounded-full border border-border/90 p-1.5">
-            {navigationItems.map((item) => {
+          <div className="glass-dock pointer-events-auto relative mx-auto grid max-w-[380px] grid-cols-4 rounded-full border border-border/90 p-1.5">
+            {activeIndex >= 0 && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-1.5 left-1.5 rounded-full border border-accent/20 bg-accent-light transition-[transform,opacity] duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                style={{
+                  width: "calc((100% - 0.75rem) / 4)",
+                  transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
+                }}
+              />
+            )}
+
+            {navigationItems.map((item, idx) => {
               const Icon = item.icon;
-              const isActive =
-                item.href === "/find-jobs"
-                  ? pathname.startsWith("/find-jobs")
-                  : pathname === item.href;
+              const isActive = idx === activeIndex;
 
               return (
-                <div key={item.href} className="relative">
+                <div key={item.href} className="relative z-10">
                   <Link
                     href={item.href}
                     className={[
-                      "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[10px] font-medium transition-all duration-200",
+                      "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[10px] font-medium transition-colors duration-500 ease-out",
                       isActive
-                        ? "bg-accent-light text-accent"
+                        ? "text-accent"
                         : "text-text-secondary hover:text-text-primary",
                     ].join(" ")}
                   >
@@ -177,7 +292,7 @@ export function Navbar({ isAuthenticated = false }: Props) {
                     <span>{item.label}</span>
                   </Link>
                   <IOSHapticOverlay
-                    className="rounded-full"
+                    className="z-20 rounded-full"
                     stopPropagation
                     onTap={() => {
                       triggerNavFeedback();

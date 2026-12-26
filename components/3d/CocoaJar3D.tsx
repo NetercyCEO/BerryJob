@@ -40,7 +40,7 @@ function createJarShadowMaterial() {
   });
 
   const shadowTint = linearVec(0.24, 0.14, 0.1);
-  const warmTint = linearVec(0.76, 0.32, 0.46);
+  const warmTint = linearVec(0.32, 0.56, 0.92);
 
   const evalFloor = Fn(() => {
     const p = uv().mul(2.0).sub(1.0);
@@ -272,7 +272,7 @@ export function CocoaJar3D({
         const hemi = new THREE.HemisphereLight("#fff7f2", "#ccb7ae", 1.9);
         const key = new THREE.DirectionalLight("#fff3eb", 2.25);
         key.position.set(2.8, 4.0, 4.2);
-        const rim = new THREE.DirectionalLight("#f9c9df", 1.35);
+        const rim = new THREE.DirectionalLight("#dbeafe", 1.35);
         rim.position.set(-3.4, 1.8, -2.2);
         scene.add(hemi, key, rim);
 

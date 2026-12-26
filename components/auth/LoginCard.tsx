@@ -166,7 +166,17 @@ export function LoginCard({ error, next }: Props) {
                 : "Sign in with Magic Link"}
           </h2>
 
-          <div className="mt-6 grid grid-cols-3 gap-1 rounded-xl border border-border bg-surface-secondary p-1">
+          <div className="relative mt-6 grid grid-cols-3 gap-1 rounded-xl border border-border bg-surface-secondary p-1">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-1 left-1 rounded-lg bg-surface shadow-card transition-transform duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+              style={{
+                width: "calc((100% - 0.5rem) / 3)",
+                transform: `translate3d(${
+                  (mode === "signin" ? 0 : mode === "signup" ? 1 : 2) * 100
+                }%, 0, 0)`,
+              }}
+            />
             {(
               [
                 { key: "signin", label: "Sign in" },
@@ -174,13 +184,13 @@ export function LoginCard({ error, next }: Props) {
                 { key: "magic", label: "Magic link" },
               ] as const
             ).map((tab) => (
-              <div key={tab.key} className="relative">
+              <div key={tab.key} className="relative z-10">
                 <button
                   type="button"
                   onClick={() => switchMode(tab.key)}
-                  className={`w-full rounded-lg py-1.5 text-xs font-medium transition-colors ${
+                  className={`w-full rounded-lg py-1.5 text-xs font-medium transition-colors duration-500 ease-out ${
                     mode === tab.key
-                      ? "bg-surface text-text-primary shadow-card"
+                      ? "text-text-primary"
                       : "text-text-secondary hover:text-text-primary"
                   }`}
                 >

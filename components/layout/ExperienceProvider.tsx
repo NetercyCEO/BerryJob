@@ -1,8 +1,11 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import React, { useEffect } from "react";
 
 import { initAudioWarmup, triggerNavFeedback } from "@/lib/feedback";
+import { isAccountRoute } from "@/lib/routes";
+import { Navbar } from "./Navbar";
 import { PageLoader } from "./PageLoader";
 
 type Props = {
@@ -11,10 +14,13 @@ type Props = {
 
 /**
  * Global client shell installing FlowGen-style Web Audio warmup,
- * iOS Taptic Engine listeners, gentle delegated tap chimes, and the
- * GPU-composited session PageLoader.
+ * iOS Taptic Engine listeners, gentle delegated tap chimes, the
+ * GPU-composited session PageLoader, and the persistent account Navbar.
  */
 export function ExperienceProvider({ children }: Props) {
+  const pathname = usePathname() ?? "/";
+  const showAccountNav = isAccountRoute(pathname);
+
   useEffect(() => {
     const cleanupWarmup = initAudioWarmup();
 
@@ -45,6 +51,7 @@ export function ExperienceProvider({ children }: Props) {
   return (
     <>
       <PageLoader />
+      {showAccountNav && <Navbar isAuthenticated />}
       {children}
     </>
   );

@@ -1,6 +1,5 @@
 export const dynamic = "force-dynamic";
 
-import { Navbar } from "@/components/layout/Navbar";
 import { ProfileAttentionBanner } from "@/components/profile/ProfileAttentionBanner";
 import { ProfilePageClient } from "@/components/profile/ProfilePageClient";
 import { requireUser } from "@/lib/auth";
@@ -35,15 +34,12 @@ export default async function ProfilePage() {
   });
 
   return (
-    <>
-      <Navbar isAuthenticated />
-      <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-3xl flex-col gap-5 px-4 pb-24 pt-6 sm:px-6 md:pb-10">
-        <ProfileAttentionBanner
-          completionPercent={completionPercent}
-          missingFields={missingFields}
-        />
-        <ProfilePageClient profile={profile} />
-      </main>
-    </>
+    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-3xl flex-col gap-5 px-4 pb-24 pt-6 sm:px-6 md:pb-10">
+      <ProfileAttentionBanner
+        completionPercent={completionPercent}
+        missingFields={missingFields}
+      />
+      <ProfilePageClient profile={profile} />
+    </main>
   );
 }

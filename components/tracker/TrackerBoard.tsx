@@ -207,7 +207,7 @@ export function TrackerBoard({ initialJobs }: Props) {
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => setActiveMobileCol(col.key)}
-                  className={`inline-flex min-h-9 flex-shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  className={`inline-flex min-h-9 flex-shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all duration-500 ease-out ${
                     isActive
                       ? "border-accent/40 bg-accent-light text-accent"
                       : "border-border bg-surface text-text-secondary"

@@ -22,6 +22,7 @@ let keepAliveSource: ConstantSourceNode | null = null;
 let keepAliveGain: GainNode | null = null;
 let warmupInstalled = false;
 let hasUnlockedOnce = false;
+let unlockInFlight = false;
 let iosHapticLabel: HTMLLabelElement | null = null;
 let lastDirectIOSHapticAt = 0;
 let lastPointerDownAt = 0;
@@ -334,27 +335,46 @@ function ensureAudioGraph(): { ctx: AudioContext; out: AudioNode } | null {
   }
 }
 
+function hasUserActivation(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = (
+    navigator as Navigator & {
+      userActivation?: { isActive?: boolean; hasBeenActive?: boolean };
+    }
+  ).userActivation;
+  if (!ua) return true;
+  return Boolean(ua.isActive || ua.hasBeenActive);
+}
+
 function unlockAudio(): void {
+  if (sharedAudioCtx?.state === "running") {
+    startKeepAlive(sharedAudioCtx);
+    return;
+  }
+  if (unlockInFlight) return;
   const graph = ensureAudioGraph();
   if (!graph) return;
   const { ctx } = graph;
-  if (ctx.state !== "running") {
-    ctx
-      .resume()
-      .then(() => {
-        if (ctx.state === "running") {
-          hasUnlockedOnce = true;
-          primeHardware(ctx);
-          startKeepAlive(ctx);
-        }
-      })
-      .catch(() => {});
-  }
-  primeHardware(ctx);
   if (ctx.state === "running") {
     hasUnlockedOnce = true;
     startKeepAlive(ctx);
+    return;
   }
+
+  unlockInFlight = true;
+  ctx
+    .resume()
+    .then(() => {
+      if (ctx.state === "running") {
+        hasUnlockedOnce = true;
+        primeHardware(ctx);
+        startKeepAlive(ctx);
+      }
+    })
+    .catch(() => {})
+    .finally(() => {
+      unlockInFlight = false;
+    });
 }
 
 export function initAudioWarmup(): () => void {
@@ -366,14 +386,11 @@ export function initAudioWarmup(): () => void {
   }
   ensureHapticListeners();
 
-  const graph = ensureAudioGraph();
-  if (graph && graph.ctx.state === "running") {
-    hasUnlockedOnce = true;
-    primeHardware(graph.ctx);
-    startKeepAlive(graph.ctx);
-  }
-
-  const onGesture = () => {
+  const onGesture = (e: Event) => {
+    if (!e.isTrusted) return;
+    if (sharedAudioCtx?.state === "running") return;
+    if (unlockInFlight) return;
+    if (!hasUserActivation()) return;
     unlockAudio();
   };
 
@@ -384,15 +401,20 @@ export function initAudioWarmup(): () => void {
       if (sharedAudioCtx && sharedAudioCtx.state === "running") {
         sharedAudioCtx.suspend().catch(() => {});
       }
-    } else if (hasUnlockedOnce) {
+    } else if (
+      hasUnlockedOnce &&
+      sharedAudioCtx &&
+      sharedAudioCtx.state === "suspended"
+    ) {
       unlockAudio();
     }
   };
 
   const gestureEvents = [
     "pointerdown",
-    "touchstart",
-    "mousedown",
+    "pointerup",
+    "touchend",
+    "click",
     "keydown",
   ] as const;
   gestureEvents.forEach((evt) => {
@@ -413,12 +435,17 @@ export function initAudioWarmup(): () => void {
 
 function getAudioOutput(): { ctx: AudioContext; out: AudioNode } | null {
   if (!isSoundEnabled()) return null;
+  if (!sharedAudioCtx && !hasUserActivation()) return null;
   const graph = ensureAudioGraph();
   if (!graph) return null;
   try {
     if (graph.ctx.state !== "running") {
-      graph.ctx.resume().catch(() => {});
-      primeHardware(graph.ctx);
+      if (hasUserActivation()) {
+        unlockAudio();
+      }
+      if (!hasUnlockedOnce) {
+        return null;
+      }
     }
     return graph;
   } catch {

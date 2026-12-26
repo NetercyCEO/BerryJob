@@ -1,7 +1,6 @@
 export const dynamic = "force-dynamic";
 
 import { FindJobsClient } from "@/components/find-jobs/FindJobsClient";
-import { Navbar } from "@/components/layout/Navbar";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { Job, Profile } from "@/types";
@@ -45,9 +44,7 @@ export default async function FindJobsPage() {
   );
 
   return (
-    <>
-      <Navbar isAuthenticated />
-      <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-5xl flex-col gap-5 px-4 pb-24 pt-6 sm:px-6 md:pb-10">
+    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-5xl flex-col gap-5 px-4 pb-24 pt-6 sm:px-6 md:pb-10">
         <FindJobsClient
           initialJobs={(jobs as Job[] | null) ?? []}
           initialTotalCount={count ?? 0}
@@ -57,7 +54,6 @@ export default async function FindJobsPage() {
           defaultMboOnly={profile?.education_track === "MBO"}
           suggestedTitles={suggestedTitles}
         />
-      </main>
-    </>
+    </main>
   );
 }
