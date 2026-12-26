@@ -1,7 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
+
+import { HapticBox } from "@/components/layout/IOSHapticOverlay";
+import { triggerNavFeedback } from "@/lib/feedback";
 
 type UsageData = {
   dailyRequestLimit: number;
@@ -10,6 +13,8 @@ type UsageData = {
 };
 
 const USAGE_EVENT = "berryjob:gemini-usage-updated";
+const RING_RADIUS = 8.25;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 export function notifyGeminiUsageUpdated(): void {
   if (typeof window !== "undefined") {
@@ -17,31 +22,25 @@ export function notifyGeminiUsageUpdated(): void {
   }
 }
 
-type ResetCountdown = {
-  short: string;
-  full: string;
-};
-
-function formatResetCountdown(iso: string): ResetCountdown {
+function formatResetCountdown(iso: string): string {
   const diffMs = Date.parse(iso) - Date.now();
   if (Number.isNaN(diffMs) || diffMs <= 60_000) {
-    return { short: "Soon", full: "Resets soon" };
+    return "Resets soon";
   }
   const totalMinutes = Math.floor(diffMs / 60_000);
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   if (hours <= 0) {
-    return { short: `${minutes}m`, full: `Resets in ${minutes}m` };
+    return `Resets in ${minutes}m`;
   }
-  return {
-    short: `${hours}h ${minutes}m`,
-    full: `Resets in ${hours}h ${minutes}m`,
-  };
+  return `Resets in ${hours}h ${minutes}m`;
 }
 
 export function GeminiUsageBar() {
   const [usage, setUsage] = useState<UsageData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const loadUsage = useCallback(async () => {
     try {
@@ -52,7 +51,7 @@ export function GeminiUsageBar() {
         setUsage(json.data);
       }
     } catch {
-      // Non-blocking status bar
+      // Non-blocking quota ring
     } finally {
       setIsLoading(false);
     }
@@ -79,33 +78,55 @@ export function GeminiUsageBar() {
     };
   }, [loadUsage]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (target && containerRef.current && !containerRef.current.contains(target)) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
+
   if (isLoading) {
     return (
       <div
-        className="border-t border-border/80 bg-surface-secondary/85"
         aria-busy="true"
-        aria-label="Loading daily usage"
+        aria-label="Loading AI quota"
+        className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface"
       >
-        <div className="mx-auto flex min-h-4 max-w-[1440px] items-center justify-between gap-2 px-4 py-1.5 text-[11px] leading-4 sm:gap-4 sm:px-6 sm:py-2 sm:text-xs lg:px-8">
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <Sparkles
-              className="h-3.5 w-3.5 flex-shrink-0 animate-pulse text-accent/50"
-              aria-hidden="true"
-            />
-            <span
-              className="h-1.5 flex-1 max-w-[96px] animate-pulse rounded-full bg-surface-tertiary sm:max-w-[140px]"
-              aria-hidden="true"
-            />
-            <span
-              className="h-3 w-16 flex-shrink-0 animate-pulse rounded-full bg-surface-tertiary sm:w-20"
-              aria-hidden="true"
-            />
-          </div>
-          <span
-            className="h-3 w-12 flex-shrink-0 animate-pulse rounded-full bg-surface-tertiary sm:w-24"
-            aria-hidden="true"
+        <svg
+          viewBox="0 0 20 20"
+          fill="none"
+          className="h-5 w-5 -rotate-90 animate-pulse"
+          aria-hidden="true"
+        >
+          <circle
+            cx="10"
+            cy="10"
+            r={RING_RADIUS}
+            stroke="var(--color-border)"
+            strokeWidth="1.75"
           />
-        </div>
+        </svg>
+        <Sparkles
+          className="pointer-events-none absolute h-2.5 w-2.5 animate-pulse text-accent/50"
+          aria-hidden="true"
+        />
       </div>
     );
   }
@@ -125,55 +146,108 @@ export function GeminiUsageBar() {
         )
       : 0;
 
-  const barFillClass = remainingPercent === 0 ? "bg-error" : "bg-accent";
-  const countdown = formatResetCountdown(usage.nextResetAt);
+  const isDepleted = remainingPercent === 0;
+  const strokeColor = isDepleted
+    ? "var(--color-error)"
+    : "var(--color-accent)";
+  const dashOffset =
+    RING_CIRCUMFERENCE * (1 - Math.max(0, Math.min(100, remainingPercent)) / 100);
+  const resetText = formatResetCountdown(usage.nextResetAt);
+
+  function handleToggle() {
+    triggerNavFeedback();
+    setIsOpen((prev) => !prev);
+  }
 
   return (
-    <div
-      className="border-t border-border/80 bg-surface-secondary/85"
-      role="region"
-      aria-label="Daily usage"
-    >
-      <div className="mx-auto flex min-h-4 max-w-[1440px] items-center justify-between gap-2 px-4 py-1.5 text-[11px] leading-4 sm:gap-4 sm:px-6 sm:py-2 sm:text-xs lg:px-8">
-        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+    <div ref={containerRef} className="relative">
+      <HapticBox overlayClassName="rounded-full" onTap={handleToggle}>
+        <button
+          type="button"
+          data-feedback="custom"
+          onClick={handleToggle}
+          aria-expanded={isOpen}
+          aria-haspopup="dialog"
+          aria-label={`AI quota: ${remainingPercent}% left (${usage.requestsRemainingToday} of ${usage.dailyRequestLimit}), ${resetText}`}
+          title={`${remainingPercent}% left · ${resetText}`}
+          className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-text-secondary transition-colors duration-300 hover:bg-surface-secondary hover:text-text-primary"
+        >
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            className="h-5 w-5 -rotate-90"
+            aria-hidden="true"
+          >
+            <circle
+              cx="10"
+              cy="10"
+              r={RING_RADIUS}
+              stroke="var(--color-border)"
+              strokeWidth="1.75"
+            />
+            <circle
+              cx="10"
+              cy="10"
+              r={RING_RADIUS}
+              stroke={strokeColor}
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeDasharray={RING_CIRCUMFERENCE}
+              strokeDashoffset={isDepleted ? 0 : dashOffset}
+              className="transition-[stroke-dashoffset,stroke] duration-500 ease-premium"
+            />
+          </svg>
           <Sparkles
-            className="h-3.5 w-3.5 flex-shrink-0 text-accent"
+            className={`pointer-events-none absolute h-2.5 w-2.5 ${
+              isDepleted ? "text-error" : "text-accent"
+            }`}
             aria-hidden="true"
           />
+        </button>
+      </HapticBox>
 
-          <span
+      {isOpen && (
+        <div
+          role="dialog"
+          aria-label="Daily AI quota"
+          className="animate-fg-fade absolute right-0 top-12 z-50 w-56 rounded-2xl border border-border bg-surface/95 p-3.5 shadow-card backdrop-blur-xl"
+        >
+          <div className="flex items-center gap-1.5 text-xs tabular-nums">
+            <Sparkles
+              className={`h-3.5 w-3.5 flex-shrink-0 ${
+                isDepleted ? "text-error" : "text-accent"
+              }`}
+              aria-hidden="true"
+            />
+            <span className="font-semibold text-text-primary">
+              {remainingPercent}% left
+            </span>
+            <span className="text-text-muted">
+              · ({usage.requestsRemainingToday} / {usage.dailyRequestLimit})
+            </span>
+          </div>
+
+          <div
             role="progressbar"
             aria-label="Remaining daily requests"
             aria-valuenow={remainingPercent}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-1.5 min-w-[36px] flex-1 max-w-[96px] overflow-hidden rounded-full bg-border-light sm:max-w-[140px]"
+            className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-border-light"
           >
             <span
-              className={`block h-full rounded-full transition-all ${barFillClass}`}
+              className={`block h-full rounded-full transition-[width] duration-500 ease-premium ${
+                isDepleted ? "bg-error" : "bg-accent"
+              }`}
               style={{ width: `${remainingPercent}%` }}
             />
-          </span>
+          </div>
 
-          <span className="flex-shrink-0 whitespace-nowrap tabular-nums">
-            <span className="font-semibold text-text-primary">
-              {remainingPercent}%
-            </span>{" "}
-            <span className="text-text-muted">
-              ({usage.requestsRemainingToday}/{usage.dailyRequestLimit})
-            </span>
-          </span>
+          <p className="mt-2 text-xs tabular-nums text-text-muted">
+            {resetText}
+          </p>
         </div>
-
-        <span
-          className="flex-shrink-0 whitespace-nowrap tabular-nums text-text-muted"
-          title={countdown.full}
-          aria-label={countdown.full}
-        >
-          <span className="sm:hidden">{countdown.short}</span>
-          <span className="hidden sm:inline">{countdown.full}</span>
-        </span>
-      </div>
+      )}
     </div>
   );
 }

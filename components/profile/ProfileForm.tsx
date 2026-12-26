@@ -5,7 +5,8 @@ import { ChevronDown, Loader2, Plus, Trash2, X } from "lucide-react";
 
 import { saveProfile, type WorkExperienceEntry } from "@/actions/profile";
 import { HapticBox } from "@/components/layout/IOSHapticOverlay";
-import { triggerNavFeedback, triggerSuccessFeedback } from "@/lib/feedback";
+import { triggerNavFeedback } from "@/lib/feedback";
+import { showToast } from "@/lib/toast";
 import type { EducationTrack, Profile } from "@/types";
 
 type Props = {
@@ -112,7 +113,7 @@ function TagInput({
         <button
           type="button"
           onClick={addTag}
-          className="inline-flex min-h-10 flex-shrink-0 items-center justify-center rounded-xl border border-border bg-surface px-3.5 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary"
+          className="inline-flex min-h-10 flex-shrink-0 items-center justify-center rounded-full border border-border bg-surface px-4 py-2 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary"
         >
           Add
         </button>
@@ -129,7 +130,7 @@ function TagInput({
                 type="button"
                 aria-label={`Remove ${tag}`}
                 onClick={() => onChange(tags.filter((t) => t !== tag))}
-                className="hover:opacity-75"
+                className="rounded-full hover:opacity-75"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -205,8 +206,8 @@ export function ProfileForm({ profile }: Props) {
     profile?.cover_letter_tone ?? "",
   );
 
+  const [isDirty, setIsDirty] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const filledRolesCount = workEntries.filter(
@@ -214,10 +215,15 @@ export function ProfileForm({ profile }: Props) {
   ).length;
   const educationSummary = [degree, institution].filter(Boolean).join(" · ");
 
+  function markDirty() {
+    setIsDirty(true);
+  }
+
   function updateWorkEntry(
     index: number,
     patch: Partial<WorkExperienceEntry>,
   ) {
+    markDirty();
     setWorkEntries((prev) =>
       prev.map((entry, i) => (i === index ? { ...entry, ...patch } : entry)),
     );
@@ -226,7 +232,6 @@ export function ProfileForm({ profile }: Props) {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setSuccess(false);
 
     startTransition(async () => {
       const result = await saveProfile({
@@ -259,8 +264,8 @@ export function ProfileForm({ profile }: Props) {
         return;
       }
 
-      setSuccess(true);
-      triggerSuccessFeedback();
+      setIsDirty(false);
+      showToast({ message: "Profile saved", tone: "success" });
     });
   }
 
@@ -268,182 +273,196 @@ export function ProfileForm({ profile }: Props) {
     <form
       ref={formRef}
       onSubmit={handleSubmit}
-      className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card"
+      className="rounded-2xl border border-border bg-surface p-4 shadow-card sm:rounded-[22px] sm:p-6"
     >
-      <div className="border-b border-border px-4 py-4 sm:px-6 sm:py-5">
-        <h2 className="text-base font-semibold leading-6 text-text-primary">
-          Your Essentials
-        </h2>
-      </div>
-
-      <div className="space-y-5 p-4 sm:space-y-6 sm:p-6">
-        {/* Always-Visible Essentials */}
-        <section className="space-y-4">
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
-            <div className="min-w-0">
-              <label htmlFor="fullName" className="sr-only">
-                Full Name
-              </label>
-              <input
-                id="fullName"
-                type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Full name"
-                className={inputClass}
-              />
-            </div>
-
-            <div className="min-w-0">
-              <label htmlFor="location" className="sr-only">
-                Location (Netherlands)
-              </label>
-              <input
-                id="location"
-                type="text"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="Location (e.g. Amsterdam)"
-                className={inputClass}
-              />
-            </div>
-
-            <div className="min-w-0">
-              <label htmlFor="currentTitle" className="sr-only">
-                Current Role or Study
-              </label>
-              <input
-                id="currentTitle"
-                type="text"
-                value={currentTitle}
-                onChange={(e) => setCurrentTitle(e.target.value)}
-                placeholder="Current role or study"
-                className={inputClass}
-              />
-            </div>
-
-            <div className="min-w-0">
-              <label htmlFor="educationTrack" className="sr-only">
-                Education Track (NL)
-              </label>
-              <select
-                id="educationTrack"
-                value={educationTrack}
-                onChange={(e) =>
-                  setEducationTrack(e.target.value as EducationTrack | "")
-                }
-                className={selectClass(educationTrack)}
-              >
-                <option value="" disabled>
-                  Education track (MBO / HBO / WO)
-                </option>
-                {EDUCATION_TRACKS.map((opt) => (
-                  <option
-                    key={opt}
-                    value={opt}
-                    className="text-text-primary"
-                  >
-                    {opt}
-                  </option>
-                ))}
-              </select>
-            </div>
+      {/* Always-Visible Essentials */}
+      <section className="space-y-4">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
+          <div className="min-w-0">
+            <label htmlFor="fullName" className="sr-only">
+              Full Name
+            </label>
+            <input
+              id="fullName"
+              type="text"
+              value={fullName}
+              onChange={(e) => {
+                setFullName(e.target.value);
+                markDirty();
+              }}
+              placeholder="Full name"
+              className={inputClass}
+            />
           </div>
 
-          <HapticBox
-            className="relative inline-flex w-full sm:w-auto"
-            overlayClassName="rounded-full"
-            onTap={() => {
+          <div className="min-w-0">
+            <label htmlFor="location" className="sr-only">
+              Location (Netherlands)
+            </label>
+            <input
+              id="location"
+              type="text"
+              value={location}
+              onChange={(e) => {
+                setLocation(e.target.value);
+                markDirty();
+              }}
+              placeholder="Location (e.g. Amsterdam)"
+              className={inputClass}
+            />
+          </div>
+
+          <div className="min-w-0">
+            <label htmlFor="currentTitle" className="sr-only">
+              Current Role or Study
+            </label>
+            <input
+              id="currentTitle"
+              type="text"
+              value={currentTitle}
+              onChange={(e) => {
+                setCurrentTitle(e.target.value);
+                markDirty();
+              }}
+              placeholder="Current role or study"
+              className={inputClass}
+            />
+          </div>
+
+          <div className="min-w-0">
+            <label htmlFor="educationTrack" className="sr-only">
+              Education Track (NL)
+            </label>
+            <select
+              id="educationTrack"
+              value={educationTrack}
+              onChange={(e) => {
+                setEducationTrack(e.target.value as EducationTrack | "");
+                markDirty();
+              }}
+              className={selectClass(educationTrack)}
+            >
+              <option value="" disabled>
+                Education track (MBO / HBO / WO)
+              </option>
+              {EDUCATION_TRACKS.map((opt) => (
+                <option
+                  key={opt}
+                  value={opt}
+                  className="text-text-primary"
+                >
+                  {opt}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <HapticBox
+          className="relative inline-flex w-full sm:w-auto"
+          overlayClassName="rounded-full"
+          onTap={() => {
+            triggerNavFeedback();
+            setSeekingInternship((prev) => !prev);
+            markDirty();
+          }}
+        >
+          <button
+            type="button"
+            aria-pressed={seekingInternship}
+            onClick={() => {
               triggerNavFeedback();
               setSeekingInternship((prev) => !prev);
+              markDirty();
             }}
+            className={`inline-flex min-h-10 w-full items-center justify-center rounded-full border px-4 py-2 text-sm font-medium transition-colors sm:w-auto ${
+              seekingInternship
+                ? "border-accent/40 bg-accent-light text-accent"
+                : "border-border bg-surface-secondary text-text-secondary hover:text-text-primary"
+            }`}
           >
-            <button
-              type="button"
-              aria-pressed={seekingInternship}
-              onClick={() => {
-                triggerNavFeedback();
-                setSeekingInternship((prev) => !prev);
-              }}
-              className={`inline-flex min-h-10 w-full items-center justify-center rounded-full border px-4 py-2 text-sm font-medium transition-colors sm:w-auto ${
-                seekingInternship
-                  ? "border-accent/40 bg-accent-light text-accent"
-                  : "border-border bg-surface-secondary text-text-secondary hover:text-text-primary"
-              }`}
-            >
-              {seekingInternship ? "✓ " : ""}Looking for an internship (Stage)
-            </button>
-          </HapticBox>
+            {seekingInternship ? "✓ " : ""}Looking for an internship (Stage)
+          </button>
+        </HapticBox>
 
-          <div className="grid grid-cols-1 gap-3.5 sm:gap-4">
-            <TagInput
-              id="jobTitlesSeeking"
-              label="Job Titles Seeking"
-              tags={jobTitlesSeeking}
-              placeholder="Job titles seeking (e.g. Marketing Stage)"
-              onChange={setJobTitlesSeeking}
-            />
-            <TagInput
-              id="skills"
-              label="Skills"
-              tags={skills}
-              placeholder="Skills (e.g. TypeScript)"
-              onChange={setSkills}
-            />
-          </div>
-        </section>
+        <div className="grid grid-cols-1 gap-3.5 sm:gap-4">
+          <TagInput
+            id="jobTitlesSeeking"
+            label="Job Titles Seeking"
+            tags={jobTitlesSeeking}
+            placeholder="Job titles seeking (e.g. Marketing Stage)"
+            onChange={(next) => {
+              setJobTitlesSeeking(next);
+              markDirty();
+            }}
+          />
+          <TagInput
+            id="skills"
+            label="Skills"
+            tags={skills}
+            placeholder="Skills (e.g. TypeScript)"
+            onChange={(next) => {
+              setSkills(next);
+              markDirty();
+            }}
+          />
+        </div>
+      </section>
 
-        {/* Collapsible Optional Drawers */}
-        <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface-secondary/50">
-          {/* Drawer 1: Work Experience */}
-          <details className="group">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary [&::-webkit-details-marker]:hidden">
-              <span>Work Experience</span>
-              <span className="flex items-center gap-2 text-xs font-normal text-text-muted">
-                {filledRolesCount > 0 && (
-                  <span>
-                    {filledRolesCount}{" "}
-                    {filledRolesCount === 1 ? "role" : "roles"}
-                  </span>
-                )}
-                <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
-              </span>
-            </summary>
-
-            <div className="space-y-4 border-t border-border bg-surface p-3 sm:p-4">
-              {workEntries.length < 3 && (
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setWorkEntries((prev) => [...prev, defaultWorkEntry()])
-                    }
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    Add Role
-                  </button>
-                </div>
+      {/* Collapsible Optional Drawers — hairline separated */}
+      <div className="mt-6 divide-y divide-border/70 border-t border-border/70">
+        {/* Drawer 1: Work Experience */}
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-3.5 text-sm font-medium text-text-primary transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
+            <span>Work Experience</span>
+            <span className="flex items-center gap-2 text-xs font-normal text-text-muted">
+              {filledRolesCount > 0 && (
+                <span>
+                  {filledRolesCount}{" "}
+                  {filledRolesCount === 1 ? "role" : "roles"}
+                </span>
               )}
+              <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
+            </span>
+          </summary>
 
+          <div className="pb-4 pt-1">
+            {workEntries.length < 3 && (
+              <div className="mb-2 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWorkEntries((prev) => [...prev, defaultWorkEntry()]);
+                    markDirty();
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add Role
+                </button>
+              </div>
+            )}
+
+            <div className="divide-y divide-border/60">
               {workEntries.map((entry, idx) => (
                 <div
                   key={idx}
-                  className="space-y-3.5 rounded-xl border border-border/80 bg-surface-secondary/70 p-3 sm:p-4"
+                  className="space-y-3.5 py-4 first:pt-1 last:pb-0"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+                    <span className="text-xs font-medium text-text-secondary">
                       Role {idx + 1}
                     </span>
                     {workEntries.length > 1 && (
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
                           setWorkEntries((prev) =>
                             prev.filter((_, i) => i !== idx),
-                          )
-                        }
-                        className="inline-flex items-center gap-1 text-xs font-medium text-text-muted hover:text-error"
+                          );
+                          markDirty();
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-text-muted transition-colors hover:bg-surface-secondary hover:text-error"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         Remove
@@ -556,35 +575,182 @@ export function ProfileForm({ profile }: Props) {
                 </div>
               ))}
             </div>
-          </details>
+          </div>
+        </details>
 
-          {/* Drawer 2: Education */}
-          <details className="group">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary [&::-webkit-details-marker]:hidden">
-              <span>Education</span>
-              <span className="flex max-w-[55%] items-center gap-2 text-xs font-normal text-text-muted">
-                {educationSummary && (
-                  <span className="truncate">{educationSummary}</span>
-                )}
-                <ChevronDown className="h-4 w-4 flex-shrink-0 transition-transform group-open:rotate-180" />
-              </span>
-            </summary>
+        {/* Drawer 2: Education */}
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-3.5 text-sm font-medium text-text-primary transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
+            <span>Education</span>
+            <span className="flex max-w-[55%] items-center gap-2 text-xs font-normal text-text-muted">
+              {educationSummary && (
+                <span className="truncate">{educationSummary}</span>
+              )}
+              <ChevronDown className="h-4 w-4 flex-shrink-0 transition-transform group-open:rotate-180" />
+            </span>
+          </summary>
 
-            <div className="grid grid-cols-1 gap-3.5 border-t border-border bg-surface p-3 sm:grid-cols-2 sm:gap-4 sm:p-4">
+          <div className="grid grid-cols-1 gap-3.5 pb-4 pt-2 sm:grid-cols-2 sm:gap-4">
+            <div className="min-w-0">
+              <label htmlFor="degree" className="sr-only">
+                Highest Degree
+              </label>
+              <select
+                id="degree"
+                value={degree}
+                onChange={(e) => {
+                  setDegree(e.target.value);
+                  markDirty();
+                }}
+                className={selectClass(degree)}
+              >
+                <option value="" disabled>
+                  Highest degree
+                </option>
+                {DEGREE_OPTIONS.map((opt) => (
+                  <option
+                    key={opt}
+                    value={opt}
+                    className="text-text-primary"
+                  >
+                    {opt}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="min-w-0">
+              <label htmlFor="fieldOfStudy" className="sr-only">
+                Field of Study
+              </label>
+              <input
+                id="fieldOfStudy"
+                type="text"
+                value={fieldOfStudy}
+                onChange={(e) => {
+                  setFieldOfStudy(e.target.value);
+                  markDirty();
+                }}
+                placeholder="Field of study"
+                className={inputClass}
+              />
+            </div>
+            <div className="min-w-0">
+              <label htmlFor="institution" className="sr-only">
+                School or University
+              </label>
+              <input
+                id="institution"
+                type="text"
+                value={institution}
+                onChange={(e) => {
+                  setInstitution(e.target.value);
+                  markDirty();
+                }}
+                placeholder="School or university"
+                className={inputClass}
+              />
+            </div>
+            <div className="min-w-0">
+              <label htmlFor="graduationYear" className="sr-only">
+                Graduation Year
+              </label>
+              <input
+                id="graduationYear"
+                type="text"
+                value={graduationYear}
+                onChange={(e) => {
+                  setGraduationYear(e.target.value);
+                  markDirty();
+                }}
+                placeholder="Graduation year"
+                className={inputClass}
+              />
+            </div>
+          </div>
+        </details>
+
+        {/* Drawer 3: Contact & Preferences */}
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-3.5 text-sm font-medium text-text-primary transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
+            <span>Contact &amp; Preferences</span>
+            <ChevronDown className="h-4 w-4 text-text-muted transition-transform group-open:rotate-180" />
+          </summary>
+
+          <div className="space-y-4 pb-4 pt-2">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
               <div className="min-w-0">
-                <label htmlFor="degree" className="sr-only">
-                  Highest Degree
+                <label htmlFor="email" className="sr-only">
+                  Email
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  value={profile?.email ?? ""}
+                  placeholder="Email"
+                  disabled
+                  className={`${baseFieldClass} bg-surface-secondary text-text-muted`}
+                />
+              </div>
+
+              <div className="min-w-0">
+                <label htmlFor="phone" className="sr-only">
+                  Phone Number
+                </label>
+                <input
+                  id="phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    markDirty();
+                  }}
+                  placeholder="Phone (+31 6 ...)"
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="min-w-0">
+                <label htmlFor="portfolioUrl" className="sr-only">
+                  Portfolio or Website URL
+                </label>
+                <input
+                  id="portfolioUrl"
+                  type="text"
+                  inputMode="url"
+                  value={portfolioUrl}
+                  onChange={(e) => {
+                    setPortfolioUrl(e.target.value);
+                    markDirty();
+                  }}
+                  onBlur={() => {
+                    const trimmed = portfolioUrl.trim();
+                    if (trimmed && !/^https?:\/\//i.test(trimmed)) {
+                      setPortfolioUrl(`https://${trimmed}`);
+                      markDirty();
+                    }
+                  }}
+                  placeholder="Portfolio or website URL"
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="min-w-0">
+                <label htmlFor="workAuth" className="sr-only">
+                  Work Authorization (NL / EU)
                 </label>
                 <select
-                  id="degree"
-                  value={degree}
-                  onChange={(e) => setDegree(e.target.value)}
-                  className={selectClass(degree)}
+                  id="workAuth"
+                  value={workAuth}
+                  onChange={(e) => {
+                    setWorkAuth(e.target.value);
+                    markDirty();
+                  }}
+                  className={selectClass(workAuth)}
                 >
                   <option value="" disabled>
-                    Highest degree
+                    Work authorization (NL / EU)
                   </option>
-                  {DEGREE_OPTIONS.map((opt) => (
+                  {WORK_AUTH_OPTIONS.map((opt) => (
                     <option
                       key={opt}
                       value={opt}
@@ -595,263 +761,159 @@ export function ProfileForm({ profile }: Props) {
                   ))}
                 </select>
               </div>
+
               <div className="min-w-0">
-                <label htmlFor="fieldOfStudy" className="sr-only">
-                  Field of Study
+                <label htmlFor="experienceLevel" className="sr-only">
+                  Experience Level
                 </label>
-                <input
-                  id="fieldOfStudy"
-                  type="text"
-                  value={fieldOfStudy}
-                  onChange={(e) => setFieldOfStudy(e.target.value)}
-                  placeholder="Field of study"
-                  className={inputClass}
-                />
+                <select
+                  id="experienceLevel"
+                  value={experienceLevel}
+                  onChange={(e) => {
+                    setExperienceLevel(e.target.value);
+                    markDirty();
+                  }}
+                  className={selectClass(experienceLevel)}
+                >
+                  <option value="" disabled>
+                    Experience level
+                  </option>
+                  {EXPERIENCE_LEVELS.map((opt) => (
+                    <option
+                      key={opt}
+                      value={opt}
+                      className="text-text-primary"
+                    >
+                      {opt}
+                    </option>
+                  ))}
+                </select>
               </div>
+
               <div className="min-w-0">
-                <label htmlFor="institution" className="sr-only">
-                  School or University
+                <label htmlFor="yearsExperience" className="sr-only">
+                  Years of Experience
                 </label>
                 <input
-                  id="institution"
-                  type="text"
-                  value={institution}
-                  onChange={(e) => setInstitution(e.target.value)}
-                  placeholder="School or university"
-                  className={inputClass}
-                />
-              </div>
-              <div className="min-w-0">
-                <label htmlFor="graduationYear" className="sr-only">
-                  Graduation Year
-                </label>
-                <input
-                  id="graduationYear"
-                  type="text"
-                  value={graduationYear}
-                  onChange={(e) => setGraduationYear(e.target.value)}
-                  placeholder="Graduation year"
+                  id="yearsExperience"
+                  type="number"
+                  min={0}
+                  max={60}
+                  value={yearsExperience}
+                  onChange={(e) => {
+                    setYearsExperience(e.target.value);
+                    markDirty();
+                  }}
+                  placeholder="Years of experience"
                   className={inputClass}
                 />
               </div>
             </div>
-          </details>
 
-          {/* Drawer 3: Contact & Preferences */}
-          <details className="group">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary [&::-webkit-details-marker]:hidden">
-              <span>Contact &amp; Preferences</span>
-              <ChevronDown className="h-4 w-4 text-text-muted transition-transform group-open:rotate-180" />
-            </summary>
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
+              <TagInput
+                id="industries"
+                label="Industries"
+                tags={industries}
+                placeholder="Industries (e.g. Tech)"
+                onChange={(next) => {
+                  setIndustries(next);
+                  markDirty();
+                }}
+              />
+              <TagInput
+                id="preferredLocations"
+                label="Preferred Cities (NL)"
+                tags={preferredLocations}
+                placeholder="Preferred cities (e.g. Amsterdam)"
+                onChange={(next) => {
+                  setPreferredLocations(next);
+                  markDirty();
+                }}
+              />
+            </div>
 
-            <div className="space-y-4 border-t border-border bg-surface p-3 sm:p-4">
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
-                <div className="min-w-0">
-                  <label htmlFor="email" className="sr-only">
-                    Email
-                  </label>
-                  <input
-                    id="email"
-                    type="email"
-                    value={profile?.email ?? ""}
-                    placeholder="Email"
-                    disabled
-                    className={`${baseFieldClass} bg-surface-secondary text-text-muted`}
-                  />
-                </div>
-
-                <div className="min-w-0">
-                  <label htmlFor="phone" className="sr-only">
-                    Phone Number
-                  </label>
-                  <input
-                    id="phone"
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="Phone (+31 6 ...)"
-                    className={inputClass}
-                  />
-                </div>
-
-                <div className="min-w-0">
-                  <label htmlFor="portfolioUrl" className="sr-only">
-                    Portfolio or Website URL
-                  </label>
-                  <input
-                    id="portfolioUrl"
-                    type="text"
-                    inputMode="url"
-                    value={portfolioUrl}
-                    onChange={(e) => setPortfolioUrl(e.target.value)}
-                    onBlur={() => {
-                      const trimmed = portfolioUrl.trim();
-                      if (trimmed && !/^https?:\/\//i.test(trimmed)) {
-                        setPortfolioUrl(`https://${trimmed}`);
-                      }
-                    }}
-                    placeholder="Portfolio or website URL"
-                    className={inputClass}
-                  />
-                </div>
-
-                <div className="min-w-0">
-                  <label htmlFor="workAuth" className="sr-only">
-                    Work Authorization (NL / EU)
-                  </label>
-                  <select
-                    id="workAuth"
-                    value={workAuth}
-                    onChange={(e) => setWorkAuth(e.target.value)}
-                    className={selectClass(workAuth)}
-                  >
-                    <option value="" disabled>
-                      Work authorization (NL / EU)
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-4">
+              <div className="min-w-0">
+                <label htmlFor="remotePreference" className="sr-only">
+                  Remote Preference
+                </label>
+                <select
+                  id="remotePreference"
+                  value={remotePreference}
+                  onChange={(e) => {
+                    setRemotePreference(e.target.value);
+                    markDirty();
+                  }}
+                  className={selectClass(remotePreference)}
+                >
+                  <option value="" disabled>
+                    Remote preference
+                  </option>
+                  {REMOTE_OPTIONS.map((opt) => (
+                    <option
+                      key={opt}
+                      value={opt}
+                      className="text-text-primary"
+                    >
+                      {opt}
                     </option>
-                    {WORK_AUTH_OPTIONS.map((opt) => (
-                      <option
-                        key={opt}
-                        value={opt}
-                        className="text-text-primary"
-                      >
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="min-w-0">
-                  <label htmlFor="experienceLevel" className="sr-only">
-                    Experience Level
-                  </label>
-                  <select
-                    id="experienceLevel"
-                    value={experienceLevel}
-                    onChange={(e) => setExperienceLevel(e.target.value)}
-                    className={selectClass(experienceLevel)}
-                  >
-                    <option value="" disabled>
-                      Experience level
-                    </option>
-                    {EXPERIENCE_LEVELS.map((opt) => (
-                      <option
-                        key={opt}
-                        value={opt}
-                        className="text-text-primary"
-                      >
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="min-w-0">
-                  <label htmlFor="yearsExperience" className="sr-only">
-                    Years of Experience
-                  </label>
-                  <input
-                    id="yearsExperience"
-                    type="number"
-                    min={0}
-                    max={60}
-                    value={yearsExperience}
-                    onChange={(e) => setYearsExperience(e.target.value)}
-                    placeholder="Years of experience"
-                    className={inputClass}
-                  />
-                </div>
+                  ))}
+                </select>
               </div>
 
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
-                <TagInput
-                  id="industries"
-                  label="Industries"
-                  tags={industries}
-                  placeholder="Industries (e.g. Tech)"
-                  onChange={setIndustries}
-                />
-                <TagInput
-                  id="preferredLocations"
-                  label="Preferred Cities (NL)"
-                  tags={preferredLocations}
-                  placeholder="Preferred cities (e.g. Amsterdam)"
-                  onChange={setPreferredLocations}
+              <div className="min-w-0">
+                <label htmlFor="salaryExpectation" className="sr-only">
+                  Salary or Stage Stipend
+                </label>
+                <input
+                  id="salaryExpectation"
+                  type="text"
+                  value={salaryExpectation}
+                  onChange={(e) => {
+                    setSalaryExpectation(e.target.value);
+                    markDirty();
+                  }}
+                  placeholder="Salary / stage stipend (€500/mo)"
+                  className={inputClass}
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-4">
-                <div className="min-w-0">
-                  <label htmlFor="remotePreference" className="sr-only">
-                    Remote Preference
-                  </label>
-                  <select
-                    id="remotePreference"
-                    value={remotePreference}
-                    onChange={(e) => setRemotePreference(e.target.value)}
-                    className={selectClass(remotePreference)}
-                  >
-                    <option value="" disabled>
-                      Remote preference
+              <div className="min-w-0">
+                <label htmlFor="coverLetterTone" className="sr-only">
+                  Cover Letter Tone
+                </label>
+                <select
+                  id="coverLetterTone"
+                  value={coverLetterTone}
+                  onChange={(e) => {
+                    setCoverLetterTone(e.target.value);
+                    markDirty();
+                  }}
+                  className={selectClass(coverLetterTone)}
+                >
+                  <option value="" disabled>
+                    Cover letter tone
+                  </option>
+                  {TONE_OPTIONS.map((opt) => (
+                    <option
+                      key={opt}
+                      value={opt}
+                      className="text-text-primary"
+                    >
+                      {opt}
                     </option>
-                    {REMOTE_OPTIONS.map((opt) => (
-                      <option
-                        key={opt}
-                        value={opt}
-                        className="text-text-primary"
-                      >
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="min-w-0">
-                  <label htmlFor="salaryExpectation" className="sr-only">
-                    Salary or Stage Stipend
-                  </label>
-                  <input
-                    id="salaryExpectation"
-                    type="text"
-                    value={salaryExpectation}
-                    onChange={(e) => setSalaryExpectation(e.target.value)}
-                    placeholder="Salary / stage stipend (€500/mo)"
-                    className={inputClass}
-                  />
-                </div>
-
-                <div className="min-w-0">
-                  <label htmlFor="coverLetterTone" className="sr-only">
-                    Cover Letter Tone
-                  </label>
-                  <select
-                    id="coverLetterTone"
-                    value={coverLetterTone}
-                    onChange={(e) => setCoverLetterTone(e.target.value)}
-                    className={selectClass(coverLetterTone)}
-                  >
-                    <option value="" disabled>
-                      Cover letter tone
-                    </option>
-                    {TONE_OPTIONS.map((opt) => (
-                      <option
-                        key={opt}
-                        value={opt}
-                        className="text-text-primary"
-                      >
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                  ))}
+                </select>
               </div>
             </div>
-          </details>
-        </div>
+          </div>
+        </details>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-border bg-surface-secondary px-5 py-4 sm:px-6">
+      <div className="mt-6 flex flex-col items-center gap-3 border-t border-border/70 pt-5">
         <HapticBox
-          className="relative block w-full"
+          className="relative inline-flex w-full sm:w-auto"
           overlayClassName="rounded-full"
           disabled={isPending}
           onTap={() => {
@@ -862,19 +924,41 @@ export function ProfileForm({ profile }: Props) {
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+            onClick={() => triggerNavFeedback()}
+            className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full border border-border bg-surface-secondary px-6 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-surface-tertiary disabled:opacity-60 sm:w-auto"
           >
             {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-            Save Profile
+            Save changes
           </button>
         </HapticBox>
         {error && <p className="text-center text-sm text-error">{error}</p>}
-        {success && (
-          <p className="text-center text-sm text-success">
-            Profile saved successfully.
-          </p>
-        )}
       </div>
+
+      {isDirty && (
+        <div className="fixed bottom-[calc(7.25rem+env(safe-area-inset-bottom))] left-1/2 z-30 -translate-x-1/2 md:bottom-24">
+          <div className="glass-dock animate-fg-fade rounded-full border border-accent/25 p-1">
+            <HapticBox
+              className="relative inline-flex"
+              overlayClassName="rounded-full"
+              disabled={isPending}
+              onTap={() => {
+                triggerNavFeedback();
+                formRef.current?.requestSubmit();
+              }}
+            >
+              <button
+                type="submit"
+                disabled={isPending}
+                onClick={() => triggerNavFeedback()}
+                className="inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent px-5 py-2 text-sm font-medium text-accent-foreground shadow-card transition-opacity hover:opacity-90 disabled:opacity-60"
+              >
+                {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+                Save changes
+              </button>
+            </HapticBox>
+          </div>
+        </div>
+      )}
     </form>
   );
 }

@@ -1,3 +1,6 @@
+import { Check } from "lucide-react";
+
+import { MatchRing } from "@/components/ui/MatchRing";
 import type { MissingField } from "@/types";
 
 type Props = {
@@ -6,52 +9,52 @@ type Props = {
 };
 
 const FRIENDLY_LABELS: Record<MissingField, string> = {
-  "FULL NAME": "Full name",
-  PHONE: "Phone",
-  LOCATION: "Location",
-  "JOB TITLE": "Current role",
-  "EXPERIENCE LEVEL": "Experience level",
-  "YEARS EXP": "Years of experience",
-  SKILLS: "Skills",
-  "WORK EXPERIENCE": "Work experience",
-  EDUCATION: "Education",
+  "FULL NAME": "full name",
+  PHONE: "phone",
+  LOCATION: "location",
+  "JOB TITLE": "current role",
+  "EXPERIENCE LEVEL": "experience level",
+  "YEARS EXP": "years of experience",
+  SKILLS: "skills",
+  "WORK EXPERIENCE": "work experience",
+  EDUCATION: "education",
 };
 
 export function ProfileAttentionBanner({
   completionPercent,
   missingFields,
 }: Props) {
-  if (completionPercent === 100) return null;
-
+  const isComplete = completionPercent >= 100;
   const shown = missingFields
     .slice(0, 3)
     .map((field) => FRIENDLY_LABELS[field] ?? field.toLowerCase());
   const remainingCount = Math.max(0, missingFields.length - shown.length);
 
   return (
-    <section className="rounded-2xl border border-border bg-surface px-5 py-4 shadow-card">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-medium text-text-primary">
-          Profile progress
-        </p>
-        <span className="text-sm font-semibold text-accent">
-          {completionPercent}%
+    <header className="flex items-center justify-between gap-4">
+      <div className="min-w-0">
+        <h1 className="page-title">Profile</h1>
+        {!isComplete && shown.length > 0 && (
+          <p className="mt-1 truncate text-xs text-text-muted">
+            Next up: {shown.join(", ")}
+            {remainingCount > 0 ? ` + ${remainingCount} more` : ""}.
+          </p>
+        )}
+      </div>
+
+      {isComplete ? (
+        <span className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border border-success-light bg-success-lightest px-3 py-1 text-xs font-medium text-success-foreground">
+          <Check className="h-3.5 w-3.5" />
+          Complete
         </span>
-      </div>
-
-      <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-tertiary">
-        <div
-          className="h-full rounded-full bg-accent transition-all duration-300"
-          style={{ width: `${Math.max(4, Math.min(100, completionPercent))}%` }}
+      ) : (
+        <MatchRing
+          score={completionPercent}
+          size={42}
+          animate
+          className="flex-shrink-0"
         />
-      </div>
-
-      {shown.length > 0 && (
-        <p className="mt-2 text-xs text-text-muted">
-          Next up: {shown.join(", ")}
-          {remainingCount > 0 ? ` + ${remainingCount} more` : ""}.
-        </p>
       )}
-    </section>
+    </header>
   );
 }

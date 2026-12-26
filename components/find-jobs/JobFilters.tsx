@@ -5,6 +5,7 @@ import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 
 import { HapticBox } from "@/components/layout/IOSHapticOverlay";
 import { triggerNavFeedback } from "@/lib/feedback";
+import { MATCH_THRESHOLD } from "@/lib/utils";
 
 export type MatchFilter = "all" | "high" | "low";
 export type InternshipFilter = "all" | "internship" | "regular";
@@ -47,12 +48,12 @@ export function JobFilters({
   const advancedCount =
     (search.trim() ? 1 : 0) +
     (sortOption !== "score" ? 1 : 0) +
-    (mboFilter === "unknown" || mboFilter === "no" ? 1 : 0) +
-    (internshipFilter === "regular" ? 1 : 0) +
+    (mboFilter !== "all" ? 1 : 0) +
+    (internshipFilter !== "all" ? 1 : 0) +
     (matchFilter === "low" ? 1 : 0);
 
   function pillClass(active: boolean) {
-    return `inline-flex min-h-9 flex-shrink-0 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all duration-500 ease-out ${
+    return `inline-flex min-h-9 flex-shrink-0 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all duration-300 ease-out ${
       active
         ? "border-accent/40 bg-accent-light text-accent"
         : "border-border bg-surface text-text-secondary hover:bg-surface-secondary hover:text-text-primary"
@@ -103,51 +104,7 @@ export function JobFilters({
               }}
               className={pillClass(matchFilter === "high")}
             >
-              Best Matches (70%+)
-            </button>
-          </HapticBox>
-
-          <HapticBox
-            overlayClassName="rounded-full"
-            onTap={() => {
-              triggerNavFeedback();
-              onInternshipFilterChange(
-                internshipFilter === "internship" ? "all" : "internship",
-              );
-            }}
-          >
-            <button
-              type="button"
-              aria-pressed={internshipFilter === "internship"}
-              onClick={() => {
-                triggerNavFeedback();
-                onInternshipFilterChange(
-                  internshipFilter === "internship" ? "all" : "internship",
-                );
-              }}
-              className={pillClass(internshipFilter === "internship")}
-            >
-              Internships
-            </button>
-          </HapticBox>
-
-          <HapticBox
-            overlayClassName="rounded-full"
-            onTap={() => {
-              triggerNavFeedback();
-              onMboFilterChange(mboFilter === "yes" ? "all" : "yes");
-            }}
-          >
-            <button
-              type="button"
-              aria-pressed={mboFilter === "yes"}
-              onClick={() => {
-                triggerNavFeedback();
-                onMboFilterChange(mboFilter === "yes" ? "all" : "yes");
-              }}
-              className={pillClass(mboFilter === "yes")}
-            >
-              Accepts MBO
+              Best matches ({MATCH_THRESHOLD}%+)
             </button>
           </HapticBox>
         </div>
@@ -166,12 +123,16 @@ export function JobFilters({
               triggerNavFeedback();
               setIsOpen((prev) => !prev);
             }}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary"
+            className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+              isOpen || advancedCount > 0
+                ? "border-accent/40 bg-accent-muted text-accent"
+                : "border-border bg-surface text-text-secondary hover:bg-surface-secondary hover:text-text-primary"
+            }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             More filters
             {advancedCount > 0 && (
-              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-accent-foreground">
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-semibold text-accent-foreground">
                 {advancedCount}
               </span>
             )}
@@ -180,7 +141,7 @@ export function JobFilters({
       </div>
 
       {isOpen && (
-        <div className="grid grid-cols-1 gap-3 rounded-2xl border border-border bg-surface p-3.5 shadow-card sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_0.9fr]">
+        <div className="animate-fg-fade grid grid-cols-1 gap-3 rounded-2xl border border-border bg-surface p-3.5 shadow-card sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_0.9fr]">
           <div className="relative">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
@@ -188,6 +149,7 @@ export function JobFilters({
             />
             <input
               type="text"
+              aria-label="Filter by company or role"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Filter by company or role..."

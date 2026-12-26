@@ -7,6 +7,7 @@ import { initAudioWarmup, triggerNavFeedback } from "@/lib/feedback";
 import { isAccountRoute } from "@/lib/routes";
 import { Navbar } from "./Navbar";
 import { PageLoader } from "./PageLoader";
+import { Toaster } from "./Toaster";
 
 type Props = {
   children: React.ReactNode;
@@ -65,6 +66,7 @@ export function ExperienceProvider({ children }: Props) {
       ) : (
         children
       )}
+      <Toaster />
     </>
   );
 }

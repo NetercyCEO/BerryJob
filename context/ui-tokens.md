@@ -20,21 +20,21 @@ Design tokens for BerryJob (warm porcelain-cream light mode + FlowGen-inspired m
   --color-surface-muted: #f7efe9;
 
   /* Borders */
-  --color-border: #ebe0da;
+  --color-border: #e5d8d0;
   --color-border-light: #f1e8e3;
   --color-border-muted: #dfd2cb;
 
-  /* Text — warm espresso cocoa */
+  /* Text — warm espresso cocoa (WCAG AA compliant) */
   --color-text-primary: #1f1716;
   --color-text-secondary: #6d5f5b;
-  --color-text-muted: #998a85;
+  --color-text-muted: #7f716c;
   --color-text-dark: #3b2f2c;
   --color-text-darker: #2d2320;
   --color-text-darkest: #1a1211;
   --color-text-black: #140e0d;
   --color-text-slate: #261c1a;
   --color-text-slate-medium: #6d5f5b;
-  --color-chart-axis: #998a85;
+  --color-chart-axis: #7f716c;
 
   /* Primary accent — velvet berry */
   --color-accent: #b8295e;
@@ -75,8 +75,18 @@ Design tokens for BerryJob (warm porcelain-cream light mode + FlowGen-inspired m
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-full: 9999px;
+
+  /* Shadows & Motion */
+  --shadow-card: 0px 1px 3px rgba(31, 23, 22, 0.05), 0px 4px 16px -6px rgba(31, 23, 22, 0.06);
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-glide: cubic-bezier(0.4, 0, 0.2, 1);
 }
 ```
+
+### Dark Mode Overrides (`html.dark`)
+
+- Matte charcoal backgrounds (`#212121`, `#2a2a2a`, `#252525`, `#303030`, `#181818`), luminous berry accent (`#e0457b`), WCAG AA muted text (`--color-text-muted: #949494`, `--color-chart-axis: #9e9e9e`), and 1px top depth hairline (`--color-hairline: rgba(255, 255, 255, 0.06)`) applied as `inset 0 1px 0 var(--color-hairline)` on `.shadow-card`.
+- Global utilities: `.page-title` (Cormorant Garamond `clamp(1.875rem, 3.2vw, 2.5rem)`), `.card-lift` (subtle `-2px` hover lift), `.skeleton-shimmer` (reduced-motion safe moving shimmer), `.glass-nav`, `.glass-dock`, and global `focus-visible` 2px berry outline ring.
 
 ---
 

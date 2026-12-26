@@ -2,7 +2,10 @@ export const dynamic = "force-dynamic";
 
 import { notFound } from "next/navigation";
 
-import { ApplyOptionsCard } from "@/components/job-details/ApplyOptionsCard";
+import {
+  ApplyOptionsCard,
+  JobSummarySidebar,
+} from "@/components/job-details/ApplyOptionsCard";
 import { CompanyResearch } from "@/components/job-details/CompanyResearch";
 import { JobActions } from "@/components/job-details/JobActions";
 import { JobDescription } from "@/components/job-details/JobDescription";
@@ -50,58 +53,74 @@ export default async function JobDetailsPage({ params }: Props) {
   }
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[820px] flex-col gap-6 px-4 pb-36 pt-5 sm:px-6 sm:pt-8 md:pb-8 lg:px-0">
-        <JobActions
-          jobId={job.id}
-          initialStatus={currentStatus}
-          showBackLink
-          showStatusSelector
-        />
+    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-5xl flex-col gap-6 px-4 pb-36 pt-5 sm:px-6 sm:pt-8 md:pb-24">
+      <JobActions jobId={job.id} applyUrl={applyUrl} />
 
-        <JobInfo job={job} />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-6">
+          <JobInfo
+            job={job}
+            initialStatus={currentStatus}
+            applyUrl={applyUrl}
+          />
 
-        <MatchScore
-          matchReason={job.match_reason}
-          matchedSkills={job.matched_skills}
-          missingSkills={job.missing_skills}
-          acceptsMbo={job.accepts_mbo}
-          mboNotes={job.mbo_notes}
-          isInternship={job.is_internship}
-        />
+          <JobDescription
+            jobId={job.id}
+            summary={job.about_company}
+            aboutRole={job.about_role}
+            responsibilities={job.responsibilities}
+            requirements={job.requirements}
+            niceToHave={job.nice_to_have}
+            benefits={job.benefits}
+            sourceUrl={applyUrl}
+          />
 
-        <JobDescription
-          jobId={job.id}
-          summary={job.about_company}
-          aboutRole={job.about_role}
-          responsibilities={job.responsibilities}
-          requirements={job.requirements}
-          niceToHave={job.nice_to_have}
-          benefits={job.benefits}
-          sourceUrl={applyUrl}
-        />
+          <MatchScore
+            matchReason={job.match_reason}
+            matchedSkills={job.matched_skills}
+            missingSkills={job.missing_skills}
+            acceptsMbo={job.accepts_mbo}
+            mboNotes={job.mbo_notes}
+            isInternship={job.is_internship}
+          />
 
-        <CompanyResearch
-          company={company}
-          jobId={job.id}
-          research={job.company_research}
-        />
+          <CompanyResearch
+            company={company}
+            jobId={job.id}
+            research={job.company_research}
+          />
 
-        <TailorResumeCard
-          jobId={job.id}
-          company={company}
-          isTailored={job.is_tailored}
-          tailoredMatchScore={job.tailored_match_score}
-          initialCoverLetter={job.cover_letter}
-        />
+          <TailorResumeCard
+            jobId={job.id}
+            company={company}
+            isTailored={job.is_tailored}
+            tailoredMatchScore={job.tailored_match_score}
+            initialCoverLetter={job.cover_letter}
+          />
 
-        <ApplyOptionsCard
-          jobId={job.id}
-          initialStatus={currentStatus}
-          title={job.title ?? ""}
-          company={company}
-          location={job.location}
-          applyUrl={applyUrl}
-        />
-      </main>
+          <ApplyOptionsCard
+            jobId={job.id}
+            initialStatus={currentStatus}
+            title={job.title ?? ""}
+            company={company}
+            location={job.location}
+            applyUrl={applyUrl}
+          />
+        </div>
+
+        <aside className="hidden lg:sticky lg:top-24 lg:flex lg:flex-col lg:gap-4">
+          <JobSummarySidebar
+            jobId={job.id}
+            initialStatus={currentStatus}
+            matchScore={job.match_score ?? 0}
+            isTailored={job.is_tailored}
+            tailoredMatchScore={job.tailored_match_score}
+            title={job.title ?? ""}
+            company={company}
+            applyUrl={applyUrl}
+          />
+        </aside>
+      </div>
+    </main>
   );
 }

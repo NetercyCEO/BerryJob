@@ -16,12 +16,12 @@ const CocoaJar3D = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="mx-auto h-[240px] w-full max-w-[320px] sm:h-[280px]" />
+      <div className="mx-auto h-[150px] w-full max-w-[220px] sm:h-[200px] sm:max-w-[260px] lg:h-[280px] lg:max-w-[320px]" />
     ),
   },
 );
 
-type AuthMode = "signin" | "signup" | "magic";
+type AuthMode = "signin" | "signup";
 
 const errorMessages: Record<string, string> = {
   callback: "We could not finish signing you in. Please try again.",
@@ -76,7 +76,7 @@ export function LoginCard({ error, next }: Props) {
       return;
     }
 
-    if (mode !== "magic" && password.length < 6) {
+    if (password.length < 6) {
       setFormError("Password must be at least 6 characters.");
       return;
     }
@@ -99,40 +99,25 @@ export function LoginCard({ error, next }: Props) {
         return;
       }
 
-      if (mode === "signup") {
-        const { data, error: signUpError } = await supabase.auth.signUp({
-          email: trimmedEmail,
-          password,
-          options: {
-            emailRedirectTo: buildCallbackUrl(),
-          },
-        });
-        if (signUpError) {
-          setFormError(signUpError.message);
-          return;
-        }
-        if (data.session) {
-          router.push(next ?? "/profile");
-          router.refresh();
-          return;
-        }
-        setSuccessMessage(
-          "Account created! Check your email to confirm your address before signing in.",
-        );
-        return;
-      }
-
-      const { error: otpError } = await supabase.auth.signInWithOtp({
+      const { data, error: signUpError } = await supabase.auth.signUp({
         email: trimmedEmail,
+        password,
         options: {
           emailRedirectTo: buildCallbackUrl(),
         },
       });
-      if (otpError) {
-        setFormError(otpError.message);
+      if (signUpError) {
+        setFormError(signUpError.message);
         return;
       }
-      setSuccessMessage("Check your inbox for your 1-click sign-in link.");
+      if (data.session) {
+        router.push(next ?? "/profile");
+        router.refresh();
+        return;
+      }
+      setSuccessMessage(
+        "Account created! Check your email to confirm your address before signing in.",
+      );
     } catch {
       setFormError("Something went wrong. Please try again.");
     } finally {
@@ -141,49 +126,42 @@ export function LoginCard({ error, next }: Props) {
   }
 
   return (
-    <section className="mx-auto flex min-h-[100svh] max-w-5xl items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
+    <section className="mx-auto flex min-h-[100svh] max-w-5xl items-center justify-center px-4 py-4 sm:px-6 sm:py-10">
       <div className="grid w-full overflow-hidden rounded-[24px] border border-border bg-surface shadow-card lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="landing-hero-glow flex flex-col items-center justify-between gap-4 border-b border-border p-6 text-center sm:p-10 lg:border-b-0 lg:border-r">
+        <div className="landing-hero-glow flex flex-col items-center justify-between gap-2.5 border-b border-border p-4 text-center sm:gap-4 sm:p-8 lg:border-b-0 lg:border-r">
           <div className="flex w-full items-center justify-between gap-2">
-            <Logo href="/" />
+            <Logo href="/" showWordmark />
             <ThemeToggle className="bg-surface/80 backdrop-blur-sm" />
           </div>
 
-          <div className="my-2 w-full">
-            <CocoaJar3D />
+          <div className="w-full">
+            <CocoaJar3D className="h-[150px] w-full max-w-[220px] sm:h-[200px] sm:max-w-[260px] lg:h-[280px] lg:max-w-[320px]" />
           </div>
 
-          <h1 className="font-display max-w-sm text-2xl font-medium leading-tight tracking-[-0.02em] text-text-darkest sm:text-3xl">
+          <h1 className="font-display max-w-sm text-xl font-medium leading-tight tracking-[-0.02em] text-text-darkest sm:text-2xl lg:text-3xl">
             Your calm space for Dutch roles &amp;{" "}
             <em className="italic-accent text-accent">internships.</em>
           </h1>
         </div>
 
-        <div className="flex flex-col justify-center p-6 sm:p-10">
-          <h2 className="text-2xl font-semibold leading-8 text-text-primary sm:text-3xl sm:leading-9">
-            {mode === "signin"
-              ? "Welcome back"
-              : mode === "signup"
-                ? "Create account"
-                : "Sign in with Magic Link"}
+        <div className="flex flex-col justify-center p-4 sm:p-8">
+          <h2 className="text-xl font-semibold leading-7 text-text-primary sm:text-2xl sm:leading-8 lg:text-3xl lg:leading-9">
+            {mode === "signin" ? "Welcome back" : "Create account"}
           </h2>
 
-          <div className="relative mt-6 grid grid-cols-3 gap-1 rounded-xl border border-border bg-surface-secondary p-1">
+          <div className="relative mt-4 grid grid-cols-2 gap-1 rounded-xl border border-border bg-surface-secondary p-1 sm:mt-6">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute inset-y-1 left-1 rounded-lg bg-surface shadow-card transition-transform duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
               style={{
-                width: "calc((100% - 0.5rem) / 3)",
-                transform: `translate3d(${
-                  (mode === "signin" ? 0 : mode === "signup" ? 1 : 2) * 100
-                }%, 0, 0)`,
+                width: "calc((100% - 0.5rem) / 2)",
+                transform: `translate3d(${(mode === "signin" ? 0 : 1) * 100}%, 0, 0)`,
               }}
             />
             {(
               [
                 { key: "signin", label: "Sign in" },
                 { key: "signup", label: "Sign up" },
-                { key: "magic", label: "Magic link" },
               ] as const
             ).map((tab) => (
               <div key={tab.key} className="relative z-10">
@@ -210,7 +188,7 @@ export function LoginCard({ error, next }: Props) {
           {formError && (
             <div
               role="alert"
-              className="mt-5 rounded-xl border border-error bg-surface-secondary px-4 py-3 text-sm text-error"
+              className="mt-4 rounded-xl border border-error bg-surface-secondary px-4 py-3 text-sm text-error sm:mt-5"
             >
               {formError}
             </div>
@@ -219,14 +197,18 @@ export function LoginCard({ error, next }: Props) {
           {successMessage && (
             <div
               role="status"
-              className="mt-5 flex items-start gap-2 rounded-xl border border-success-light bg-success-lightest px-4 py-3 text-sm text-success-foreground"
+              className="mt-4 flex items-start gap-2 rounded-xl border border-success-light bg-success-lightest px-4 py-3 text-sm text-success-foreground sm:mt-5"
             >
               <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0" />
               <span>{successMessage}</span>
             </div>
           )}
 
-          <form ref={formRef} onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form
+            ref={formRef}
+            onSubmit={handleSubmit}
+            className="mt-4 space-y-3.5 sm:mt-6 sm:space-y-4"
+          >
             <div className="relative">
               <label htmlFor="auth-email" className="sr-only">
                 Email
@@ -244,27 +226,25 @@ export function LoginCard({ error, next }: Props) {
               />
             </div>
 
-            {mode !== "magic" && (
-              <div className="relative">
-                <label htmlFor="auth-password" className="sr-only">
-                  Password
-                </label>
-                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
-                <input
-                  id="auth-password"
-                  type="password"
-                  autoComplete={
-                    mode === "signin" ? "current-password" : "new-password"
-                  }
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password (6+ characters)"
-                  className={inputClass}
-                />
-              </div>
-            )}
+            <div className="relative">
+              <label htmlFor="auth-password" className="sr-only">
+                Password
+              </label>
+              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+              <input
+                id="auth-password"
+                type="password"
+                autoComplete={
+                  mode === "signin" ? "current-password" : "new-password"
+                }
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password (6+ characters)"
+                className={inputClass}
+              />
+            </div>
 
             <HapticBox
               className="relative block w-full"
@@ -278,11 +258,7 @@ export function LoginCard({ error, next }: Props) {
                 className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
               >
                 {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-                {mode === "signin"
-                  ? "Sign in"
-                  : mode === "signup"
-                    ? "Create account"
-                    : "Send Magic Link"}
+                {mode === "signin" ? "Sign in" : "Create account"}
               </button>
             </HapticBox>
           </form>

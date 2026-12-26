@@ -22,13 +22,13 @@ function SkillBadge({
   const Icon = isMatched ? Check : X;
   const className = isMatched
     ? "bg-success-lightest text-success-foreground"
-    : "bg-accent-muted text-accent";
+    : "bg-surface-tertiary text-text-secondary";
 
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium ${className}`}
     >
-      <Icon className="h-3 w-3" />
+      <Icon className="h-3 w-3" aria-hidden="true" />
       {skill}
     </span>
   );
@@ -43,11 +43,11 @@ export function MatchScore({
   isInternship,
 }: Props) {
   return (
-    <>
-      <section className="rounded-2xl border border-border bg-surface p-6 shadow-card">
-        <div className="mb-4 flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-success-lightest">
-            <Sparkles className="h-4 w-4 text-success" />
+    <section className="rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-6">
+      <div>
+        <div className="mb-3 flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-tertiary text-text-secondary">
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
           </div>
           <h2 className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
             Match Reasoning
@@ -56,33 +56,25 @@ export function MatchScore({
         <p className="text-sm leading-6 text-text-primary">
           {matchReason ?? "No match reasoning is available for this role yet."}
         </p>
-      </section>
+      </div>
 
       {(isInternship || mboNotes) && (
-        <section className="rounded-2xl border border-border bg-surface p-6 shadow-card">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-5 border-t border-border pt-5">
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-info-lightest">
-                <GraduationCap className="h-4 w-4 text-info-medium" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-tertiary text-text-secondary">
+                <GraduationCap className="h-4 w-4" aria-hidden="true" />
               </div>
               <h2 className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
                 MBO &amp; Internship Eligibility
               </h2>
             </div>
 
-            <span
-              className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                acceptsMbo === "yes"
-                  ? "bg-success-lightest text-success-foreground"
-                  : acceptsMbo === "no"
-                    ? "bg-accent-muted text-accent"
-                    : "bg-surface-secondary text-text-secondary"
-              }`}
-            >
+            <span className="rounded-full bg-surface-tertiary px-2.5 py-0.5 text-xs font-medium text-text-secondary">
               {acceptsMbo === "yes"
-                ? "Accepts MBO Students"
+                ? "Accepts MBO"
                 : acceptsMbo === "no"
-                  ? "HBO / WO Level"
+                  ? "HBO / WO"
                   : "MBO Unspecified"}
             </span>
           </div>
@@ -90,21 +82,21 @@ export function MatchScore({
             {mboNotes ??
               "Check the job post details to confirm MBO eligibility."}
           </p>
-        </section>
+        </div>
       )}
 
-      <section className="rounded-2xl border border-border bg-surface p-6 shadow-card">
+      <div className="mt-5 border-t border-border pt-5">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
           Skills vs Your Profile
         </h2>
 
-        <div className="mt-4 grid gap-5 sm:grid-cols-2">
+        <div className="mt-3.5 grid gap-5 sm:grid-cols-2">
           <div>
             <p className="mb-2 text-xs font-medium text-text-muted">
-              Matched Skills ({matchedSkills.length})
+              Matched ({matchedSkills.length})
             </p>
             {matchedSkills.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {matchedSkills.map((skill) => (
                   <SkillBadge key={skill} skill={skill} type="matched" />
                 ))}
@@ -119,7 +111,7 @@ export function MatchScore({
               Gaps to Address ({missingSkills.length})
             </p>
             {missingSkills.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {missingSkills.map((skill) => (
                   <SkillBadge key={skill} skill={skill} type="missing" />
                 ))}
@@ -129,7 +121,7 @@ export function MatchScore({
             )}
           </div>
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }

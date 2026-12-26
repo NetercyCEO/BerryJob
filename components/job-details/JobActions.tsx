@@ -2,167 +2,212 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import {
-  ArrowLeft,
-  ChevronDown,
-  ExternalLink,
-  Loader2,
-  Search,
-  Trash2,
-} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ExternalLink, MoreHorizontal, Trash2 } from "lucide-react";
 
-import { deleteJob, updateApplicationStatus } from "@/actions/jobs";
-import type { ApplicationStatus } from "@/types";
+import { deleteJob } from "@/actions/jobs";
+import { HapticBox } from "@/components/layout/IOSHapticOverlay";
+import { triggerNavFeedback } from "@/lib/feedback";
+import { showToast } from "@/lib/toast";
 
-const STATUS_OPTIONS: Array<{ value: ApplicationStatus; label: string }> = [
-  { value: "new", label: "New" },
-  { value: "saved", label: "Saved" },
-  { value: "applied", label: "Applied" },
-  { value: "interview", label: "Interview" },
-  { value: "offer", label: "Offer" },
-  { value: "rejected", label: "Rejected" },
-];
+const PENDING_DELETE_KEY = "berryjob:pending-delete";
+const PENDING_DELETE_EVENT = "berryjob:pending-delete-change";
+const JOB_DELETED_EVENT = "berryjob:job-deleted";
 
 type Props = {
-  jobId?: string;
-  initialStatus?: ApplicationStatus;
+  jobId: string;
   applyUrl?: string | null;
-  company?: string;
-  title?: string;
-  showBackLink?: boolean;
-  showStatusSelector?: boolean;
-  showApplyButton?: boolean;
 };
 
-export function JobActions({
-  jobId,
-  initialStatus = "new",
-  applyUrl,
-  company = "this company",
-  title = "",
-  showBackLink = false,
-  showStatusSelector = false,
-  showApplyButton = false,
-}: Props) {
-  const router = useRouter();
-  const [status, setStatus] = useState<ApplicationStatus>(initialStatus);
-  const [savedMsg, setSavedMsg] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
-  const [isDeleting, startDeleteTransition] = useTransition();
-
-  function handleStatusChange(next: ApplicationStatus) {
-    if (!jobId) return;
-    setStatus(next);
-    setSavedMsg(null);
-
-    startTransition(async () => {
-      const res = await updateApplicationStatus(jobId, next);
-      if (res.success) {
-        setSavedMsg("Status updated");
-        setTimeout(() => setSavedMsg(null), 1800);
-      }
-    });
+function setPendingDelete(jobId: string | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (jobId) {
+      window.sessionStorage.setItem(PENDING_DELETE_KEY, jobId);
+    } else {
+      window.sessionStorage.removeItem(PENDING_DELETE_KEY);
+    }
+  } catch {
+    // Ignore storage unavailability
   }
+  window.dispatchEvent(new Event(PENDING_DELETE_EVENT));
+}
 
-  function handleDelete() {
-    if (!jobId) return;
-    startDeleteTransition(async () => {
-      const res = await deleteJob(jobId);
-      if (res.success) {
-        router.push("/find-jobs");
-        router.refresh();
+export function JobActions({ jobId, applyUrl }: Props) {
+  const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(event.target as Node)
+      ) {
+        setMenuOpen(false);
       }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
+
+  function handleRemoveJob() {
+    if (isRemoving) return;
+    setIsRemoving(true);
+    setMenuOpen(false);
+    triggerNavFeedback();
+
+    let cancelled = false;
+    setPendingDelete(jobId);
+
+    const timerId = window.setTimeout(() => {
+      if (cancelled) return;
+      void (async () => {
+        const res = await deleteJob(jobId);
+        if (res.success) {
+          window.dispatchEvent(
+            new CustomEvent(JOB_DELETED_EVENT, { detail: { jobId } }),
+          );
+        }
+        try {
+          if (window.sessionStorage.getItem(PENDING_DELETE_KEY) === jobId) {
+            setPendingDelete(null);
+          }
+        } catch {
+          setPendingDelete(null);
+        }
+        router.refresh();
+      })();
+    }, 4200);
+
+    const cancelDelete = () => {
+      cancelled = true;
+      window.clearTimeout(timerId);
+      setPendingDelete(null);
+      showToast({
+        message: "Job restored",
+        tone: "default",
+        durationMs: 2000,
+      });
+    };
+
+    showToast({
+      message: "Job removed",
+      actionLabel: "Undo",
+      durationMs: 4200,
+      onAction: cancelDelete,
     });
+
+    router.push("/find-jobs");
   }
 
   return (
-    <>
-      {(showBackLink || showStatusSelector) && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {showBackLink ? (
-            <Link
-              href="/find-jobs"
-              className="inline-flex items-center gap-2 text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back to Jobs
-            </Link>
-          ) : (
-            <span />
-          )}
+    <div className="flex items-center justify-between gap-3">
+      <HapticBox
+        overlayClassName="rounded-full"
+        onTap={() => {
+          triggerNavFeedback();
+          router.push("/find-jobs");
+        }}
+      >
+        <Link
+          href="/find-jobs"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-sm font-medium text-text-secondary shadow-card transition-colors hover:bg-surface-secondary hover:text-text-primary"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Jobs
+        </Link>
+      </HapticBox>
 
-          {showStatusSelector && jobId && (
-            <div className="flex items-center gap-2">
-              {savedMsg && (
-                <span className="text-xs font-medium text-success">
-                  {savedMsg}
-                </span>
-              )}
-              {isPending && (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-text-muted" />
-              )}
-              <div className="relative">
-                <select
-                  aria-label="Application status"
-                  value={status}
-                  onChange={(e) =>
-                    handleStatusChange(e.target.value as ApplicationStatus)
-                  }
-                  className="appearance-none rounded-lg border border-border bg-surface py-1.5 pl-3 pr-8 text-xs font-medium text-text-primary focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
-                >
-                  {STATUS_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      Tracker: {opt.label}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
-              </div>
+      <div ref={menuRef} className="relative">
+        <HapticBox
+          overlayClassName="rounded-full"
+          onTap={() => {
+            triggerNavFeedback();
+            setMenuOpen((prev) => !prev);
+          }}
+        >
+          <button
+            type="button"
+            aria-label="More job actions"
+            aria-expanded={menuOpen}
+            aria-haspopup="menu"
+            onClick={() => {
+              triggerNavFeedback();
+              setMenuOpen((prev) => !prev);
+            }}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-text-secondary shadow-card transition-colors hover:bg-surface-secondary hover:text-text-primary"
+          >
+            <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </HapticBox>
 
-              <button
-                type="button"
-                disabled={isDeleting}
-                onClick={handleDelete}
-                className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:text-error disabled:opacity-60"
+        {menuOpen && (
+          <div
+            role="menu"
+            className="glass-dock animate-fg-fade absolute right-0 top-11 z-40 w-52 rounded-2xl border border-border p-1.5"
+          >
+            {applyUrl && (
+              <HapticBox
+                className="relative block w-full"
+                overlayClassName="rounded-xl"
+                onTap={() => {
+                  triggerNavFeedback();
+                  setMenuOpen(false);
+                  window.open(applyUrl, "_blank", "noopener,noreferrer");
+                }}
               >
-                {isDeleting ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Trash2 className="h-3.5 w-3.5" />
-                )}
-                Remove
+                <a
+                  role="menuitem"
+                  href={applyUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary"
+                >
+                  <ExternalLink
+                    className="h-3.5 w-3.5 text-text-muted"
+                    aria-hidden="true"
+                  />
+                  Open original post
+                </a>
+              </HapticBox>
+            )}
+
+            <HapticBox
+              className="relative block w-full"
+              overlayClassName="rounded-xl"
+              disabled={isRemoving}
+              onTap={handleRemoveJob}
+            >
+              <button
+                role="menuitem"
+                type="button"
+                disabled={isRemoving}
+                onClick={handleRemoveJob}
+                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-error transition-colors hover:bg-surface-secondary disabled:opacity-50"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Remove job
               </button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {showApplyButton && applyUrl && (
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <a
-            href={applyUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-3 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90"
-          >
-            {applyUrl.includes("adzuna.")
-              ? "Apply via Adzuna"
-              : `Apply Now at ${company}`}
-            <ExternalLink className="h-4 w-4" />
-          </a>
-
-          <a
-            href={`https://www.google.com/search?q=${encodeURIComponent(`${company} ${title} vacature OR careers`)}`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-3 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary"
-          >
-            <Search className="h-4 w-4 text-text-secondary" />
-            Find Direct on {company} Careers
-          </a>
-        </div>
-      )}
-    </>
+            </HapticBox>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import {
   JobFilters,
@@ -13,9 +19,13 @@ import { JobsPagination } from "@/components/find-jobs/JobsPagination";
 import { JobsTable } from "@/components/find-jobs/JobsTable";
 import { SearchControls } from "@/components/find-jobs/SearchControls";
 import { notifyGeminiUsageUpdated } from "@/components/layout/GeminiUsageBar";
+import { showToast } from "@/lib/toast";
 import type { Job } from "@/types";
 
 const PAGE_SIZE = 20;
+const PENDING_DELETE_KEY = "berryjob:pending-delete";
+const PENDING_DELETE_EVENT = "berryjob:pending-delete-change";
+const JOB_DELETED_EVENT = "berryjob:job-deleted";
 
 type Props = {
   initialJobs: Job[];
@@ -26,6 +36,27 @@ type Props = {
   defaultMboOnly: boolean;
   suggestedTitles: string[];
 };
+
+function readPendingDeleteId(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.sessionStorage.getItem(PENDING_DELETE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function subscribePendingDelete(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener(PENDING_DELETE_EVENT, callback);
+  return () => {
+    window.removeEventListener(PENDING_DELETE_EVENT, callback);
+  };
+}
+
+function getPendingDeleteServerSnapshot(): string | null {
+  return null;
+}
 
 export function FindJobsClient({
   initialJobs,
@@ -40,8 +71,12 @@ export function FindJobsClient({
   const [totalCount, setTotalCount] = useState(initialTotalCount);
   const [isSearching, setIsSearching] = useState(false);
   const [isFetching, setIsFetching] = useState(false);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const pendingDeleteId = useSyncExternalStore(
+    subscribePendingDelete,
+    readPendingDeleteId,
+    getPendingDeleteServerSnapshot,
+  );
 
   const [filterSearch, setFilterSearch] = useState("");
   const [matchFilter, setMatchFilter] = useState<MatchFilter>("all");
@@ -52,6 +87,20 @@ export function FindJobsClient({
   const [currentPage, setCurrentPage] = useState(1);
 
   const didMountRef = useRef(false);
+
+  useEffect(() => {
+    const handleDeleted = (event: Event) => {
+      const custom = event as CustomEvent<{ jobId: string }>;
+      const deletedId = custom.detail?.jobId;
+      if (!deletedId) return;
+      setJobs((prev) => prev.filter((job) => job.id !== deletedId));
+      setTotalCount((prev) => Math.max(0, prev - 1));
+    };
+    window.addEventListener(JOB_DELETED_EVENT, handleDeleted);
+    return () => {
+      window.removeEventListener(JOB_DELETED_EVENT, handleDeleted);
+    };
+  }, []);
 
   const fetchJobs = useCallback(
     async (
@@ -99,7 +148,7 @@ export function FindJobsClient({
     }
 
     const timer = setTimeout(() => {
-      fetchJobs(
+      void fetchJobs(
         filterSearch,
         matchFilter,
         internshipFilter,
@@ -127,7 +176,6 @@ export function FindJobsClient({
     mboOnly: boolean;
   }) {
     setIsSearching(true);
-    setSuccessMessage(null);
     setErrorMessage(null);
 
     try {
@@ -144,12 +192,17 @@ export function FindJobsClient({
       };
 
       if (!res.ok || !json.success) {
-        setErrorMessage(json.error ?? "Job search failed. Please try again.");
+        const err = json.error ?? "Job search failed. Please try again.";
+        setErrorMessage(err);
+        showToast({ message: err, tone: "error" });
         notifyGeminiUsageUpdated();
         return;
       }
 
-      setSuccessMessage(json.data?.successMessage ?? "Search complete.");
+      showToast({
+        message: json.data?.successMessage ?? "Search complete.",
+        tone: "success",
+      });
       notifyGeminiUsageUpdated();
       setCurrentPage(1);
       await fetchJobs(
@@ -161,11 +214,17 @@ export function FindJobsClient({
         1,
       );
     } catch {
-      setErrorMessage("Network error. Please try again.");
+      const err = "Network error. Please try again.";
+      setErrorMessage(err);
+      showToast({ message: err, tone: "error" });
     } finally {
       setIsSearching(false);
     }
   }
+
+  const visibleJobs = pendingDeleteId
+    ? jobs.filter((job) => job.id !== pendingDeleteId)
+    : jobs;
 
   return (
     <div className="flex flex-col gap-6">
@@ -177,7 +236,6 @@ export function FindJobsClient({
         suggestedTitles={suggestedTitles}
         onSearch={handleSearch}
         isSearching={isSearching}
-        successMessage={successMessage}
         errorMessage={errorMessage}
       />
 
@@ -209,7 +267,7 @@ export function FindJobsClient({
         }}
       />
 
-      <JobsTable jobs={jobs} isLoading={isFetching || isSearching} />
+      <JobsTable jobs={visibleJobs} isLoading={isFetching || isSearching} />
 
       <JobsPagination
         currentPage={currentPage}

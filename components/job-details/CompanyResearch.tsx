@@ -19,6 +19,7 @@ import {
 import { notifyGeminiUsageUpdated } from "@/components/layout/GeminiUsageBar";
 import { HapticBox } from "@/components/layout/IOSHapticOverlay";
 import { triggerNavFeedback } from "@/lib/feedback";
+import { showToast } from "@/lib/toast";
 import type { CompanyResearchDossier } from "@/types";
 
 type Props = {
@@ -31,24 +32,15 @@ type SectionProps = {
   title: string;
   items: string[];
   icon: ComponentType<{ className?: string }>;
-  variant?: "accent" | "success" | "info";
 };
 
-function getIconClasses(variant: SectionProps["variant"]): string {
-  if (variant === "success") return "bg-success-lightest text-success";
-  if (variant === "info") return "bg-info-lightest text-info-medium";
-  return "bg-accent-muted text-accent";
-}
-
-function ResearchList({ title, items, icon: Icon, variant }: SectionProps) {
+function ResearchList({ title, items, icon: Icon }: SectionProps) {
   if (items.length === 0) return null;
 
   return (
     <div className="rounded-xl border border-border bg-surface-secondary p-4">
       <div className="mb-3 flex items-center gap-2">
-        <div
-          className={`flex h-7 w-7 items-center justify-center rounded-lg ${getIconClasses(variant)}`}
-        >
+        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-tertiary text-text-secondary">
           <Icon className="h-4 w-4" />
         </div>
         <h3 className="text-sm font-semibold text-text-primary">{title}</h3>
@@ -65,7 +57,7 @@ function ResearchList({ title, items, icon: Icon, variant }: SectionProps) {
   );
 }
 
-export function CompanyResearch({ jobId, research }: Props) {
+export function CompanyResearch({ company, jobId, research }: Props) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [isResearching, startTransition] = useTransition();
@@ -83,35 +75,51 @@ export function CompanyResearch({ jobId, research }: Props) {
         };
 
         if (!res.ok || !json.success) {
-          setError(json.error ?? "Company research failed. Please try again.");
+          const errMsg =
+            json.error ?? "Company research failed. Please try again.";
+          setError(errMsg);
+          showToast({ message: errMsg, tone: "error" });
           notifyGeminiUsageUpdated();
           return;
         }
 
         notifyGeminiUsageUpdated();
+        showToast({ message: "Company research ready", tone: "success" });
         router.refresh();
       } catch {
-        setError("Network error. Please try again.");
+        const errMsg = "Network error. Please try again.";
+        setError(errMsg);
+        showToast({ message: errMsg, tone: "error" });
       }
     });
   }
 
   return (
     <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border p-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-muted text-accent">
-            <Building2 className="h-5 w-5" />
+      <div
+        className={`flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6 ${
+          research ? "border-b border-border" : ""
+        }`}
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-surface-tertiary text-text-secondary">
+            <Building2 className="h-5 w-5" aria-hidden="true" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h2 className="text-base font-semibold text-text-primary">
-              Company Research Dossier
+              Company Research
             </h2>
+            {!research && (
+              <p className="mt-0.5 text-xs text-text-muted">
+                Get culture notes, edge angles, and interview questions for{" "}
+                {company}.
+              </p>
+            )}
           </div>
         </div>
 
         <HapticBox
-          overlayClassName="rounded-lg"
+          overlayClassName="rounded-full"
           disabled={isResearching}
           onTap={() => {
             triggerNavFeedback();
@@ -121,21 +129,20 @@ export function CompanyResearch({ jobId, research }: Props) {
           <button
             type="button"
             disabled={isResearching}
-            onClick={handleResearch}
-            className={
-              research
-                ? "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-60"
-                : "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
-            }
+            onClick={() => {
+              triggerNavFeedback();
+              handleResearch();
+            }}
+            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-4 py-2 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-60"
           >
             {isResearching ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Researching company...
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />
+                Researching...
               </>
             ) : (
               <>
-                <Sparkles className="h-4 w-4" />
+                <Sparkles className="h-3.5 w-3.5 text-text-secondary" />
                 {research ? "Refresh Research" : "Research Company"}
               </>
             )}
@@ -144,26 +151,17 @@ export function CompanyResearch({ jobId, research }: Props) {
       </div>
 
       {error && (
-        <div className="border-b border-border bg-surface-secondary px-6 py-3 text-sm text-error">
+        <div className="border-t border-border bg-surface-secondary px-5 py-3 text-xs text-error sm:px-6">
           {error}
         </div>
       )}
 
-      {!research ? (
-        <div className="flex flex-col items-center justify-center px-6 py-8 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-secondary text-text-muted">
-            <Sparkles className="h-6 w-6" />
-          </div>
-          <p className="mt-3 text-sm font-medium text-text-primary">
-            No research yet
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-6 p-6">
+      {research && (
+        <div className="space-y-5 p-5 sm:p-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-border bg-surface-secondary p-4">
               <div className="mb-2 flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-info-lightest text-info-medium">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-tertiary text-text-secondary">
                   <Compass className="h-4 w-4" />
                 </div>
                 <h3 className="text-sm font-semibold text-text-primary">
@@ -177,7 +175,7 @@ export function CompanyResearch({ jobId, research }: Props) {
 
             <div className="rounded-xl border border-border bg-surface-secondary p-4">
               <div className="mb-2 flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-muted text-accent">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-tertiary text-text-secondary">
                   <Lightbulb className="h-4 w-4" />
                 </div>
                 <h3 className="text-sm font-semibold text-text-primary">
@@ -193,18 +191,18 @@ export function CompanyResearch({ jobId, research }: Props) {
           {research.techStack.length > 0 && (
             <div className="rounded-xl border border-border bg-surface-secondary p-4">
               <div className="mb-3 flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-info-lightest text-info-medium">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-tertiary text-text-secondary">
                   <Code2 className="h-4 w-4" />
                 </div>
                 <h3 className="text-sm font-semibold text-text-primary">
                   Tech Stack
                 </h3>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {research.techStack.map((tech) => (
                   <span
                     key={tech}
-                    className="rounded-full bg-accent-muted px-3 py-1 text-xs font-medium text-accent"
+                    className="rounded-full bg-surface-tertiary px-3 py-1 text-xs font-medium text-text-secondary"
                   >
                     {tech}
                   </span>
@@ -218,25 +216,21 @@ export function CompanyResearch({ jobId, research }: Props) {
               title="Your Edge"
               items={research.yourEdge}
               icon={ShieldCheck}
-              variant="success"
             />
             <ResearchList
               title="Gaps to Address"
               items={research.gapsToAddress}
               icon={ListChecks}
-              variant="accent"
             />
             <ResearchList
               title="Culture"
               items={research.culture}
               icon={Users}
-              variant="info"
             />
             <ResearchList
               title="Smart Questions"
               items={research.smartQuestions}
               icon={CircleHelp}
-              variant="accent"
             />
           </div>
 
@@ -244,7 +238,6 @@ export function CompanyResearch({ jobId, research }: Props) {
             title="Interview Prep"
             items={research.interviewPrep}
             icon={MessageSquareText}
-            variant="success"
           />
 
           {research.sources.length > 0 && (

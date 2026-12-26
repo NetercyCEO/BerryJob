@@ -15,6 +15,7 @@ import { saveCoverLetter } from "@/actions/jobs";
 import { notifyGeminiUsageUpdated } from "@/components/layout/GeminiUsageBar";
 import { HapticBox } from "@/components/layout/IOSHapticOverlay";
 import { triggerNavFeedback } from "@/lib/feedback";
+import { showToast } from "@/lib/toast";
 
 type Props = {
   jobId: string;
@@ -34,14 +35,11 @@ export function TailorResumeCard({
   const [coverLetter, setCoverLetter] = useState(initialCoverLetter ?? "");
   const [copiedLetter, setCopiedLetter] = useState(false);
   const [tailorError, setTailorError] = useState<string | null>(null);
-  const [tailorSuccess, setTailorSuccess] = useState(false);
-  const [saveMsg, setSaveMsg] = useState<string | null>(null);
   const [isTailoring, startTailorTransition] = useTransition();
   const [isSavingLetter, startSaveTransition] = useTransition();
 
   function handleGenerateTailored() {
     setTailorError(null);
-    setTailorSuccess(false);
 
     startTailorTransition(async () => {
       try {
@@ -57,7 +55,9 @@ export function TailorResumeCard({
         };
 
         if (!res.ok || !json.success) {
-          setTailorError(json.error ?? "Failed to generate tailored resume.");
+          const errMsg = json.error ?? "Failed to generate tailored resume.";
+          setTailorError(errMsg);
+          showToast({ message: errMsg, tone: "error" });
           notifyGeminiUsageUpdated();
           return;
         }
@@ -66,28 +66,34 @@ export function TailorResumeCard({
           setCoverLetter(json.data.coverLetter);
         }
 
-        setTailorSuccess(true);
         notifyGeminiUsageUpdated();
+        showToast({
+          message: "Tailored resume & cover letter ready",
+          tone: "success",
+        });
         window.open(
           `/api/resume/download?type=tailored&jobId=${jobId}`,
           "_blank",
         );
         router.refresh();
       } catch {
-        setTailorError("Network error. Please try again.");
+        const errMsg = "Network error. Please try again.";
+        setTailorError(errMsg);
+        showToast({ message: errMsg, tone: "error" });
       }
     });
   }
 
   function handleSaveLetter() {
-    setSaveMsg(null);
     startSaveTransition(async () => {
       const res = await saveCoverLetter(jobId, coverLetter);
       if (res.success) {
-        setSaveMsg("Cover letter saved.");
-        setTimeout(() => setSaveMsg(null), 2000);
+        showToast({ message: "Cover letter saved", tone: "success" });
       } else {
-        setSaveMsg(res.error ?? "Failed to save cover letter.");
+        showToast({
+          message: res.error ?? "Failed to save cover letter.",
+          tone: "error",
+        });
       }
     });
   }
@@ -97,18 +103,19 @@ export function TailorResumeCard({
     try {
       await navigator.clipboard.writeText(coverLetter);
       setCopiedLetter(true);
-      setTimeout(() => setCopiedLetter(false), 2000);
+      showToast({ message: "Cover letter copied", tone: "success" });
+      window.setTimeout(() => setCopiedLetter(false), 2000);
     } catch {
-      // Clipboard unavailable
+      showToast({ message: "Clipboard unavailable", tone: "error" });
     }
   }
 
   return (
-    <section className="rounded-2xl border border-border bg-surface p-6 shadow-card">
+    <section className="rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-muted text-accent">
-            <FileText className="h-5 w-5" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-tertiary text-text-secondary">
+            <FileText className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
             <h2 className="text-base font-semibold text-text-primary">
@@ -125,9 +132,9 @@ export function TailorResumeCard({
         )}
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-3">
+      <div className="mt-5 flex flex-wrap gap-2.5">
         <HapticBox
-          overlayClassName="rounded-lg"
+          overlayClassName="rounded-full"
           disabled={isTailoring}
           onTap={() => {
             triggerNavFeedback();
@@ -137,13 +144,16 @@ export function TailorResumeCard({
           <button
             type="button"
             disabled={isTailoring}
-            onClick={handleGenerateTailored}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+            onClick={() => {
+              triggerNavFeedback();
+              handleGenerateTailored();
+            }}
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-60"
           >
             {isTailoring ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin text-accent" />
             ) : (
-              <Sparkles className="h-4 w-4" />
+              <Sparkles className="h-4 w-4 text-text-secondary" />
             )}
             {isTailored
               ? "Regenerate Tailored CV & Letter"
@@ -152,29 +162,38 @@ export function TailorResumeCard({
         </HapticBox>
 
         {isTailored && (
-          <a
-            href={`/api/resume/download?type=tailored&jobId=${jobId}`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary"
+          <HapticBox
+            overlayClassName="rounded-full"
+            onTap={() => {
+              triggerNavFeedback();
+              window.open(
+                `/api/resume/download?type=tailored&jobId=${jobId}`,
+                "_blank",
+                "noopener,noreferrer",
+              );
+            }}
           >
-            View Tailored PDF
-            <ExternalLink className="h-3.5 w-3.5 text-text-muted" />
-          </a>
+            <a
+              href={`/api/resume/download?type=tailored&jobId=${jobId}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary"
+            >
+              View Tailored PDF
+              <ExternalLink className="h-3.5 w-3.5 text-text-muted" />
+            </a>
+          </HapticBox>
         )}
       </div>
 
       {tailorError && (
-        <p className="mt-3 text-sm text-error">{tailorError}</p>
-      )}
-      {tailorSuccess && (
-        <p className="mt-3 text-sm text-success">
-          Tailored resume PDF and cover letter generated and saved.
+        <p className="mt-3 text-xs text-error" role="alert">
+          {tailorError}
         </p>
       )}
 
       <div className="mt-6 border-t border-border pt-5">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
           <label
             htmlFor="cover-letter-textarea"
             className="text-xs font-medium uppercase tracking-wide text-text-secondary"
@@ -183,33 +202,59 @@ export function TailorResumeCard({
           </label>
           <div className="flex items-center gap-2">
             {coverLetter.trim() && (
+              <HapticBox
+                overlayClassName="rounded-full"
+                onTap={() => {
+                  triggerNavFeedback();
+                  void handleCopyLetter();
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerNavFeedback();
+                    void handleCopyLetter();
+                  }}
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary"
+                >
+                  {copiedLetter ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-success" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5 text-text-secondary" />
+                      Copy
+                    </>
+                  )}
+                </button>
+              </HapticBox>
+            )}
+
+            <HapticBox
+              overlayClassName="rounded-full"
+              disabled={isSavingLetter}
+              onTap={() => {
+                triggerNavFeedback();
+                handleSaveLetter();
+              }}
+            >
               <button
                 type="button"
-                onClick={handleCopyLetter}
-                className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text-primary hover:bg-surface-secondary"
+                disabled={isSavingLetter}
+                onClick={() => {
+                  triggerNavFeedback();
+                  handleSaveLetter();
+                }}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-surface-secondary px-3.5 py-1 text-xs font-medium text-text-primary transition-colors hover:bg-surface disabled:opacity-60"
               >
-                {copiedLetter ? (
-                  <>
-                    <Check className="h-3 w-3 text-success" />
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3 w-3" />
-                    Copy
-                  </>
+                {isSavingLetter && (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 )}
+                Save Letter
               </button>
-            )}
-            <button
-              type="button"
-              disabled={isSavingLetter}
-              onClick={handleSaveLetter}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-secondary px-2.5 py-1 text-xs font-medium text-text-primary hover:bg-surface disabled:opacity-60"
-            >
-              {isSavingLetter && <Loader2 className="h-3 w-3 animate-spin" />}
-              Save Letter
-            </button>
+            </HapticBox>
           </div>
         </div>
 
@@ -221,7 +266,6 @@ export function TailorResumeCard({
           placeholder="Click 'Tailor Resume & Cover Letter' above to generate a custom cover letter for this role."
           className="block w-full min-w-0 max-w-full resize-none rounded-xl border border-border bg-surface-secondary px-4 py-3 text-sm leading-6 text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
         />
-        {saveMsg && <p className="mt-2 text-xs text-success">{saveMsg}</p>}
       </div>
     </section>
   );

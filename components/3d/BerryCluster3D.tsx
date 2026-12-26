@@ -87,6 +87,33 @@ function createFresnelMat(
   return { mat, uGlow };
 }
 
+function createSparkNodeMaterial() {
+  const uBurst = uniform(0.0);
+  const mat = new THREE.MeshBasicNodeMaterial({
+    toneMapped: false,
+  });
+
+  // Pure TSL faceted jewel-spark multiplier across WebGPU & WebGL2.
+  // NodeMaterial multiplies colorNode by each instance's berry-ruby / berry-gold /
+  // violet-plum color, preserving vivid chroma on both light and dark themes.
+  mat.colorNode = Fn(() => {
+    const ndotv = clamp(
+      dot(normalize(normalView), normalize(positionViewDirection)),
+      0.0,
+      1.0,
+    );
+    const facetRim = pow(float(1.0).sub(ndotv), 2.1);
+    const facetGlint = pow(ndotv, 4.5);
+    const energy = float(0.96)
+      .add(facetRim.mul(0.42))
+      .add(facetGlint.mul(0.28))
+      .add(uBurst.mul(0.65));
+    return vec3(energy);
+  })();
+
+  return { mat, uBurst };
+}
+
 function BerryClusterFallback() {
   return (
     <svg
@@ -302,35 +329,168 @@ export function BerryCluster3D({
           root.add(leaf);
         });
 
-        // Subtle floating blush dew motes
-        const moteCount =
-          profile.tier === "high" ? 28 : profile.tier === "medium" ? 18 : 10;
-        const moteGeo = new THREE.SphereGeometry(0.036, 10, 8);
-        const moteMat = new THREE.MeshBasicNodeMaterial({
-          color: new THREE.Color("#f3a7c2"),
-          transparent: true,
-          opacity: 0.72,
-        });
-        const motes = new THREE.InstancedMesh(moteGeo, moteMat, moteCount);
-        geometries.push(moteGeo);
-        materials.push(moteMat);
-        root.add(motes);
+        // FlowGen-inspired TSL diamond/pixel spark particle system
+        // (ambient upward-drifting orbital sparks + radial shatter burst on tap & mount reveal)
+        const sparkCount =
+          profile.tier === "high" ? 90 : profile.tier === "medium" ? 60 : 36;
+        const ambientCount =
+          profile.tier === "high" ? 38 : profile.tier === "medium" ? 26 : 16;
+        const tapBurstCount =
+          profile.tier === "high" ? 58 : profile.tier === "medium" ? 40 : 24;
+        const revealBurstCount =
+          profile.tier === "high" ? 32 : profile.tier === "medium" ? 22 : 14;
 
-        const moteSeeds = Array.from({ length: moteCount }, (_, i) => ({
-          angle: (i / moteCount) * Math.PI * 2,
-          radius: 1.25 + (i % 4) * 0.22,
-          height: -0.7 + ((i * 37) % 100) * 0.016,
-          speed: 0.28 + (i % 5) * 0.07,
-          scale: 0.6 + (i % 3) * 0.35,
-        }));
+        const sparkGeo = new THREE.OctahedronGeometry(1, 0);
+        const sparkShader = createSparkNodeMaterial();
+        const sparksMesh = new THREE.InstancedMesh(
+          sparkGeo,
+          sparkShader.mat,
+          sparkCount,
+        );
+        sparksMesh.frustumCulled = false;
+        geometries.push(sparkGeo);
+        materials.push(sparkShader.mat);
+
+        const rubyDeep = new THREE.Color("#e0457b");
+        const rubyBright = new THREE.Color("#ff6fa3");
+        const berryGold = new THREE.Color("#f5a962");
+        const warmGold = new THREE.Color("#ffcf87");
+        const violetPlum = new THREE.Color("#8b5cf6");
+        const softViolet = new THREE.Color("#a78bfa");
+        const tmpCol = new THREE.Color();
         const dummy = new THREE.Object3D();
+
+        dummy.position.set(0, -10, 0);
+        dummy.scale.setScalar(0.0001);
+        dummy.updateMatrix();
+
+        // Crisp diamond shard & pixel-spark proportions
+        const sparkShapes = Array.from({ length: sparkCount }, (_, i) => {
+          const isPixelDiamond = i % 3 === 0;
+          return isPixelDiamond
+            ? { ax: 0.92, ay: 0.96, az: 0.92 }
+            : { ax: 0.68, ay: 1.34, az: 0.68 };
+        });
+
+        for (let i = 0; i < sparkCount; i++) {
+          sparksMesh.setMatrixAt(i, dummy.matrix);
+          const bucket = (i * 11) % 20;
+          if (bucket < 4) {
+            tmpCol.copy(violetPlum).lerp(softViolet, ((i * 7) % 10) / 10);
+          } else if (bucket < 10) {
+            tmpCol.copy(berryGold).lerp(warmGold, ((i * 5) % 10) / 10);
+          } else {
+            tmpCol.copy(rubyDeep).lerp(rubyBright, ((i * 3) % 10) / 10);
+          }
+          sparksMesh.setColorAt(i, tmpCol);
+        }
+        sparksMesh.instanceMatrix.needsUpdate = true;
+        if (sparksMesh.instanceColor) {
+          sparksMesh.instanceColor.needsUpdate = true;
+        }
+        scene.add(sparksMesh);
+
+        const ambientSeeds = Array.from({ length: ambientCount }, (_, i) => ({
+          angle: (i / ambientCount) * Math.PI * 2 + (i % 3) * 0.35,
+          radius: 1.06 + (i % 5) * 0.145,
+          phase: ((i * 0.61803398875) % 1 + 1) % 1,
+          riseSpeed: 0.085 + (i % 4) * 0.022,
+          orbitSpeed: 0.24 + (i % 5) * 0.055,
+          baseScale: 0.024 + (i % 4) * 0.0065,
+          twinkleSpeed: 2.1 + (i % 5) * 0.45,
+          tiltX: (i % 7) * 0.45,
+          tiltZ: ((i + 2) % 5) * 0.38,
+          spinX: (i % 2 === 0 ? 1 : -1) * (0.9 + (i % 4) * 0.35),
+          spinY: (i % 3 === 0 ? -1 : 1) * (1.2 + (i % 3) * 0.45),
+        }));
+
+        const sparkMode = new Uint8Array(sparkCount); // 0 = ambient/idle, 1 = shatter burst
+        const sparkPos = new Float32Array(sparkCount * 3);
+        const sparkVel = new Float32Array(sparkCount * 3);
+        const sparkRot = new Float32Array(sparkCount * 3);
+        const sparkRotVel = new Float32Array(sparkCount * 3);
+        const sparkLife = new Float32Array(sparkCount);
+        const sparkLifeRate = new Float32Array(sparkCount);
+        const sparkBurstScale = new Float32Array(sparkCount);
+        const sparkReenter = new Float32Array(sparkCount).fill(1);
+        let burstCursor = ambientCount % sparkCount;
 
         let targetRotX = 0;
         let targetRotY = 0;
         let bounceEnergy = 0;
+        let burstFlash = 0;
+        let twistImpulse = 0;
+
+        const reducedMotion = Boolean(
+          window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,
+        );
+
+        const triggerShatter = (kind: "tap" | "reveal") => {
+          if (reducedMotion) {
+            if (kind === "tap") {
+              bounceEnergy = 0.28;
+              burstFlash = 0.5;
+            }
+            return;
+          }
+
+          const isReveal = kind === "reveal";
+          const count = isReveal ? revealBurstCount : tapBurstCount;
+          const speedMult = isReveal ? 0.64 : 1.0;
+
+          bounceEnergy = isReveal ? Math.max(bounceEnergy, 0.36) : 1.0;
+          burstFlash = isReveal ? Math.max(burstFlash, 0.65) : 1.0;
+          if (!isReveal) {
+            twistImpulse = (Math.random() > 0.5 ? 1 : -1) * 0.42;
+          }
+
+          const originY = root.position.y + 0.04;
+
+          for (let k = 0; k < count; k++) {
+            const idx = burstCursor;
+            burstCursor = (idx + 1) % sparkCount;
+            const i3 = idx * 3;
+
+            const theta = Math.random() * Math.PI * 2;
+            const elev = -0.32 + Math.random() * 1.24;
+            const clampedY = Math.max(-0.4, Math.min(0.92, elev));
+            const ring = Math.sqrt(Math.max(0.06, 1 - clampedY * clampedY));
+            const dx = Math.cos(theta) * ring;
+            const dy = clampedY;
+            const dz = Math.sin(theta) * ring;
+
+            const spawnR = 0.14 + Math.random() * 0.32;
+            sparkPos[i3] = dx * spawnR;
+            sparkPos[i3 + 1] = originY + dy * spawnR;
+            sparkPos[i3 + 2] = 0.06 + dz * spawnR;
+
+            const speed = (2.05 + Math.random() * 2.15) * speedMult;
+            sparkVel[i3] = dx * speed;
+            sparkVel[i3 + 1] =
+              (dy * speed + 0.9 + Math.random() * 1.25) * speedMult;
+            sparkVel[i3 + 2] = dz * speed;
+
+            sparkRot[i3] = Math.random() * Math.PI * 2;
+            sparkRot[i3 + 1] = Math.random() * Math.PI * 2;
+            sparkRot[i3 + 2] = Math.random() * Math.PI * 2;
+
+            sparkRotVel[i3] = (Math.random() - 0.5) * 14;
+            sparkRotVel[i3 + 1] = (Math.random() - 0.5) * 14;
+            sparkRotVel[i3 + 2] = (Math.random() - 0.5) * 14;
+
+            sparkLife[idx] = 0;
+            sparkLifeRate[idx] = isReveal
+              ? 0.8 + Math.random() * 0.32
+              : 0.72 + Math.random() * 0.42;
+            sparkBurstScale[idx] =
+              (0.032 + Math.random() * 0.026) * (isReveal ? 0.88 : 1.0);
+            sparkMode[idx] = 1;
+            sparkReenter[idx] = 0;
+          }
+        };
 
         bounceRef.current = () => {
-          bounceEnergy = 1.0;
+          triggerShatter("tap");
         };
 
         const onPointerMove = (e: PointerEvent) => {
@@ -349,9 +509,11 @@ export function BerryCluster3D({
         wrap.addEventListener("pointerleave", onPointerLeave, { passive: true });
 
         const resize = () => {
-          const w = wrap.clientWidth || 320;
-          const h = wrap.clientHeight || 280;
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.maxDpr));
+          const w = Math.max(wrap.clientWidth || 320, 1);
+          const h = Math.max(wrap.clientHeight || 280, 1);
+          renderer.setPixelRatio(
+            Math.min(window.devicePixelRatio || 1, profile.maxDpr),
+          );
           renderer.setSize(w, h, false);
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
@@ -360,94 +522,248 @@ export function BerryCluster3D({
         resizeObserver = new ResizeObserver(resize);
         resizeObserver.observe(wrap);
 
-        const reducedMotion = window.matchMedia?.(
-          "(prefers-reduced-motion: reduce)",
-        )?.matches;
-
-        const renderFrame = (elapsed: number) => {
+        const renderFrame = (elapsed: number, dt: number): boolean => {
           if (bounceEnergy > 0.001) {
-            bounceEnergy *= 0.9;
+            bounceEnergy *= Math.exp(-5.8 * dt);
           } else {
             bounceEnergy = 0;
           }
 
-          const squash = Math.sin(bounceEnergy * Math.PI * 3.0) * bounceEnergy * 0.14;
+          if (burstFlash > 0.001) {
+            burstFlash *= Math.exp(-3.4 * dt);
+          } else {
+            burstFlash = 0;
+          }
+
+          if (Math.abs(twistImpulse) > 0.001) {
+            twistImpulse *= Math.exp(-6.5 * dt);
+          } else {
+            twistImpulse = 0;
+          }
+
+          const squash = reducedMotion
+            ? 0
+            : Math.sin(bounceEnergy * Math.PI * 3.0) * bounceEnergy * 0.14;
           root.scale.set(1 + squash, 1 - squash * 0.85, 1 + squash);
 
           const floatY = reducedMotion ? 0 : Math.sin(elapsed * 1.65) * 0.08;
-          root.position.y = floatY + bounceEnergy * 0.18;
+          root.position.y =
+            floatY + (reducedMotion ? 0 : bounceEnergy * 0.18);
+
           const idleSpin = reducedMotion ? 0.25 : elapsed * 0.28;
-          root.rotation.y += (idleSpin + targetRotY - root.rotation.y) * 0.08;
-          root.rotation.x += (targetRotX - root.rotation.x) * 0.08;
+          const rotLerp = dt > 0 ? 1 - Math.exp(-5.0 * dt) : 1;
+          root.rotation.y +=
+            (idleSpin + targetRotY + twistImpulse - root.rotation.y) * rotLerp;
+          root.rotation.x += (targetRotX - root.rotation.x) * rotLerp;
 
           berryMat.uGlow.value = 0.35 + bounceEnergy * 0.65;
           berryDarkMat.uGlow.value = 0.32 + bounceEnergy * 0.55;
           blueMat.uGlow.value = 0.3 + bounceEnergy * 0.45;
-          shadow.uPulse.value = bounceEnergy;
+          shadow.uPulse.value = Math.max(bounceEnergy, burstFlash * 0.7);
+          sparkShader.uBurst.value = burstFlash;
 
-          for (let i = 0; i < moteCount; i++) {
-            const s = moteSeeds[i];
-            const a = s.angle + (reducedMotion ? 0 : elapsed * s.speed);
-            const r = s.radius + bounceEnergy * 0.38;
-            dummy.position.set(
-              Math.cos(a) * r,
-              s.height + (reducedMotion ? 0 : Math.sin(elapsed * 1.4 + i) * 0.09),
-              Math.sin(a) * r,
-            );
-            dummy.scale.setScalar(s.scale * (1 + bounceEnergy * 0.35));
-            dummy.updateMatrix();
-            motes.setMatrixAt(i, dummy.matrix);
+          const drag = dt > 0 ? Math.exp(-1.95 * dt) : 1;
+
+          for (let i = 0; i < sparkCount; i++) {
+            const shape = sparkShapes[i];
+
+            if (sparkMode[i] === 1) {
+              const i3 = i * 3;
+              if (dt > 0) {
+                sparkVel[i3] *= drag;
+                sparkVel[i3 + 1] = sparkVel[i3 + 1] * drag - 5.4 * dt;
+                sparkVel[i3 + 2] *= drag;
+
+                sparkPos[i3] += sparkVel[i3] * dt;
+                sparkPos[i3 + 1] += sparkVel[i3 + 1] * dt;
+                sparkPos[i3 + 2] += sparkVel[i3 + 2] * dt;
+
+                if (sparkPos[i3 + 1] < -1.12) {
+                  sparkPos[i3 + 1] = -1.12;
+                  sparkVel[i3] *= 0.86;
+                  sparkVel[i3 + 1] *= -0.42;
+                  sparkVel[i3 + 2] *= 0.86;
+                  sparkRotVel[i3] *= 0.75;
+                  sparkRotVel[i3 + 1] *= 0.75;
+                  sparkRotVel[i3 + 2] *= 0.75;
+                }
+
+                sparkRot[i3] += sparkRotVel[i3] * dt;
+                sparkRot[i3 + 1] += sparkRotVel[i3 + 1] * dt;
+                sparkRot[i3 + 2] += sparkRotVel[i3 + 2] * dt;
+              }
+
+              const nextLife = sparkLife[i] + dt * sparkLifeRate[i];
+              sparkLife[i] = nextLife;
+
+              if (nextLife >= 1.0) {
+                sparkMode[i] = 0;
+                sparkReenter[i] = 0;
+                dummy.position.set(0, -10, 0);
+                dummy.scale.setScalar(0.0001);
+                dummy.updateMatrix();
+                sparksMesh.setMatrixAt(i, dummy.matrix);
+                continue;
+              }
+
+              const popIn = THREE.MathUtils.smoothstep(nextLife, 0.0, 0.08);
+              const fadeOut =
+                1 - THREE.MathUtils.smoothstep(nextLife, 0.52, 1.0);
+              const sc = Math.max(
+                0.0001,
+                sparkBurstScale[i] * popIn * fadeOut,
+              );
+
+              dummy.position.set(
+                sparkPos[i3],
+                sparkPos[i3 + 1],
+                sparkPos[i3 + 2],
+              );
+              dummy.rotation.set(
+                sparkRot[i3],
+                sparkRot[i3 + 1],
+                sparkRot[i3 + 2],
+              );
+              dummy.scale.set(sc * shape.ax, sc * shape.ay, sc * shape.az);
+              dummy.updateMatrix();
+              sparksMesh.setMatrixAt(i, dummy.matrix);
+            } else if (i < ambientCount) {
+              const s = ambientSeeds[i];
+              if (sparkReenter[i] < 1) {
+                sparkReenter[i] = Math.min(1, sparkReenter[i] + dt * 1.55);
+              }
+              const reenterEase = THREE.MathUtils.smoothstep(
+                sparkReenter[i],
+                0.0,
+                1.0,
+              );
+
+              const riseT = reducedMotion
+                ? s.phase
+                : (s.phase + elapsed * s.riseSpeed) % 1;
+              const yOffset = -0.88 + riseT * 2.04;
+              const angle =
+                s.angle + (reducedMotion ? 0 : elapsed * s.orbitSpeed);
+              const breathe = reducedMotion
+                ? 0
+                : Math.sin(elapsed * 1.35 + i) * 0.08;
+              const radius =
+                s.radius + breathe + (reducedMotion ? 0 : bounceEnergy * 0.16);
+
+              const edgeFade = reducedMotion
+                ? 1
+                : THREE.MathUtils.smoothstep(riseT, 0.0, 0.18) *
+                  (1 - THREE.MathUtils.smoothstep(riseT, 0.78, 1.0));
+              const twinkle = reducedMotion
+                ? 1
+                : 0.88 + 0.18 * Math.sin(elapsed * s.twinkleSpeed + i * 1.7);
+              const sc = Math.max(
+                0.0001,
+                s.baseScale * edgeFade * reenterEase * twinkle,
+              );
+
+              dummy.position.set(
+                Math.cos(angle) * radius,
+                floatY + yOffset,
+                Math.sin(angle) * radius,
+              );
+              dummy.rotation.set(
+                s.tiltX + (reducedMotion ? 0 : elapsed * s.spinX),
+                angle * 0.8 + (reducedMotion ? 0 : elapsed * s.spinY),
+                s.tiltZ,
+              );
+              dummy.scale.set(sc * shape.ax, sc * shape.ay, sc * shape.az);
+              dummy.updateMatrix();
+              sparksMesh.setMatrixAt(i, dummy.matrix);
+            }
           }
-          motes.instanceMatrix.needsUpdate = true;
+          sparksMesh.instanceMatrix.needsUpdate = true;
 
-          renderer.render(scene, camera);
+          try {
+            renderer.render(scene, camera);
+            return true;
+          } catch {
+            if (!disposed) setFailed(true);
+            return false;
+          }
         };
 
-        // Paint frame 1 immediately and signal loader readiness
-        renderFrame(0);
-        markHeroReady();
+        let elapsed = 0;
+        let lastNow = performance.now();
 
-        const startTime = performance.now();
-        const loop = () => {
+        const stopLoop = () => {
+          if (raf) {
+            window.cancelAnimationFrame(raf);
+            raf = 0;
+          }
+        };
+
+        const loop = (now: number) => {
           if (disposed || !inView || !tabVisible) {
             raf = 0;
             return;
           }
-          const elapsed = (performance.now() - startTime) / 1000;
-          renderFrame(elapsed);
+          const dt = Math.max(0, Math.min((now - lastNow) / 1000, 1 / 30));
+          lastNow = Math.max(lastNow, now);
+          elapsed += dt;
+
+          if (!renderFrame(elapsed, dt)) {
+            raf = 0;
+            return;
+          }
           raf = window.requestAnimationFrame(loop);
         };
 
         const ensureLoop = () => {
           if (!raf && !disposed && inView && tabVisible) {
+            lastNow = performance.now();
             raf = window.requestAnimationFrame(loop);
           }
         };
 
+        const onVis = () => {
+          tabVisible = !document.hidden;
+          if (tabVisible) ensureLoop();
+          else stopLoop();
+        };
+
+        let sceneCleaned = false;
+        cleanupScene = () => {
+          if (sceneCleaned) return;
+          sceneCleaned = true;
+          stopLoop();
+          wrap.removeEventListener("pointermove", onPointerMove);
+          wrap.removeEventListener("pointerleave", onPointerLeave);
+          document.removeEventListener("visibilitychange", onVis);
+          sparksMesh.dispose();
+          geometries.forEach((g) => g.dispose());
+          materials.forEach((m) => m.dispose());
+        };
+
+        // Paint frame 1 immediately and signal loader readiness
+        const firstFrameOk = renderFrame(0, 0);
+        markHeroReady();
+        if (!firstFrameOk) {
+          cleanupScene();
+          return;
+        }
+
+        // Gentle reveal burst on mount (skipped under prefers-reduced-motion)
+        triggerShatter("reveal");
+
         io = new IntersectionObserver(
           (entries) => {
             inView = entries[0]?.isIntersecting ?? true;
-            ensureLoop();
+            if (inView) ensureLoop();
+            else stopLoop();
           },
           { threshold: 0.02 },
         );
         io.observe(wrap);
 
-        const onVis = () => {
-          tabVisible = !document.hidden;
-          ensureLoop();
-        };
         document.addEventListener("visibilitychange", onVis);
 
         ensureLoop();
-
-        cleanupScene = () => {
-          wrap.removeEventListener("pointermove", onPointerMove);
-          wrap.removeEventListener("pointerleave", onPointerLeave);
-          document.removeEventListener("visibilitychange", onVis);
-          geometries.forEach((g) => g.dispose());
-          materials.forEach((m) => m.dispose());
-        };
       } catch {
         if (!disposed) setFailed(true);
         markHeroReady();
