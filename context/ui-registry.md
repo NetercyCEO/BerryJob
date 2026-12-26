@@ -53,7 +53,7 @@ Files: `app/manifest.webmanifest/route.ts`, `app/icons/[size]/route.tsx`, `lib/b
 
 File: `components/layout/GeminiUsageBar.tsx`
 - Compact `h-10 w-10` circular **AI Quota Ring** button mounted in the top-right header ONLY on `/find-jobs*` and `/profile`, showing a 20px SVG berry/error ring around a `Sparkles` icon wrapped in `<HapticBox>`.
-- Tapping opens a frosted glass popover (`XX% left · (rem / limit)`, progress bar, and `Resets in Xh Ym`), closing on outside click or `Escape`.
+- Tapping opens an opaque `bg-surface` popover clamped inside the mobile viewport (`fixed right-4 top-[calc(4.5rem+env(safe-area-inset-top))] w-[min(15.5rem,calc(100vw-2rem))]` on mobile, `sm:absolute sm:right-0 sm:top-12 sm:w-56` on desktop), showing a two-column header (`XX% left` and `rem / limit`), progress bar, and `Resets in Xh Ym`, closing on outside click or `Escape`.
 - Exports `notifyGeminiUsageUpdated()` to trigger instant refresh after any AI API call.
 
 ### Footer

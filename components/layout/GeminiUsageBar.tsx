@@ -210,20 +210,20 @@ export function GeminiUsageBar() {
         <div
           role="dialog"
           aria-label="Daily AI quota"
-          className="animate-fg-fade absolute right-0 top-12 z-50 w-56 rounded-2xl border border-border bg-surface/95 p-3.5 shadow-card backdrop-blur-xl"
+          className="animate-fg-fade fixed right-4 top-[calc(4.5rem+env(safe-area-inset-top))] z-50 w-[min(15.5rem,calc(100vw-2rem))] rounded-2xl border border-border bg-surface p-3.5 shadow-card sm:absolute sm:right-0 sm:top-12 sm:w-56"
         >
-          <div className="flex items-center gap-1.5 text-xs tabular-nums">
-            <Sparkles
-              className={`h-3.5 w-3.5 flex-shrink-0 ${
-                isDepleted ? "text-error" : "text-accent"
-              }`}
-              aria-hidden="true"
-            />
-            <span className="font-semibold text-text-primary">
+          <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
+            <span className="flex items-center gap-1.5 font-semibold text-text-primary">
+              <Sparkles
+                className={`h-3.5 w-3.5 flex-shrink-0 ${
+                  isDepleted ? "text-error" : "text-accent"
+                }`}
+                aria-hidden="true"
+              />
               {remainingPercent}% left
             </span>
             <span className="text-text-muted">
-              · ({usage.requestsRemainingToday} / {usage.dailyRequestLimit})
+              {usage.requestsRemainingToday} / {usage.dailyRequestLimit}
             </span>
           </div>
 

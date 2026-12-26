@@ -227,9 +227,11 @@ export function FindJobsClient({
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  const visibleJobs = pendingDeleteId
-    ? jobs.filter((job) => job.id !== pendingDeleteId)
-    : jobs;
+  const visibleJobs = (
+    pendingDeleteId
+      ? jobs.filter((job) => job.id !== pendingDeleteId)
+      : jobs
+  ).slice(0, JOBS_PAGE_SIZE);
 
   return (
     <div className="flex flex-col gap-6">
