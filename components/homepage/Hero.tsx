@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { Download, Volume2, VolumeX } from "lucide-react";
 
 import { HapticBox, IOSHapticOverlay } from "@/components/layout/IOSHapticOverlay";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
@@ -14,6 +14,14 @@ import {
   subscribeSoundEnabled,
   triggerNavFeedback,
 } from "@/lib/feedback";
+import {
+  getPwaState,
+  getServerPwaState,
+  openInstallModal,
+  subscribePwaState,
+  triggerPwaDownload,
+} from "@/lib/pwa";
+import { showToast } from "@/lib/toast";
 
 const BerryCluster3D = dynamic(
   () => import("@/components/3d/BerryCluster3D").then((m) => m.BerryCluster3D),
@@ -37,6 +45,11 @@ export function Hero({ isAuthenticated = false }: Props) {
     isSoundEnabled,
     () => true,
   );
+  const pwa = useSyncExternalStore(
+    subscribePwaState,
+    getPwaState,
+    getServerPwaState,
+  );
 
   function toggleSound() {
     const next = !soundOn;
@@ -46,11 +59,43 @@ export function Hero({ isAuthenticated = false }: Props) {
     }
   }
 
+  function handleDownloadClick() {
+    triggerNavFeedback();
+    if (pwa.canNativePrompt) {
+      void triggerPwaDownload().then((outcome) => {
+        if (outcome === "accepted") {
+          showToast({ message: "Installing BerryJob…", tone: "success" });
+        }
+      });
+      return;
+    }
+    openInstallModal(false);
+  }
+
+  const showDownloadIcon = pwa.mounted && !pwa.isStandalone && !pwa.isInstalled;
+
   return (
     <section
       data-motion="hero"
       className="hero landing-hero-glow relative flex min-h-[100dvh] flex-col items-center justify-center overflow-x-clip px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] text-center sm:px-6 lg:px-8"
     >
+      {showDownloadIcon && (
+        <div className="absolute left-[max(1rem,env(safe-area-inset-left))] top-[max(1rem,env(safe-area-inset-top))] z-10">
+          <HapticBox overlayClassName="rounded-full" onTap={handleDownloadClick}>
+            <button
+              type="button"
+              data-feedback="custom"
+              onClick={handleDownloadClick}
+              aria-label="Download the app"
+              title="Download the app"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface/80 text-text-secondary backdrop-blur-sm transition-colors hover:bg-surface-secondary hover:text-text-primary"
+            >
+              <Download className="h-4 w-4 text-accent" aria-hidden="true" />
+            </button>
+          </HapticBox>
+        </div>
+      )}
+
       <div className="absolute right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] z-10 flex items-center gap-2">
         <ThemeToggle className="bg-surface/80 backdrop-blur-sm" />
         <div className="relative inline-flex">

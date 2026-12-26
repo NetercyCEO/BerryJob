@@ -1,4 +1,4 @@
-const CACHE_NAME = "berryjob-static-v7";
+const CACHE_NAME = "berryjob-static-v8";
 const PRECACHE_URLS = [
   "/icon.svg",
   "/icons/192-dark",

@@ -6,7 +6,7 @@ import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { detectGraphicsProfile } from "@/lib/gpuProfile";
 import { isAccountRoute, isEntryRoute } from "@/lib/routes";
-import { markLoaderReveal } from "@/lib/sceneReady";
+import { markLoaderReveal, setLoaderActive } from "@/lib/sceneReady";
 
 const CocoaJar3D = dynamic(
   () => import("@/components/3d/CocoaJar3D").then((m) => m.CocoaJar3D),
@@ -92,6 +92,7 @@ export function PageLoader() {
     }
 
     const raf = window.requestAnimationFrame(() => {
+      setLoaderActive(true);
       setVisible(true);
       setRunId((n) => n + 1);
     });
@@ -101,6 +102,7 @@ export function PageLoader() {
   // Run the 3-second animation sequence whenever visible becomes true for a runId
   useEffect(() => {
     if (!visible || runId === 0) return;
+    setLoaderActive(true);
 
     const html = document.documentElement;
     const body = document.body;
@@ -252,6 +254,7 @@ export function PageLoader() {
     const finish = () => {
       if (cancelled || finished) return;
       finished = true;
+      setLoaderActive(false);
       markLoaderReveal();
       unlockScroll();
       setVisible(false);
@@ -379,6 +382,7 @@ export function PageLoader() {
         }
       });
       activeAnims.clear();
+      setLoaderActive(false);
       unlockScroll();
     };
   }, [visible, runId]);

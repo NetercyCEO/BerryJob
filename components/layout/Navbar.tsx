@@ -163,7 +163,7 @@ export function Navbar({ isAuthenticated = false }: Props) {
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Logo />
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {showUsageBar && <GeminiUsageBar />}
             <PwaInstallButton />
             <ThemeToggle className="h-10 w-10" />

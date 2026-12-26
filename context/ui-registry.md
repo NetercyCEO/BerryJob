@@ -38,16 +38,17 @@ File: `components/layout/Logo.tsx`
 ### Navbar
 
 File: `components/layout/Navbar.tsx`, `components/layout/PwaInstallButton.tsx`
-- Minimal sticky frosted header (`.glass-nav`): pure 3D berry `<Logo />` on the left, empty center on desktop, and balanced `h-10 w-10` circular icon controls on the right (compact `<GeminiUsageBar />` quota ring on `/profile` and `/find-jobs*`, `PwaInstallButton`, `ThemeToggle`, Sound toggle, and icon-only `Sign out`).
+- Minimal sticky frosted header (`.glass-nav`): pure 3D berry `<Logo />` on the left, empty center on desktop, and balanced `h-10 w-10` circular icon controls on the right (`gap-1.5 sm:gap-2`: compact `<GeminiUsageBar />` quota ring on `/profile` and `/find-jobs*`, universal browser `PwaInstallButton`, `ThemeToggle`, Sound toggle, and icon-only `Sign out`).
 - **Desktop Bottom Floating Pill (`hidden md:flex`)**: FlowGen-inspired bottom-center `.glass-dock` (`bottom-6`), featuring an `↑` scroll-to-top button + hairline vertical divider + generous `px-5 py-2.5` nav tabs (`Dashboard`, `Find Jobs`, `Tracker`, `Profile`) with slow GPU-composited gliding pills (`550ms` hover in `bg-accent-muted`, `600ms` active in `bg-accent-light`, `cubic-bezier(0.22, 1, 0.36, 1)`, optimistic `pendingNav`, `prefetch`).
 - **Mobile Bottom Floating Curved Dock (`md:hidden`)**: compact (`max-w-[300px]`, `min-h-12` targets) icon-only `.glass-dock` lifted into the thumb zone (`pb-[calc(2.5rem+env(safe-area-inset-bottom))]`), with `600ms` gliding active pill, crisp 4px berry active dot below the active icon, and sibling `<IOSHapticOverlay />`. All 5 account pages and shimmer `loading.tsx` skeletons use `pb-36 md:pb-24` bottom clearance.
 
 ### PWA Support
 
-Files: `app/manifest.webmanifest/route.ts`, `app/icons/[size]/route.tsx`, `lib/berry-icon.tsx`, `lib/theme.ts`, `public/sw.js`, `next.config.ts`, `app/layout.tsx`, `components/layout/ExperienceProvider.tsx`
+Files: `app/manifest.webmanifest/route.ts`, `app/icons/[size]/route.tsx`, `lib/berry-icon.tsx`, `lib/pwa.ts`, `lib/theme.ts`, `components/layout/PwaInstallButton.tsx`, `components/layout/InstallAppModal.tsx`, `public/sw.js`, `next.config.ts`, `app/layout.tsx`, `components/layout/ExperienceProvider.tsx`
 - Full installable PWA for iOS Safari, Android Chrome, and Desktop Chrome/Edge (`standalone` display, dynamic `/manifest.webmanifest` resolving `?theme=` → `berryjob_theme` cookie → `Sec-CH-Prefers-Color-Scheme` → `"dark"` default, `Accept-CH: Sec-CH-Prefers-Color-Scheme`, dark grey & light cream `192`/`512`/`maskable-512` PNG icons, `apple-180-{dark,light}` touch icons, and `favicon-{dark,light}` SVG favicons).
+- `lib/pwa.ts` captures `beforeinstallprompt` globally, tracks standalone/installed status, and drives both `PwaInstallButton` (universal `h-10 w-10` circular button shown on all browsers when not installed) and `InstallAppModal` (minimal rounded-`[28px]` dialog with dark/light icon preview, `X` close, `Download the app` CTA, and platform-specific fallback hint). Auto-opens once per browser session on account routes after `PageLoader` exits; never auto-opens on `/` or `/login`.
 - `lib/theme.ts` and `ExperienceProvider.tsx` keep the `berryjob_theme` cookie, `theme-color` meta tags, favicon, `apple-touch-icon`, and manifest `<link>` synced on both OS theme changes and manual `ThemeToggle` overrides.
-- Lightweight network-first/stale-while-revalidate Service Worker (`berryjob-static-v7`) caching static assets only (never caches `/api/*`, `/callback`, `/login`, or HTML navigations) and precaching both dark and light berry icons.
+- Lightweight network-first/stale-while-revalidate Service Worker (`berryjob-static-v8`) caching static assets only (never caches `/api/*`, `/callback`, `/login`, or HTML navigations) and precaching both dark and light berry icons.
 
 ### GeminiUsageBar
 
@@ -65,7 +66,7 @@ File: `components/layout/Footer.tsx`
 
 Files: `app/page.tsx`, `components/homepage/Hero.tsx`, `components/homepage/LandingMotion.tsx`
 - Ultra-minimal single-screen `min-h-[100svh]` welcome view with **no navbar, no footer, and no extra sections**.
-- Includes subtle top-right **Sound On/Off** & **Theme** icon buttons, eyebrow pill, `Cormorant Garamond` headline with italic berry accent, 1-line subtitle, single berry **`Get Started`** pill CTA (to `/login`, or **`Open Dashboard`** to `/dashboard` when signed in), and interactive `BerryCluster3D` centerpiece with TSL diamond sparks & tap shatter.
+- Includes subtle top-left **Download** icon button (browser mode only, via `lib/pwa.ts`, no auto pop-up on landing), top-right **Sound On/Off** & **Theme** icon buttons, eyebrow pill, `Cormorant Garamond` headline with italic berry accent, 1-line subtitle, single berry **`Get Started`** pill CTA (to `/login`, or **`Open Dashboard`** to `/dashboard` when signed in), and interactive `BerryCluster3D` centerpiece with TSL diamond sparks & tap shatter.
 
 ### LoginCard
 

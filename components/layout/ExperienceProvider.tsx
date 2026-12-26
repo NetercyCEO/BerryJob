@@ -4,8 +4,10 @@ import { usePathname } from "next/navigation";
 import React, { useEffect } from "react";
 
 import { initAudioWarmup, triggerNavFeedback } from "@/lib/feedback";
+import { initPwaInstallCapture } from "@/lib/pwa";
 import { isAccountRoute } from "@/lib/routes";
 import { subscribeTheme, syncThemeAssets } from "@/lib/theme";
+import { InstallAppModal } from "./InstallAppModal";
 import { Navbar } from "./Navbar";
 import { PageLoader } from "./PageLoader";
 import { Toaster } from "./Toaster";
@@ -17,7 +19,8 @@ type Props = {
 /**
  * Global client shell installing FlowGen-style Web Audio warmup,
  * iOS Taptic Engine listeners, gentle delegated tap chimes, the
- * GPU-composited session PageLoader, and the persistent account Navbar.
+ * GPU-composited session PageLoader, universal PWA install capture,
+ * and the persistent account Navbar.
  */
 export function ExperienceProvider({ children }: Props) {
   const pathname = usePathname() ?? "/";
@@ -25,6 +28,7 @@ export function ExperienceProvider({ children }: Props) {
 
   useEffect(() => {
     const cleanupWarmup = initAudioWarmup();
+    const cleanupPwa = initPwaInstallCapture();
     syncThemeAssets();
     const unsubscribeTheme = subscribeTheme(() => {});
 
@@ -55,6 +59,7 @@ export function ExperienceProvider({ children }: Props) {
     return () => {
       document.removeEventListener("click", onClick);
       unsubscribeTheme();
+      cleanupPwa();
       cleanupWarmup();
     };
   }, []);
@@ -70,6 +75,7 @@ export function ExperienceProvider({ children }: Props) {
       ) : (
         children
       )}
+      <InstallAppModal />
       <Toaster />
     </>
   );
