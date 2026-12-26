@@ -7,7 +7,7 @@ const THEME_EVENT = "berryjob:theme-changed";
 
 function applyThemeColorMeta(theme: ThemeMode): void {
   if (typeof document === "undefined") return;
-  const color = theme === "dark" ? "#212121" : "#faf6f3";
+  const color = theme === "dark" ? "#242528" : "#faf6f3";
   let meta = document.querySelector<HTMLMetaElement>(
     'meta[name="theme-color"]:not([media])',
   );

@@ -82,62 +82,61 @@
   --ease-glide: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* FlowGen-inspired matte charcoal dark mode with luminous berry accents */
+/* High-visibility charcoal dark mode with luminous berry accents */
 html.dark {
   color-scheme: dark;
 
-  --color-background: #212121;
-  --color-surface: #2a2a2a;
-  --color-surface-secondary: #252525;
-  --color-surface-tertiary: #303030;
-  --color-surface-muted: #181818;
+  --color-background: #242528;
+  --color-surface: #303136;
+  --color-surface-secondary: #292a2e;
+  --color-surface-tertiary: #3b3d44;
+  --color-surface-muted: #1e1f22;
 
-  --color-border: #383838;
-  --color-border-light: #303030;
-  --color-border-muted: #454545;
-  --color-hairline: rgba(255, 255, 255, 0.06);
+  --color-border: #4a4d57;
+  --color-border-light: #3d4049;
+  --color-border-muted: #5c606c;
+  --color-hairline: rgba(255, 255, 255, 0.11);
 
-  --color-text-primary: #ececec;
-  --color-text-secondary: #a3a3a3;
-  --color-text-muted: #949494;
-  --color-text-dark: #d4d4d4;
-  --color-text-darker: #e5e5e5;
-  --color-text-darkest: #f5f5f5;
-  --color-text-black: #ffffff;
-  --color-text-slate: #e5e5e5;
-  --color-text-slate-medium: #a3a3a3;
-  --color-chart-axis: #9e9e9e;
+  --color-text-primary: #f7f8fa;
+  --color-text-secondary: #cdd0d8;
+  --color-text-muted: #b3b7c2;
+  --color-text-dark: #e6e8ee;
+  --color-text-darker: #f3f4f6;
+  --color-text-darkest: #ffffff;
+  --color-text-slate: #f0f1f5;
+  --color-text-slate-medium: #cdd0d8;
+  --color-chart-axis: #bfc3ce;
 
-  --color-accent: #e0457b;
-  --color-accent-dark: #b8295e;
-  --color-accent-light: #3c222d;
-  --color-accent-muted: #2f2027;
+  --color-accent: #f25c8f;
+  --color-accent-dark: #d1386e;
+  --color-accent-light: #4f2739;
+  --color-accent-muted: #3f2431;
   --color-accent-foreground: #ffffff;
 
-  --color-success: #34d399;
-  --color-success-alt: #10b981;
-  --color-success-dark: #6ee7b7;
-  --color-success-darker: #6ee7b7;
-  --color-success-light: #1e3a2f;
-  --color-success-lightest: #1a2f27;
-  --color-success-foreground: #6ee7b7;
+  --color-success: #4ade80;
+  --color-success-alt: #22c55e;
+  --color-success-dark: #86efac;
+  --color-success-darker: #86efac;
+  --color-success-light: #244a3a;
+  --color-success-lightest: #1e3b2f;
+  --color-success-foreground: #86efac;
 
   --color-info: #60a5fa;
   --color-info-dark: #93c5fd;
   --color-info-medium: #60a5fa;
-  --color-info-light: #1e3148;
-  --color-info-lightest: #1b2838;
+  --color-info-light: #243b59;
+  --color-info-lightest: #1f334d;
   --color-info-foreground: #93c5fd;
-  --color-info-muted: #7c8da6;
+  --color-info-muted: #9aa7bd;
 
   --color-warning: #fb923c;
-  --color-error: #f87171;
+  --color-error: #fca5a5;
 
   --color-overlay: #0a0a0a;
   --color-overlay-dark: #000000;
 
-  --shadow-card: 0px 1px 3px rgba(0, 0, 0, 0.32),
-    0px 8px 24px -8px rgba(0, 0, 0, 0.45),
+  --shadow-card: 0px 2px 6px rgba(0, 0, 0, 0.3),
+    0px 10px 28px -10px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 var(--color-hairline);
 }
 
@@ -385,10 +384,10 @@ html.dark .glass-nav {
 }
 
 html.dark .glass-dock {
-  background-color: color-mix(in srgb, var(--color-surface) 90%, transparent);
-  box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.62),
-    0 2px 10px -2px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  background-color: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.55),
+    0 2px 10px -2px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .landing-panel {
@@ -467,9 +466,9 @@ html.dark .landing-hero-glow {
 }
 
 html.dark .landing-button-primary {
-  background: linear-gradient(180deg, #c82e66 0%, #981e4b 100%);
-  box-shadow: 0 8px 24px -8px rgba(200, 46, 102, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  background: linear-gradient(180deg, #df3f79 0%, #b52458 100%);
+  box-shadow: 0 8px 24px -8px rgba(223, 63, 121, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .landing-button-primary:hover {

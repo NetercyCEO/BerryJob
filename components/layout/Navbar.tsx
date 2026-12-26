@@ -11,7 +11,6 @@ import {
   useSyncExternalStore,
 } from "react";
 import {
-  ArrowUp,
   KanbanSquare,
   LayoutDashboard,
   LogOut,
@@ -105,6 +104,11 @@ export function Navbar({ isAuthenticated = false }: Props) {
   }, [measureNav, pathname, isAuthenticated]);
 
   useEffect(() => {
+    const id = window.setTimeout(() => setPendingNav(null), 0);
+    return () => window.clearTimeout(id);
+  }, [pathname]);
+
+  useEffect(() => {
     const track = navTrackRef.current;
     if (!track) return;
 
@@ -151,11 +155,6 @@ export function Navbar({ isAuthenticated = false }: Props) {
     if (rect && rect.width > 0) {
       setLastHoverRect(rect);
     }
-  }
-
-  function handleScrollTop() {
-    triggerNavFeedback();
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   return (
@@ -231,21 +230,6 @@ export function Navbar({ isAuthenticated = false }: Props) {
             className="pointer-events-none fixed inset-x-0 bottom-6 z-40 hidden justify-center px-4 md:flex"
           >
             <div className="glass-dock pointer-events-auto relative inline-flex items-center gap-1 rounded-full border border-border/90 p-1.5 shadow-card">
-              <HapticBox overlayClassName="rounded-full" onTap={handleScrollTop}>
-                <button
-                  type="button"
-                  data-feedback="custom"
-                  onClick={handleScrollTop}
-                  aria-label="Scroll to top"
-                  title="Back to top"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full text-accent transition-colors duration-300 hover:bg-accent-muted"
-                >
-                  <ArrowUp className="h-4 w-4 text-accent" aria-hidden="true" />
-                </button>
-              </HapticBox>
-
-              <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
-
               <div
                 ref={navTrackRef}
                 onMouseLeave={() => setHoveredIndex(null)}

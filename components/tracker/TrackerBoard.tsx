@@ -122,10 +122,11 @@ function TrackerJobCard({
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       style={shouldStagger ? { animationDelay: `${index * 35}ms` } : undefined}
-      className={`card-lift relative rounded-2xl border border-border bg-surface p-3.5 shadow-card ${
+      className={`card-lift relative flex min-h-[156px] flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-5 xl:min-h-[178px] ${
         shouldStagger ? "animate-fg-fade" : ""
       } ${draggable ? "cursor-grab active:cursor-grabbing" : ""}`}
     >
+      <div>
       <div className="flex items-center justify-between gap-2.5">
         <div className="flex min-w-0 items-center gap-2">
           <CompanyMonogram name={job.company} size="sm" />
@@ -142,12 +143,12 @@ function TrackerJobCard({
 
       <Link
         href={`/find-jobs/${job.id}`}
-        className="mt-2 block line-clamp-2 text-sm font-semibold leading-5 text-text-primary transition-colors hover:text-accent"
+        className="mt-2.5 block line-clamp-2 text-sm font-semibold leading-5 text-text-primary transition-colors hover:text-accent"
       >
         {job.title ?? "Untitled role"}
       </Link>
 
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
         {job.is_internship && (
           <span className="rounded-full bg-surface-tertiary px-2.5 py-0.5 text-xs font-medium text-text-secondary">
             Stage
@@ -173,8 +174,9 @@ function TrackerJobCard({
           {job.notes}
         </p>
       )}
+      </div>
 
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-border-light pt-2.5">
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-border-light pt-3">
         {nextStep ? (
           <HapticBox
             className="relative inline-flex min-w-0"
@@ -437,19 +439,7 @@ export function TrackerBoard({ initialJobs, initialTab = "saved" }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="page-title">Tracker</h1>
-
-        <HapticBox overlayClassName="rounded-full">
-          <Link
-            href="/find-jobs"
-            onClick={() => triggerNavFeedback()}
-            className="inline-flex min-h-9 items-center justify-center rounded-full border border-border bg-surface px-4 py-2 text-xs font-medium text-text-primary transition-colors hover:border-border-muted hover:bg-surface-secondary"
-          >
-            Find jobs
-          </Link>
-        </HapticBox>
-      </div>
+      <h1 className="sr-only">Tracker</h1>
 
       {/* Mobile & Tablet Tabbed View (< xl, zero horizontal scroll) */}
       <div className="space-y-4 xl:hidden">
@@ -614,18 +604,15 @@ export function TrackerBoard({ initialJobs, initialTab = "saved" }: Props) {
         </div>
       </div>
 
-      {/* Curated New Matches section cleanly below the board */}
+      {/* Curated preview strip cleanly below the board */}
       {newJobs.length > 0 && (
         <section className="mt-2 space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-text-primary">
-              New Matches
-            </h2>
+          <div className="flex justify-end">
             <Link
               href="/find-jobs"
-              className="inline-flex items-center gap-1 text-xs font-medium text-text-secondary transition-colors hover:text-accent"
+              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-text-secondary transition-colors hover:text-accent"
             >
-              <span>See all in Find Jobs</span>
+              <span>More</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -635,18 +622,18 @@ export function TrackerBoard({ initialJobs, initialTab = "saved" }: Props) {
               <article
                 key={job.id}
                 style={{ animationDelay: `${idx * 35}ms` }}
-                className="animate-fg-fade card-lift flex items-center gap-3 rounded-2xl border border-border bg-surface p-3.5 shadow-card"
+                className="animate-fg-fade card-lift flex min-h-[104px] items-center gap-3.5 rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-5"
               >
                 <CompanyMonogram name={job.company} size="sm" />
 
                 <div className="min-w-0 flex-1">
                   <Link
                     href={`/find-jobs/${job.id}`}
-                    className="block truncate text-sm font-semibold text-text-primary transition-colors hover:text-accent"
+                    className="block line-clamp-2 text-sm font-semibold leading-5 text-text-primary transition-colors hover:text-accent"
                   >
                     {job.title ?? "Untitled role"}
                   </Link>
-                  <p className="truncate text-xs text-text-secondary">
+                  <p className="mt-0.5 truncate text-xs text-text-secondary">
                     {job.company ?? "Unknown company"}
                   </p>
                 </div>

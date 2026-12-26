@@ -233,22 +233,18 @@ export function DashboardInsights({
   jobsOverTimeData: DayCount[];
   matchDistributionData: MatchBucket[];
 }) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
 
   return (
     <details
+      open
       onToggle={(e) => setIsOpen(e.currentTarget.open)}
       className="group rounded-2xl border border-border bg-surface shadow-card sm:rounded-[22px]"
     >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-surface-secondary/60 sm:px-6 [&::-webkit-details-marker]:hidden">
-        <div className="flex items-center gap-2.5">
-          <span className="text-sm font-semibold text-text-primary sm:text-base">
-            Insights
-          </span>
-          <span className="text-xs text-text-muted">
-            Activity &amp; match spread
-          </span>
-        </div>
+        <span className="text-sm font-semibold text-text-primary sm:text-base">
+          Insights
+        </span>
         <ChevronDown className="h-4 w-4 text-text-muted transition-transform duration-300 group-open:rotate-180" />
       </summary>
 

@@ -104,7 +104,6 @@ export default async function DashboardPage() {
 
   const jobs = jobRows ?? [];
 
-  let newCount = 0;
   let savedCount = 0;
   let appliedCount = 0;
   let interviewCount = 0;
@@ -118,9 +117,6 @@ export default async function DashboardPage() {
 
   for (const j of jobs) {
     switch (j.application_status) {
-      case "new":
-        newCount += 1;
-        break;
       case "saved":
         savedCount += 1;
         break;
@@ -228,56 +224,23 @@ export default async function DashboardPage() {
   });
 
   const greeting = getGreeting(profile?.full_name);
-  const subtitle =
-    newCount > 0
-      ? `${newCount} new ${newCount === 1 ? "match" : "matches"} waiting`
-      : "Your Dutch job search at a glance";
-
-  const nextAction =
-    completionPercent < 100
-      ? {
-          title: `Finish your profile (${completionPercent}%)`,
-          description:
-            "Complete your profile so every Dutch role is scored accurately.",
-          ctaLabel: "Complete profile",
-          href: "/profile",
-          showProgress: true,
-        }
-      : newCount > 0
-        ? {
-            title: `Review ${newCount} new ${newCount === 1 ? "match" : "matches"}`,
-            description:
-              "Fresh roles matched to your background are ready to explore.",
-            ctaLabel: "Review matches",
-            href: "/find-jobs",
-            showProgress: false,
-          }
-        : {
-            title: "Ready for fresh Dutch roles?",
-            description:
-              "Search across the Netherlands to discover new openings and internships.",
-            ctaLabel: "Find jobs",
-            href: "/find-jobs",
-            showProgress: false,
-          };
 
   return (
     <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-5xl flex-col gap-5 px-4 pb-36 pt-6 sm:gap-6 sm:px-6 sm:pt-9 md:pb-24 lg:px-8">
-      <header className="space-y-1">
+      <header>
         <h1 className="page-title">{greeting}</h1>
-        <p className="text-sm text-text-secondary">{subtitle}</p>
       </header>
 
-      <section className="rounded-2xl border border-border bg-surface p-5 shadow-card sm:rounded-[22px] sm:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <h2 className="text-base font-semibold leading-6 text-text-primary sm:text-lg">
-              {nextAction.title}
-            </h2>
-            <p className="text-sm text-text-secondary">
-              {nextAction.description}
-            </p>
-            {nextAction.showProgress && (
+      {completionPercent < 100 && (
+        <section className="rounded-2xl border border-border bg-surface p-5 shadow-card sm:rounded-[22px] sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <h2 className="text-base font-semibold leading-6 text-text-primary sm:text-lg">
+                Finish your profile ({completionPercent}%)
+              </h2>
+              <p className="text-sm text-text-secondary">
+                Complete your profile so every Dutch role is scored accurately.
+              </p>
               <div className="pt-1.5">
                 <div
                   role="progressbar"
@@ -293,23 +256,23 @@ export default async function DashboardPage() {
                   />
                 </div>
               </div>
-            )}
-          </div>
+            </div>
 
-          <HapticBox
-            className="relative inline-flex self-start sm:self-center"
-            overlayClassName="rounded-full"
-          >
-            <Link
-              href={nextAction.href}
-              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90"
+            <HapticBox
+              className="relative inline-flex self-start sm:self-center"
+              overlayClassName="rounded-full"
             >
-              <span>{nextAction.ctaLabel}</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </HapticBox>
-        </div>
-      </section>
+              <Link
+                href="/profile"
+                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90"
+              >
+                <span>Complete profile</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </HapticBox>
+          </div>
+        </section>
+      )}
 
       <StatsBar
         savedCount={savedCount}

@@ -102,9 +102,7 @@ export function SearchControls({
 
   return (
     <section className="space-y-4">
-      <div className="flex items-baseline justify-between gap-4">
-        <h1 className="page-title">Find Jobs</h1>
-      </div>
+      <h1 className="sr-only">Find Jobs</h1>
 
       {/* Mobile collapsed search pill */}
       <div className="md:hidden">

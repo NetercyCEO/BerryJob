@@ -28,7 +28,7 @@ function createFresnelMat(
   roughness: number,
   metalness = 0.05,
 ) {
-  const uGlow = uniform(0.42);
+  const uGlow = uniform(0.52);
   const mat = new THREE.MeshStandardNodeMaterial({
     color: new THREE.Color(baseHex),
     roughness,
@@ -115,6 +115,7 @@ export function BerryLogo3D() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -127,6 +128,7 @@ export function BerryLogo3D() {
     let tabVisible = !document.hidden;
     let rendererRef: THREE.WebGPURenderer | null = null;
     let io: IntersectionObserver | null = null;
+    let ro: ResizeObserver | null = null;
     let cleanupScene: (() => void) | null = null;
 
     const onContextLost = (e: Event) => {
@@ -162,10 +164,10 @@ export function BerryLogo3D() {
         camera.position.set(0, 0.25, 3.65);
         camera.lookAt(0, 0.04, 0);
 
-        const hemi = new THREE.HemisphereLight("#fff7f2", "#d8c4be", 1.85);
-        const key = new THREE.DirectionalLight("#fff2e8", 2.5);
+        const hemi = new THREE.HemisphereLight("#fff7f2", "#d8c4be", 2.0);
+        const key = new THREE.DirectionalLight("#fff2e8", 2.65);
         key.position.set(2.8, 4.0, 3.6);
-        const rim = new THREE.DirectionalLight("#f9c6dc", 1.7);
+        const rim = new THREE.DirectionalLight("#ffd1e6", 2.0);
         rim.position.set(-3.0, 1.8, -2.2);
         scene.add(hemi, key, rim);
 
@@ -177,8 +179,8 @@ export function BerryLogo3D() {
 
         // Low-poly glossy raspberry drupelets
         const drupGeo = new THREE.SphereGeometry(0.28, 10, 8);
-        const berryMat = createFresnelMat("#c1265d", [1.0, 0.54, 0.74], 0.24, 0.05);
-        const berryDarkMat = createFresnelMat("#9d1d4b", [0.96, 0.44, 0.66], 0.28, 0.05);
+        const berryMat = createFresnelMat("#dc2f6a", [1.0, 0.62, 0.8], 0.22, 0.05);
+        const berryDarkMat = createFresnelMat("#b41e53", [1.0, 0.5, 0.72], 0.26, 0.05);
         geometries.push(drupGeo);
         materials.push(berryMat, berryDarkMat);
 
@@ -239,9 +241,14 @@ export function BerryLogo3D() {
         leafR.scale.setScalar(0.84);
         root.add(leafL, leafR);
 
-        const size = 40;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.setSize(size, size, false);
+        const resize = () => {
+          const size = Math.max(40, Math.round(wrap.clientWidth || 44));
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(size, size, false);
+        };
+        resize();
+        ro = new ResizeObserver(resize);
+        ro.observe(wrap);
 
         const reducedMotion = window.matchMedia?.(
           "(prefers-reduced-motion: reduce)",
@@ -254,6 +261,7 @@ export function BerryLogo3D() {
         };
 
         renderFrame(0);
+        let signaledReady = false;
 
         const startTime = performance.now();
         const loop = () => {
@@ -262,6 +270,10 @@ export function BerryLogo3D() {
             return;
           }
           renderFrame((performance.now() - startTime) / 1000);
+          if (!signaledReady) {
+            signaledReady = true;
+            setReady(true);
+          }
           raf = window.requestAnimationFrame(loop);
         };
 
@@ -303,6 +315,7 @@ export function BerryLogo3D() {
       if (raf) window.cancelAnimationFrame(raf);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       io?.disconnect();
+      ro?.disconnect();
       cleanupScene?.();
       try {
         rendererRef?.dispose();
@@ -315,13 +328,21 @@ export function BerryLogo3D() {
   return (
     <div
       ref={wrapRef}
-      className="pointer-events-none relative flex h-10 w-10 items-center justify-center"
+      className="pointer-events-none relative flex h-10 w-10 items-center justify-center md:h-11 md:w-11"
       aria-hidden="true"
     >
-      {failed ? (
-        <Berry3DMarkSvg className="h-10 w-10" />
-      ) : (
-        <canvas ref={canvasRef} className="block h-10 w-10" />
+      <Berry3DMarkSvg
+        className={`h-full w-full transition-opacity duration-300 ${
+          ready && !failed ? "opacity-0" : "opacity-100"
+        }`}
+      />
+      {!failed && (
+        <canvas
+          ref={canvasRef}
+          className={`absolute inset-0 block h-full w-full transition-opacity duration-300 ${
+            ready ? "opacity-100" : "opacity-0"
+          }`}
+        />
       )}
     </div>
   );
