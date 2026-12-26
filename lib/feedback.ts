@@ -13,7 +13,8 @@
 
 const SOUND_STORAGE_KEY = "berryjob_sound";
 const SOUND_EVENT = "berryjob:sound-changed";
-const SOUND_VOLUME = 1.15;
+const SOUND_VOLUME = 2.25;
+const HAPTIC_SCALE = 1.5;
 
 let sharedAudioCtx: AudioContext | null = null;
 let masterFilter: BiquadFilterNode | null = null;
@@ -96,12 +97,14 @@ function normalizePattern(pattern: number | number[]): number[] {
   for (let i = 0; i < raw.length; i++) {
     const val = Number.isFinite(raw[i]) ? Math.max(0, Math.round(raw[i])) : 0;
     if (i % 2 === 0) {
-      normalized.push(val === 0 ? 0 : Math.max(40, val));
+      normalized.push(
+        val === 0 ? 0 : Math.max(60, Math.round(val * HAPTIC_SCALE)),
+      );
     } else {
       normalized.push(Math.max(35, val));
     }
   }
-  return normalized.length > 0 ? normalized : [45];
+  return normalized.length > 0 ? normalized : [68];
 }
 
 function ensureIOSHapticControl(): HTMLLabelElement | null {
@@ -536,7 +539,7 @@ export function triggerNavFeedback(): void {
   if (audio) {
     try {
       const now = audio.ctx.currentTime;
-      playSmoothSine(audio.ctx, audio.out, 310, 390, now, 0.1, 0.036, 0.014);
+      playSmoothSine(audio.ctx, audio.out, 310, 390, now, 0.1, 0.054, 0.014);
     } catch {
       // Ignore
     }

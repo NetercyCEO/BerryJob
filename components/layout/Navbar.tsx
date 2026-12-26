@@ -351,13 +351,6 @@ export function Navbar({ isAuthenticated = false }: Props) {
                       ].join(" ")}
                     >
                       <Icon className="h-5 w-5" aria-hidden="true" />
-                      <span
-                        aria-hidden="true"
-                        className={[
-                          "pointer-events-none absolute bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent transition-[opacity,transform] duration-[500ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
-                          isActive ? "scale-100 opacity-100" : "scale-50 opacity-0",
-                        ].join(" ")}
-                      />
                     </Link>
                     <IOSHapticOverlay
                       className="z-20 rounded-full"
