@@ -48,7 +48,7 @@ Files: `app/manifest.webmanifest/route.ts`, `app/icons/[size]/route.tsx`, `lib/b
 - Full installable PWA for iOS Safari, Android Chrome, and Desktop Chrome/Edge (`standalone` display, dynamic `/manifest.webmanifest` resolving `?theme=` → `berryjob_theme` cookie → `Sec-CH-Prefers-Color-Scheme` → `"dark"` default, `Accept-CH: Sec-CH-Prefers-Color-Scheme`, dark grey & light cream `192`/`512`/`maskable-512` PNG icons, `apple-180-{dark,light}` touch icons, and `favicon-{dark,light}` SVG favicons).
 - `lib/pwa.ts` captures `beforeinstallprompt` globally, tracks standalone/installed status, and drives both `PwaInstallButton` (universal `h-10 w-10` circular button shown on all browsers when not installed) and `InstallAppModal` (minimal rounded-`[28px]` dialog with dark/light icon preview, `X` close, `Download the app` CTA, and platform-specific fallback hint). Auto-opens once per browser session on account routes after `PageLoader` exits; never auto-opens on `/` or `/login`.
 - `lib/theme.ts` and `ExperienceProvider.tsx` keep the `berryjob_theme` cookie, `theme-color` meta tags, favicon, `apple-touch-icon`, and manifest `<link>` synced on both OS theme changes and manual `ThemeToggle` overrides.
-- Lightweight network-first/stale-while-revalidate Service Worker (`berryjob-static-v8`) caching static assets only (never caches `/api/*`, `/callback`, `/login`, or HTML navigations) and precaching both dark and light berry icons.
+- Lightweight network-first/stale-while-revalidate Service Worker (`berryjob-static-v9`) caching static assets only (never caches `/api/*`, `/callback`, `/login`, or HTML navigations) and precaching both dark and light berry icons.
 
 ### GeminiUsageBar
 
@@ -92,7 +92,8 @@ File: `components/profile/ResumeSection.tsx`
 File: `components/profile/ProfileForm.tsx`
 - Focused single-column layout (`max-w-3xl`, `pb-36 md:pb-24`) inside one clean card (flattened nested borders, no `"Your Essentials"` header box), using `sr-only` labels + in-field placeholders and `rounded-full` buttons.
 - 3 hairline-separated (`divide-y divide-border/70`) collapsible `<details>` drawers (`Work Experience` with borderless hairline-separated roles, `Education`, `Contact & Preferences`).
-- Tracks `isDirty` to reveal a floating glass **`Save changes`** berry pill above the mobile/desktop bottom nav (`fixed bottom-[calc(7.25rem+env(safe-area-inset-bottom))] md:bottom-24`) with `<HapticBox>`, firing `showToast({ message: "Profile saved", tone: "success" })` on save.
+- Tracks `isDirty` to reveal a single floating glass **`Save changes`** berry pill above the mobile/desktop bottom nav (`fixed bottom-[calc(7.25rem+env(safe-area-inset-bottom))] md:bottom-24`) with `<HapticBox>`, firing `showToast({ message: "Profile saved", tone: "success" })` on save (no duplicate static bottom button).
+- `TagInput` `"Add"` buttons turn berry accent (`bg-accent text-accent-foreground`) when typing (`draft.trim().length > 0`) and stay muted/disabled when empty.
 
 ### Find Jobs Components
 
@@ -130,5 +131,5 @@ Files: `app/dashboard/page.tsx`, `components/dashboard/{StatsBar,RecentActivity,
 Files: `app/tracker/page.tsx`, `components/tracker/TrackerBoard.tsx`
 - Reads optional `?tab=` query param into `initialTab`, uses `.page-title` serif heading + quiet `"Find jobs"` pill, and `pb-36 md:pb-24` clearance.
 - Responsive `xl:` Kanban breakpoint: clean 1→2 col tabbed view below `xl:` (zero tablet overflow), 5-column drag-and-drop Kanban at `xl:`.
-- Job cards feature `<CompanyMonogram size="sm" />`, `<MatchRing size={32} />`, `.card-lift`, italic 1-line note preview, contextual next-step pill (`Mark applied →` / `Got interview →` / `Got offer →`), and `•••` 5-stage popover (replacing native `<select>`), with `showToast` feedback.
+- Job cards feature `<CompanyMonogram size="sm" />`, `<MatchRing size={32} />`, `.card-lift`, italic 1-line note preview, contextual next-step pill (`Mark applied →` / `Got interview →` / `Got offer →`), and `•••` 5-stage popover (elevating the active card to `z-50`, flipping upward near the bottom of the viewport, and dismissing via `pointerdown` outside / `Escape`), with `showToast` feedback.
 - Redesigned `"New Matches"` 3-card section below the board (`md:grid-cols-3`) with subtle secondary-to-berry `"Save"` pills.

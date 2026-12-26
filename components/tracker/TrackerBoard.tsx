@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   BookmarkPlus,
@@ -115,6 +115,18 @@ function TrackerJobCard({
   const status = job.application_status as TrackerColumnKey;
   const nextStep = NEXT_STEP[status];
   const shouldStagger = index < 8;
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [openUpward, setOpenUpward] = useState(false);
+
+  function handleToggleMenu() {
+    if (!isMenuOpen) {
+      const rect = triggerRef.current?.getBoundingClientRect();
+      setOpenUpward(
+        Boolean(rect && window.innerHeight - rect.bottom < 220 && rect.top > 220),
+      );
+    }
+    onToggleMenu();
+  }
 
   return (
     <article
@@ -123,6 +135,8 @@ function TrackerJobCard({
       onDragEnd={onDragEnd}
       style={shouldStagger ? { animationDelay: `${index * 35}ms` } : undefined}
       className={`card-lift relative flex min-h-[156px] flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-5 xl:min-h-[178px] ${
+        isMenuOpen ? "z-50" : "z-0"
+      } ${
         shouldStagger ? "animate-fg-fade" : ""
       } ${draggable ? "cursor-grab active:cursor-grabbing" : ""}`}
     >
@@ -233,12 +247,13 @@ function TrackerJobCard({
               overlayClassName="rounded-full"
             >
               <button
+                ref={triggerRef}
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded={isMenuOpen}
                 aria-label="Move to stage"
                 title="Move to stage"
-                onClick={onToggleMenu}
+                onClick={handleToggleMenu}
                 className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border bg-surface text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary"
               >
                 <MoreHorizontal className="h-3.5 w-3.5" />
@@ -249,7 +264,9 @@ function TrackerJobCard({
               <div
                 role="menu"
                 aria-label="Move job to stage"
-                className="animate-fg-fade absolute right-0 top-full z-30 mt-1.5 w-40 rounded-xl border border-border bg-surface p-1 shadow-card"
+                className={`animate-fg-fade absolute right-0 z-50 w-40 rounded-xl border border-border bg-surface p-1 shadow-card ${
+                  openUpward ? "bottom-full mb-1.5" : "top-full mt-1.5"
+                }`}
               >
                 {COLUMNS.map((col) => {
                   const isCurrent = col.key === status;
@@ -332,7 +349,7 @@ export function TrackerBoard({ initialJobs, initialTab = "saved" }: Props) {
   useEffect(() => {
     if (!openMenuId) return;
 
-    function handlePointerDown(event: MouseEvent) {
+    function handlePointerDown(event: PointerEvent) {
       const target = event.target as HTMLElement | null;
       if (!target?.closest('[data-tracker-menu="true"]')) {
         setOpenMenuId(null);
@@ -345,10 +362,10 @@ export function TrackerBoard({ initialJobs, initialTab = "saved" }: Props) {
       }
     }
 
-    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [openMenuId]);

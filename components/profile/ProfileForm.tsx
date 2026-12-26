@@ -80,6 +80,7 @@ function TagInput({
   onChange: (next: string[]) => void;
 }) {
   const [draft, setDraft] = useState("");
+  const hasDraft = draft.trim().length > 0;
 
   function addTag() {
     const trimmed = draft.trim();
@@ -110,13 +111,23 @@ function TagInput({
           placeholder={placeholder}
           className={`${inputClass} flex-1`}
         />
-        <button
-          type="button"
-          onClick={addTag}
-          className="inline-flex min-h-10 flex-shrink-0 items-center justify-center rounded-full border border-border bg-surface px-4 py-2 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary"
-        >
-          Add
-        </button>
+        <HapticBox overlayClassName="rounded-full" disabled={!hasDraft}>
+          <button
+            type="button"
+            disabled={!hasDraft}
+            onClick={() => {
+              triggerNavFeedback();
+              addTag();
+            }}
+            className={`inline-flex min-h-10 flex-shrink-0 items-center justify-center rounded-full border px-4 py-2 text-xs font-medium transition-colors duration-200 ${
+              hasDraft
+                ? "border-accent bg-accent text-accent-foreground shadow-card hover:opacity-90"
+                : "cursor-default border-border bg-surface text-text-muted opacity-60"
+            }`}
+          >
+            Add
+          </button>
+        </HapticBox>
       </div>
       {tags.length > 0 && (
         <div className="mt-1 flex flex-wrap gap-2">
@@ -911,28 +922,9 @@ export function ProfileForm({ profile }: Props) {
         </details>
       </div>
 
-      <div className="mt-6 flex flex-col items-center gap-3 border-t border-border/70 pt-5">
-        <HapticBox
-          className="relative inline-flex w-full sm:w-auto"
-          overlayClassName="rounded-full"
-          disabled={isPending}
-          onTap={() => {
-            triggerNavFeedback();
-            formRef.current?.requestSubmit();
-          }}
-        >
-          <button
-            type="submit"
-            disabled={isPending}
-            onClick={() => triggerNavFeedback()}
-            className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full border border-border bg-surface-secondary px-6 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-surface-tertiary disabled:opacity-60 sm:w-auto"
-          >
-            {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-            Save changes
-          </button>
-        </HapticBox>
-        {error && <p className="text-center text-sm text-error">{error}</p>}
-      </div>
+      {error && (
+        <p className="mt-4 text-center text-sm text-error">{error}</p>
+      )}
 
       {isDirty && (
         <div className="fixed bottom-[calc(7.25rem+env(safe-area-inset-bottom))] left-1/2 z-30 -translate-x-1/2 md:bottom-24">
