@@ -29,7 +29,7 @@ export function JobsPagination({
   }
 
   function getPageNumbers(): (number | "...")[] {
-    if (totalPages <= 7) {
+    if (totalPages <= 5) {
       return Array.from({ length: totalPages }, (_, i) => i + 1);
     }
 
@@ -55,7 +55,7 @@ export function JobsPagination({
       aria-label="Pagination"
       className="flex items-center justify-center pt-1"
     >
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
         <HapticBox
           overlayClassName="rounded-full"
           disabled={prevDisabled}
@@ -66,7 +66,7 @@ export function JobsPagination({
             aria-label="Previous page"
             disabled={prevDisabled}
             onClick={() => selectPage(currentPage - 1)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-40"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-40 sm:h-9 sm:w-9"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -76,7 +76,7 @@ export function JobsPagination({
           item === "..." ? (
             <span
               key={`ellipsis-${idx}`}
-              className="px-1.5 text-sm text-text-muted"
+              className="px-1 text-sm text-text-muted sm:px-1.5"
             >
               …
             </span>
@@ -90,7 +90,7 @@ export function JobsPagination({
                 type="button"
                 aria-current={item === currentPage ? "page" : undefined}
                 onClick={() => selectPage(item)}
-                className={`inline-flex h-9 min-w-9 items-center justify-center rounded-full border px-2.5 text-sm font-medium tabular-nums transition-colors ${
+                className={`inline-flex h-8 min-w-8 items-center justify-center rounded-full border px-2 text-sm font-medium tabular-nums transition-colors sm:h-9 sm:min-w-9 sm:px-2.5 ${
                   item === currentPage
                     ? "border-accent bg-accent text-accent-foreground"
                     : "border-border bg-surface text-text-primary hover:bg-surface-secondary"
@@ -112,7 +112,7 @@ export function JobsPagination({
             aria-label="Next page"
             disabled={nextDisabled}
             onClick={() => selectPage(currentPage + 1)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-40"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-40 sm:h-9 sm:w-9"
           >
             <ChevronRight className="h-4 w-4" />
           </button>

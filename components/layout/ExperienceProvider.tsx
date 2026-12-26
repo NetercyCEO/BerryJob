@@ -5,6 +5,7 @@ import React, { useEffect } from "react";
 
 import { initAudioWarmup, triggerNavFeedback } from "@/lib/feedback";
 import { isAccountRoute } from "@/lib/routes";
+import { subscribeTheme, syncThemeAssets } from "@/lib/theme";
 import { Navbar } from "./Navbar";
 import { PageLoader } from "./PageLoader";
 import { Toaster } from "./Toaster";
@@ -24,6 +25,8 @@ export function ExperienceProvider({ children }: Props) {
 
   useEffect(() => {
     const cleanupWarmup = initAudioWarmup();
+    syncThemeAssets();
+    const unsubscribeTheme = subscribeTheme(() => {});
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
@@ -51,6 +54,7 @@ export function ExperienceProvider({ children }: Props) {
 
     return () => {
       document.removeEventListener("click", onClick);
+      unsubscribeTheme();
       cleanupWarmup();
     };
   }, []);

@@ -18,7 +18,7 @@ export default function FindJobsLoading() {
       </div>
 
       <div className="space-y-3">
-        {Array.from({ length: 4 }).map((_, i) => (
+        {Array.from({ length: 5 }).map((_, i) => (
           <div
             key={i}
             className="rounded-2xl border border-border bg-surface p-4 shadow-card"

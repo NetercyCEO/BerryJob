@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { FindJobsClient } from "@/components/find-jobs/FindJobsClient";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { JOBS_PAGE_SIZE } from "@/lib/utils";
 import type { Job, Profile } from "@/types";
 
 type ProfileSearchRow = Pick<
@@ -24,7 +25,9 @@ export default async function FindJobsPage() {
       .select("*", { count: "exact" })
       .eq("user_id", user.id)
       .order("match_score", { ascending: false, nullsFirst: false })
-      .range(0, 19),
+      .order("found_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(0, JOBS_PAGE_SIZE - 1),
     supabase
       .from("profiles")
       .select(

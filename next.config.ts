@@ -6,6 +6,15 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/:path*",
+        headers: [
+          {
+            key: "Accept-CH",
+            value: "Sec-CH-Prefers-Color-Scheme",
+          },
+        ],
+      },
+      {
         source: "/sw.js",
         headers: [
           {

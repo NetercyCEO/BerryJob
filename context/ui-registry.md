@@ -22,11 +22,11 @@ Files: `components/ui/MatchRing.tsx`, `components/ui/CompanyMonogram.tsx`
 
 ### 3D Sculptures & Favicons (Three.js WebGPU/TSL)
 
-Files: `components/3d/BerryCluster3D.tsx`, `components/3d/BerryLogo3D.tsx`, `components/3d/CocoaJar3D.tsx`, `app/icon.svg`, `app/apple-icon.tsx`
+Files: `components/3d/BerryCluster3D.tsx`, `components/3d/BerryLogo3D.tsx`, `components/3d/CocoaJar3D.tsx`, `lib/berry-icon.tsx`, `app/icon.svg`, `app/apple-icon.tsx`
 - Lightweight procedural `three/webgpu` + `three/tsl` sculptures inspired by the berries & hazelnut cocoa jar aesthetic (WebGPU → WebGL2 smart fallback, `IntersectionObserver` + `document.hidden` pause, glossy inline SVG fallback).
 - `BerryCluster3D` features a FlowGen-inspired TSL diamond/pixel spark particle system (`InstancedMesh` of `OctahedronGeometry` facets with `MeshBasicNodeMaterial` rim + glint + burst flare in berry-ruby, warm berry-gold, and soft violet-plum; `high: 90` / `medium: 60` / `low: 36` instances) with ambient upward orbital swirl and a radial shatter explosion on tap/Enter/Space (plus a gentle reveal burst on mount), synced with squash-bounce, `triggerBerryFeedback()`, and sibling `<IOSHapticOverlay />`.
 - `BerryLogo3D` is a compact spinning `h-10 w-10 md:h-11 md:w-11` 3D berry cluster used as the site logo (`Logo.tsx`).
-- `app/icon.svg` and `app/apple-icon.tsx` render the matching 3D-shaded berry favicon & 180×180 iOS touch icon.
+- `lib/berry-icon.tsx` renders the shared dark grey charcoal default and warm porcelain light berry icons/SVG favicons; `app/icon.svg` defaults to dark grey and switches to light via `@media (prefers-color-scheme: light)`, and `app/apple-icon.tsx` renders the full-bleed 180×180 dark grey berry iOS touch icon.
 - `CocoaJar3D` supports `immediate`, `interactive`, and `className` props for instant loading display.
 
 ### Logo
@@ -44,9 +44,10 @@ File: `components/layout/Navbar.tsx`, `components/layout/PwaInstallButton.tsx`
 
 ### PWA Support
 
-Files: `app/manifest.ts`, `app/icons/[size]/route.tsx`, `public/sw.js`, `next.config.ts`, `app/layout.tsx`, `components/layout/ExperienceProvider.tsx`
-- Full installable PWA for iOS Safari, Android Chrome, and Desktop Chrome/Edge (`standalone` display, `/manifest.webmanifest`, dynamic `192`/`512`/`maskable-512` red berry PNG icons).
-- Lightweight network-first/stale-while-revalidate Service Worker (`berryjob-static-v5`) caching static assets only (never caches `/api/*`, `/callback`, `/login`, or HTML navigations).
+Files: `app/manifest.webmanifest/route.ts`, `app/icons/[size]/route.tsx`, `lib/berry-icon.tsx`, `lib/theme.ts`, `public/sw.js`, `next.config.ts`, `app/layout.tsx`, `components/layout/ExperienceProvider.tsx`
+- Full installable PWA for iOS Safari, Android Chrome, and Desktop Chrome/Edge (`standalone` display, dynamic `/manifest.webmanifest` resolving `?theme=` → `berryjob_theme` cookie → `Sec-CH-Prefers-Color-Scheme` → `"dark"` default, `Accept-CH: Sec-CH-Prefers-Color-Scheme`, dark grey & light cream `192`/`512`/`maskable-512` PNG icons, `apple-180-{dark,light}` touch icons, and `favicon-{dark,light}` SVG favicons).
+- `lib/theme.ts` and `ExperienceProvider.tsx` keep the `berryjob_theme` cookie, `theme-color` meta tags, favicon, `apple-touch-icon`, and manifest `<link>` synced on both OS theme changes and manual `ThemeToggle` overrides.
+- Lightweight network-first/stale-while-revalidate Service Worker (`berryjob-static-v7`) caching static assets only (never caches `/api/*`, `/callback`, `/login`, or HTML navigations) and precaching both dark and light berry icons.
 
 ### GeminiUsageBar
 
@@ -99,7 +100,7 @@ Files: `app/find-jobs/page.tsx`, `components/find-jobs/{FindJobsClient,SearchCon
 - `SearchControls`: Mobile collapsed search pill (`md:hidden`) opening a modal bottom sheet (`fixed inset-0 z-50`); desktop Airbnb-style segmented search pill (`Role | divider | City | Find Jobs`) with quiet Stage/MBO toggles & CV chips below; calm 3-step inline progress indicator (`Finding roles` -> `Checking openings` -> `Scoring your match`) and toast feedback.
 - `JobFilters`: Single calm row (`All`, `Best matches (70%+)`, `More filters` expanding keyword/MBO/Type/Sort controls).
 - `JobsTable`: Curated mobile & desktop cards with `<CompanyMonogram size="md" />`, right-aligned berry `<MatchRing size={36} />`, hidden `"new"` status badge, neutral Stage/MBO badges, berry `"Tailored"`, `.card-lift` hover lift, 30ms staggered `.animate-fg-fade`, and curated `"No matches yet"` empty state.
-- `JobsPagination`: Centered arrow-only pagination (`ChevronLeft` / `ChevronRight` `h-9 w-9 rounded-full` icon buttons + rounded page pills wrapped in `<HapticBox overlayClassName="rounded-full">`).
+- `JobsPagination`: Centered arrow-only pagination (`ChevronLeft` / `ChevronRight` `h-8 w-8 sm:h-9 sm:w-9 rounded-full` icon buttons + compact wrapping rounded page pills wrapped in `<HapticBox overlayClassName="rounded-full">`), showing 5 jobs per page (`JOBS_PAGE_SIZE = 5` in `lib/utils.ts`) with deterministic tie-breaker sorting (`found_at`, `id`) and smooth scroll-to-top on page change.
 
 ### ProfilePageClient
 

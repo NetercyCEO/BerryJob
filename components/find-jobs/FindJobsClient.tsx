@@ -20,9 +20,9 @@ import { JobsTable } from "@/components/find-jobs/JobsTable";
 import { SearchControls } from "@/components/find-jobs/SearchControls";
 import { notifyGeminiUsageUpdated } from "@/components/layout/GeminiUsageBar";
 import { showToast } from "@/lib/toast";
+import { JOBS_PAGE_SIZE } from "@/lib/utils";
 import type { Job } from "@/types";
 
-const PAGE_SIZE = 20;
 const PENDING_DELETE_KEY = "berryjob:pending-delete";
 const PENDING_DELETE_EVENT = "berryjob:pending-delete-change";
 const JOB_DELETED_EVENT = "berryjob:job-deleted";
@@ -222,6 +222,11 @@ export function FindJobsClient({
     }
   }
 
+  function handlePageChange(nextPage: number) {
+    setCurrentPage(nextPage);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   const visibleJobs = pendingDeleteId
     ? jobs.filter((job) => job.id !== pendingDeleteId)
     : jobs;
@@ -272,8 +277,8 @@ export function FindJobsClient({
       <JobsPagination
         currentPage={currentPage}
         totalCount={totalCount}
-        pageSize={PAGE_SIZE}
-        onPageChange={setCurrentPage}
+        pageSize={JOBS_PAGE_SIZE}
+        onPageChange={handlePageChange}
       />
     </div>
   );

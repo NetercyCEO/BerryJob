@@ -2,10 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { MATCH_THRESHOLD } from "@/lib/utils";
+import { JOBS_PAGE_SIZE, MATCH_THRESHOLD } from "@/lib/utils";
 import type { Job } from "@/types";
-
-const PAGE_SIZE = 20;
 
 export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
@@ -54,15 +52,22 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     }
 
     if (sortOption === "score") {
-      query = query.order("match_score", { ascending: false, nullsFirst: false });
+      query = query
+        .order("match_score", { ascending: false, nullsFirst: false })
+        .order("found_at", { ascending: false })
+        .order("id", { ascending: false });
     } else if (sortOption === "newest") {
-      query = query.order("found_at", { ascending: false });
+      query = query
+        .order("found_at", { ascending: false })
+        .order("id", { ascending: false });
     } else if (sortOption === "oldest") {
-      query = query.order("found_at", { ascending: true });
+      query = query
+        .order("found_at", { ascending: true })
+        .order("id", { ascending: true });
     }
 
-    const from = (page - 1) * PAGE_SIZE;
-    const to = from + PAGE_SIZE - 1;
+    const from = (page - 1) * JOBS_PAGE_SIZE;
+    const to = from + JOBS_PAGE_SIZE - 1;
     const { data, error, count } = await query.range(from, to);
 
     if (error) {
@@ -79,7 +84,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         jobs: (data as Job[] | null) ?? [],
         totalCount: count ?? 0,
         page,
-        pageSize: PAGE_SIZE,
+        pageSize: JOBS_PAGE_SIZE,
       },
     });
   } catch (error) {
