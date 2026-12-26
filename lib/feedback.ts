@@ -547,6 +547,24 @@ export function triggerNavFeedback(): void {
   vibrate([45]);
 }
 
+/** 2× louder marimba pop specifically for switching navbar tabs. */
+export function triggerTabSwitchFeedback(): void {
+  const nowMs = typeof performance !== "undefined" ? performance.now() : 0;
+  if (nowMs > 0 && nowMs - lastFeedbackAt < 50) return;
+  lastFeedbackAt = nowMs;
+
+  const audio = getAudioOutput();
+  if (audio) {
+    try {
+      const now = audio.ctx.currentTime;
+      playSmoothSine(audio.ctx, audio.out, 310, 390, now, 0.11, 0.108, 0.012);
+    } catch {
+      // Ignore
+    }
+  }
+  vibrate([45]);
+}
+
 /** Warm two-note shimmer for clicking the BerryJob logo. */
 export function triggerLogoFeedback(): void {
   if (typeof performance !== "undefined") {

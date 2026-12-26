@@ -30,6 +30,7 @@ import {
   setSoundEnabled,
   subscribeSoundEnabled,
   triggerNavFeedback,
+  triggerTabSwitchFeedback,
 } from "@/lib/feedback";
 
 const navigationItems = [
@@ -274,13 +275,15 @@ export function Navbar({ isAuthenticated = false }: Props) {
                       <Link
                         href={item.href}
                         prefetch
+                        data-feedback="custom"
                         aria-current={isActive ? "page" : undefined}
-                        onClick={() =>
+                        onClick={() => {
+                          triggerTabSwitchFeedback();
                           setPendingNav({
                             target: item.href,
                             fromPath: pathname,
-                          })
-                        }
+                          });
+                        }}
                         onMouseEnter={() => handleHoverEnter(idx)}
                         onFocus={() => handleHoverEnter(idx)}
                         onBlur={() => setHoveredIndex(null)}
@@ -297,7 +300,7 @@ export function Navbar({ isAuthenticated = false }: Props) {
                         className="z-20 rounded-full"
                         stopPropagation
                         onTap={() => {
-                          triggerNavFeedback();
+                          triggerTabSwitchFeedback();
                           setPendingNav({
                             target: item.href,
                             fromPath: pathname,
@@ -337,12 +340,14 @@ export function Navbar({ isAuthenticated = false }: Props) {
                     <Link
                       href={item.href}
                       prefetch
+                      data-feedback="custom"
                       aria-label={item.label}
                       title={item.label}
                       aria-current={isActive ? "page" : undefined}
-                      onClick={() =>
-                        setPendingNav({ target: item.href, fromPath: pathname })
-                      }
+                      onClick={() => {
+                        triggerTabSwitchFeedback();
+                        setPendingNav({ target: item.href, fromPath: pathname });
+                      }}
                       className={[
                         "relative flex min-h-12 items-center justify-center rounded-full transition-colors duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
                         isActive
@@ -356,7 +361,7 @@ export function Navbar({ isAuthenticated = false }: Props) {
                       className="z-20 rounded-full"
                       stopPropagation
                       onTap={() => {
-                        triggerNavFeedback();
+                        triggerTabSwitchFeedback();
                         setPendingNav({ target: item.href, fromPath: pathname });
                         router.push(item.href);
                       }}

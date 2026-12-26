@@ -48,7 +48,7 @@ Files: `app/manifest.webmanifest/route.ts`, `app/icons/[size]/route.tsx`, `lib/b
 - Full installable PWA for iOS Safari, Android Chrome, and Desktop Chrome/Edge (`standalone` display, dynamic `/manifest.webmanifest` resolving `?theme=` → `berryjob_theme` cookie → `Sec-CH-Prefers-Color-Scheme` → `"dark"` default, `Accept-CH: Sec-CH-Prefers-Color-Scheme`, dark grey & light cream `192`/`512`/`maskable-512` PNG icons, `apple-180-{dark,light}` touch icons, and `favicon-{dark,light}` SVG favicons).
 - `lib/pwa.ts` captures `beforeinstallprompt` globally, tracks standalone/installed status, and drives both `PwaInstallButton` (universal `h-10 w-10` circular button shown on all browsers when not installed) and `InstallAppModal` (minimal rounded-`[28px]` dialog with dark/light icon preview, `X` close, `Download the app` CTA, and platform-specific fallback hint). Auto-opens once per browser session on account routes after `PageLoader` exits; never auto-opens on `/` or `/login`.
 - `lib/theme.ts` and `ExperienceProvider.tsx` keep the `berryjob_theme` cookie, `theme-color` meta tags, favicon, `apple-touch-icon`, and manifest `<link>` synced on both OS theme changes and manual `ThemeToggle` overrides.
-- Lightweight network-first/stale-while-revalidate Service Worker (`berryjob-static-v10`) caching static assets only (never caches `/api/*`, `/callback`, `/login`, or HTML navigations) and precaching both dark and light berry icons.
+- Lightweight network-first/stale-while-revalidate Service Worker (`berryjob-static-v11`) caching static assets only (never caches `/api/*`, `/callback`, `/login`, or HTML navigations) and precaching both dark and light berry icons.
 
 ### GeminiUsageBar
 
