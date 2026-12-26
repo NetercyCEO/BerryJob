@@ -95,7 +95,7 @@ export function JobsTable({ jobs, isLoading = false }: Props) {
             <div key={job.id} className="relative">
               <Link
                 href={`/find-jobs/${job.id}`}
-                className="block rounded-2xl border border-border bg-surface p-4 shadow-card transition-colors active:bg-surface-secondary"
+                className="block rounded-2xl border border-border bg-surface p-3.5 shadow-card transition-colors active:bg-surface-secondary"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="truncate text-xs font-medium text-text-secondary">
@@ -108,7 +108,7 @@ export function JobsTable({ jobs, isLoading = false }: Props) {
                   </span>
                 </div>
 
-                <h3 className="mt-1 text-base font-semibold leading-snug text-text-primary">
+                <h3 className="mt-1 line-clamp-2 text-[15px] font-semibold leading-snug text-text-primary">
                   {job.title ?? "Untitled role"}
                 </h3>
 

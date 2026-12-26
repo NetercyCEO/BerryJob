@@ -113,13 +113,13 @@ Files: `components/job-details/{JobActions,JobInfo,MatchScore,JobDescription,Com
 ### Dashboard Components
 
 Files: `components/dashboard/{StatsBar,RecentActivity,AnalyticsCharts}.tsx`
-- `StatsBar`: 4-col grid of KPI cards with `bg-success-lightest text-success-darker` badge.
+- `StatsBar`: 2-col mobile / 4-col desktop grid of KPI cards with compact mobile padding and `bg-success-lightest text-success-darker` badge.
 - `RecentActivity`: merged feed (`job_found`, `researched`, `applied`) with token-driven dots.
 - `AnalyticsCharts`: 3 named Recharts exports using `var(--color-*)` tokens and calm empty states.
 
 ### TrackerBoard
 
 File: `components/tracker/TrackerBoard.tsx`
-- Quick-save strip for `new` jobs.
-- Mobile (`md:hidden`): scrollable status tab pills (`Saved`, `Applied`, `Interview`, `Offer`, `Rejected` with counts) + full-width active column cards.
+- Shows the **Tracker status pills & board first**, with **Quick Save** below capped at the first 3 `new` jobs in a compact 1→3 col grid (no horizontal scroll).
+- Mobile (`md:hidden`): wrapping status tab pills (`flex-wrap`, zero horizontal scroll) for `Saved`, `Applied`, `Interview`, `Offer`, `Rejected` with counts + compact cards (`line-clamp-2`, Note + Move dropdown on one row).
 - Desktop (`hidden md:block`): 5-column Kanban board with HTML5 drag-and-drop, status dropdown, and inline notes editor.

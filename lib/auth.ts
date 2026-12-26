@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
@@ -6,27 +7,49 @@ type ProfileCompletionRow = {
   is_complete: boolean | null;
 };
 
-export async function getCurrentUser() {
-  if (!isSupabaseConfigured()) {
-    return null;
-  }
+export type AuthenticatedUser = {
+  id: string;
+  email: string | undefined;
+};
 
-  try {
-    const supabase = await createClient();
-    const { data, error } = await supabase.auth.getUser();
+function isDynamicServerUsageError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "digest" in error &&
+    (error as { digest?: unknown }).digest === "DYNAMIC_SERVER_USAGE"
+  );
+}
 
-    if (error || !data?.user) {
+export const getCurrentUser = cache(
+  async (): Promise<AuthenticatedUser | null> => {
+    if (!isSupabaseConfigured()) {
       return null;
     }
 
-    return data.user;
-  } catch (error) {
-    console.error("[lib/auth] getCurrentUser", error);
-    return null;
-  }
-}
+    try {
+      const supabase = await createClient();
+      const { data, error } = await supabase.auth.getClaims();
 
-export async function requireUser() {
+      const claims = data?.claims;
+      if (error || !claims?.sub) {
+        return null;
+      }
+
+      return {
+        id: String(claims.sub),
+        email: typeof claims.email === "string" ? claims.email : undefined,
+      };
+    } catch (error) {
+      if (!isDynamicServerUsageError(error)) {
+        console.error("[lib/auth] getCurrentUser", error);
+      }
+      return null;
+    }
+  },
+);
+
+export async function requireUser(): Promise<AuthenticatedUser> {
   const user = await getCurrentUser();
 
   if (!user) {

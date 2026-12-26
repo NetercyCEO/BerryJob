@@ -55,9 +55,9 @@ export function SearchControls({
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-6">
-      <div className="mb-4">
-        <h1 className="font-display text-3xl font-medium tracking-[-0.02em] text-text-darkest sm:text-4xl">
+    <div className="rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-6">
+      <div className="mb-3 sm:mb-4">
+        <h1 className="font-display text-2xl font-medium tracking-[-0.02em] text-text-darkest sm:text-4xl">
           Find Jobs
         </h1>
       </div>
@@ -163,7 +163,7 @@ export function SearchControls({
           {suggestedTitles.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 pl-1">
               <span className="text-xs text-text-muted">From your CV:</span>
-              {suggestedTitles.slice(0, 4).map((title) => (
+              {suggestedTitles.slice(0, 3).map((title) => (
                 <HapticBox
                   key={title}
                   overlayClassName="rounded-full"

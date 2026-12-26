@@ -65,7 +65,7 @@ export function TrackerBoard({ initialJobs }: Props) {
   const [activeMobileCol, setActiveMobileCol] =
     useState<Exclude<ApplicationStatus, "new">>("saved");
 
-  const newJobs = jobs.filter((j) => j.application_status === "new").slice(0, 6);
+  const newJobs = jobs.filter((j) => j.application_status === "new").slice(0, 3);
 
   async function moveJob(jobId: string, nextStatus: ApplicationStatus) {
     setErrorMsg(null);
@@ -140,54 +140,9 @@ export function TrackerBoard({ initialJobs }: Props) {
         </p>
       )}
 
-      {newJobs.length > 0 && (
-        <section className="rounded-2xl border border-border bg-surface p-5 shadow-card">
-          <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
-            Quick Save
-          </p>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {newJobs.map((job) => (
-              <div
-                key={job.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-secondary p-3"
-              >
-                <div className="min-w-0">
-                  <Link
-                    href={`/find-jobs/${job.id}`}
-                    className="block truncate text-sm font-medium text-text-primary hover:text-accent"
-                  >
-                    {job.title ?? "Untitled role"}
-                  </Link>
-                  <p className="truncate text-xs text-text-muted">
-                    {job.company ?? "Unknown"} · {job.match_score ?? 0}%
-                  </p>
-                </div>
-                <HapticBox
-                  className="relative inline-flex flex-shrink-0"
-                  overlayClassName="rounded-lg"
-                  onTap={() => {
-                    triggerNavFeedback();
-                    void moveJob(job.id, "saved");
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => moveJob(job.id, "saved")}
-                    className="inline-flex flex-shrink-0 items-center gap-1 rounded-lg bg-accent px-2.5 py-1.5 text-xs font-medium text-accent-foreground transition-opacity hover:opacity-90"
-                  >
-                    <BookmarkPlus className="h-3.5 w-3.5" />
-                    Save
-                  </button>
-                </HapticBox>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
       {/* Mobile Status Tab Switcher + Single Active Column */}
-      <div className="space-y-4 md:hidden">
-        <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="space-y-3 md:hidden">
+        <div className="flex flex-wrap gap-1.5">
           {COLUMNS.map((col) => {
             const count = jobs.filter(
               (j) => j.application_status === col.key,
@@ -196,7 +151,7 @@ export function TrackerBoard({ initialJobs }: Props) {
             return (
               <HapticBox
                 key={col.key}
-                className="relative inline-flex flex-shrink-0"
+                className="relative inline-flex"
                 overlayClassName="rounded-full"
                 onTap={() => {
                   triggerNavFeedback();
@@ -207,14 +162,14 @@ export function TrackerBoard({ initialJobs }: Props) {
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => setActiveMobileCol(col.key)}
-                  className={`inline-flex min-h-9 flex-shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all duration-500 ease-out ${
+                  className={`inline-flex min-h-8 items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-all duration-500 ease-out ${
                     isActive
                       ? "border-accent/40 bg-accent-light text-accent"
                       : "border-border bg-surface text-text-secondary"
                   }`}
                 >
                   <span>{col.label}</span>
-                  <span className="tabular-nums opacity-80">{count}</span>
+                  <span className="tabular-nums opacity-75">{count}</span>
                 </button>
               </HapticBox>
             );
@@ -227,20 +182,20 @@ export function TrackerBoard({ initialJobs }: Props) {
           );
           if (colJobs.length === 0) {
             return (
-              <div className="rounded-2xl border border-dashed border-border bg-surface p-10 text-center text-xs text-text-muted">
+              <div className="rounded-2xl border border-dashed border-border bg-surface p-8 text-center text-xs text-text-muted">
                 No jobs here yet
               </div>
             );
           }
 
           return (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {colJobs.map((job) => {
                 const isEditing = editingNotesId === job.id;
                 return (
                   <article
                     key={job.id}
-                    className="rounded-2xl border border-border bg-surface p-4 shadow-card"
+                    className="rounded-2xl border border-border bg-surface p-3.5 shadow-card"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-medium text-text-secondary">
@@ -258,12 +213,12 @@ export function TrackerBoard({ initialJobs }: Props) {
 
                     <Link
                       href={`/find-jobs/${job.id}`}
-                      className="mt-1.5 block text-sm font-semibold leading-5 text-text-primary hover:text-accent"
+                      className="mt-1 block line-clamp-2 text-sm font-semibold leading-5 text-text-primary hover:text-accent"
                     >
                       {job.title ?? "Untitled role"}
                     </Link>
 
-                    <div className="mt-2 flex flex-wrap gap-1">
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1">
                       {job.is_internship && (
                         <span className="rounded-full bg-info-lightest px-2 py-0.5 text-[10px] font-medium text-info-foreground">
                           Stage
@@ -279,12 +234,12 @@ export function TrackerBoard({ initialJobs }: Props) {
                           Tailored
                         </span>
                       )}
-                    </div>
-
-                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-2.5">
-                      <span className="text-[11px] text-text-muted">
+                      <span className="ml-auto text-[11px] text-text-muted">
                         {formatDate(job.applied_at ?? job.found_at)}
                       </span>
+                    </div>
+
+                    <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-border pt-2.5">
                       <button
                         type="button"
                         onClick={() => {
@@ -295,11 +250,32 @@ export function TrackerBoard({ initialJobs }: Props) {
                             setNotesDraft(job.notes ?? "");
                           }
                         }}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-text-secondary hover:text-accent"
+                        className="inline-flex flex-shrink-0 items-center gap-1 text-[11px] font-medium text-text-secondary hover:text-accent"
                       >
                         <StickyNote className="h-3 w-3" />
                         {job.notes ? "Edit note" : "Note"}
                       </button>
+
+                      <div className="relative w-36 flex-shrink-0">
+                        <select
+                          aria-label="Move job status"
+                          value={job.application_status}
+                          onChange={(e) =>
+                            moveJob(
+                              job.id,
+                              e.target.value as ApplicationStatus,
+                            )
+                          }
+                          className="w-full appearance-none rounded-lg border border-border bg-surface-secondary py-1 pl-2.5 pr-6 text-[11px] font-medium text-text-dark focus:border-accent focus:outline-none"
+                        >
+                          {COLUMNS.map((c) => (
+                            <option key={c.key} value={c.key}>
+                              {c.label}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-text-muted" />
+                      </div>
                     </div>
 
                     {isEditing && (
@@ -333,27 +309,6 @@ export function TrackerBoard({ initialJobs }: Props) {
                         </div>
                       </div>
                     )}
-
-                    <div className="relative mt-2.5">
-                      <select
-                        aria-label="Move job status"
-                        value={job.application_status}
-                        onChange={(e) =>
-                          moveJob(
-                            job.id,
-                            e.target.value as ApplicationStatus,
-                          )
-                        }
-                        className="w-full appearance-none rounded-xl border border-border bg-surface-secondary py-2 pl-3 pr-8 text-xs font-medium text-text-dark focus:border-accent focus:outline-none"
-                      >
-                        {COLUMNS.map((c) => (
-                          <option key={c.key} value={c.key}>
-                            Move to: {c.label}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
-                    </div>
                   </article>
                 );
               })}
@@ -549,6 +504,51 @@ export function TrackerBoard({ initialJobs }: Props) {
           })}
         </div>
       </div>
+
+      {newJobs.length > 0 && (
+        <section className="rounded-2xl border border-border bg-surface p-3.5 shadow-card sm:p-5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+            Quick Save
+          </p>
+          <div className="mt-2.5 grid grid-cols-1 gap-2 sm:mt-3 sm:grid-cols-3 sm:gap-3">
+            {newJobs.map((job) => (
+              <div
+                key={job.id}
+                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-secondary px-3 py-2"
+              >
+                <div className="min-w-0">
+                  <Link
+                    href={`/find-jobs/${job.id}`}
+                    className="block truncate text-sm font-medium text-text-primary hover:text-accent"
+                  >
+                    {job.title ?? "Untitled role"}
+                  </Link>
+                  <p className="truncate text-xs text-text-muted">
+                    {job.company ?? "Unknown"} · {job.match_score ?? 0}%
+                  </p>
+                </div>
+                <HapticBox
+                  className="relative inline-flex flex-shrink-0"
+                  overlayClassName="rounded-lg"
+                  onTap={() => {
+                    triggerNavFeedback();
+                    void moveJob(job.id, "saved");
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => moveJob(job.id, "saved")}
+                    className="inline-flex flex-shrink-0 items-center gap-1 rounded-lg bg-accent px-2.5 py-1.5 text-xs font-medium text-accent-foreground transition-opacity hover:opacity-90"
+                  >
+                    <BookmarkPlus className="h-3.5 w-3.5" />
+                    Save
+                  </button>
+                </HapticBox>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

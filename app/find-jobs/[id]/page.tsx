@@ -50,7 +50,7 @@ export default async function JobDetailsPage({ params }: Props) {
   }
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[820px] flex-col gap-6 px-4 pb-24 pt-8 sm:px-6 md:pb-8 lg:px-0">
+    <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[820px] flex-col gap-6 px-4 pb-28 pt-5 sm:px-6 sm:pt-8 md:pb-8 lg:px-0">
         <JobActions
           jobId={job.id}
           initialStatus={currentStatus}

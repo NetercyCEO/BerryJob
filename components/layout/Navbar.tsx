@@ -58,11 +58,20 @@ export function Navbar({ isAuthenticated = false }: Props) {
   const [itemRects, setItemRects] = useState<PillRect[]>([]);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [lastHoverRect, setLastHoverRect] = useState<PillRect | null>(null);
+  const [pendingNav, setPendingNav] = useState<{
+    target: string;
+    fromPath: string;
+  } | null>(null);
+
+  const effectivePathname =
+    pendingNav && pendingNav.fromPath === pathname
+      ? pendingNav.target
+      : pathname;
 
   const activeIndex = navigationItems.findIndex((item) =>
     item.href === "/find-jobs"
-      ? pathname.startsWith("/find-jobs")
-      : pathname === item.href,
+      ? effectivePathname.startsWith("/find-jobs")
+      : effectivePathname === item.href,
   );
 
   const measureNav = useCallback(() => {
@@ -180,6 +189,10 @@ export function Navbar({ isAuthenticated = false }: Props) {
                     linkRefs.current[idx] = el;
                   }}
                   href={item.href}
+                  prefetch
+                  onClick={() =>
+                    setPendingNav({ target: item.href, fromPath: pathname })
+                  }
                   onMouseEnter={() => handleHoverEnter(idx)}
                   onFocus={() => handleHoverEnter(idx)}
                   onBlur={() => setHoveredIndex(null)}
@@ -259,7 +272,7 @@ export function Navbar({ isAuthenticated = false }: Props) {
       {isAuthenticated && (
         <nav
           aria-label="Mobile navigation"
-          className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-[calc(1.35rem+env(safe-area-inset-bottom))] md:hidden"
         >
           <div className="glass-dock pointer-events-auto relative mx-auto grid max-w-[380px] grid-cols-4 rounded-full border border-border/90 p-1.5">
             {activeIndex >= 0 && (
@@ -281,6 +294,10 @@ export function Navbar({ isAuthenticated = false }: Props) {
                 <div key={item.href} className="relative z-10">
                   <Link
                     href={item.href}
+                    prefetch
+                    onClick={() =>
+                      setPendingNav({ target: item.href, fromPath: pathname })
+                    }
                     className={[
                       "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[10px] font-medium transition-colors duration-500 ease-out",
                       isActive
@@ -296,6 +313,7 @@ export function Navbar({ isAuthenticated = false }: Props) {
                     stopPropagation
                     onTap={() => {
                       triggerNavFeedback();
+                      setPendingNav({ target: item.href, fromPath: pathname });
                       router.push(item.href);
                     }}
                   />
