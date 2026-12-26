@@ -285,7 +285,7 @@ export function TrackerBoard({ initialJobs }: Props) {
                           value={notesDraft}
                           onChange={(e) => setNotesDraft(e.target.value)}
                           placeholder="Interview date, contact, follow-up..."
-                          className="w-full rounded-lg border border-border bg-surface-secondary px-2.5 py-1.5 text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
+                          className="block w-full min-w-0 max-w-full resize-none rounded-lg border border-border bg-surface-secondary px-2.5 py-1.5 text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
                         />
                         <div className="flex justify-end gap-1.5">
                           <button
@@ -449,7 +449,7 @@ export function TrackerBoard({ initialJobs }: Props) {
                                 value={notesDraft}
                                 onChange={(e) => setNotesDraft(e.target.value)}
                                 placeholder="Interview date, contact, follow-up..."
-                                className="w-full rounded-lg border border-border bg-surface-secondary px-2.5 py-1.5 text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
+                                className="block w-full min-w-0 max-w-full resize-none rounded-lg border border-border bg-surface-secondary px-2.5 py-1.5 text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
                               />
                               <div className="flex justify-end gap-1.5">
                                 <button

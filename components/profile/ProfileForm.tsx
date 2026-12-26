@@ -60,7 +60,7 @@ const REMOTE_OPTIONS = ["Any", "Remote Only", "Hybrid", "On-site"];
 const TONE_OPTIONS = ["Professional", "Warm & Direct", "Concise", "Enthusiastic"];
 
 const inputClass =
-  "w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent";
+  "block box-border w-full min-w-0 max-w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm leading-5 text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent";
 const labelClass =
   "text-xs font-medium uppercase tracking-wide text-text-secondary";
 
@@ -108,7 +108,7 @@ function TagInput({
             }
           }}
           placeholder={placeholder}
-          className={inputClass}
+          className={`${inputClass} flex-1`}
         />
         <button
           type="button"
@@ -272,13 +272,13 @@ export function ProfileForm({ profile }: Props) {
       onSubmit={handleSubmit}
       className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card"
     >
-      <div className="border-b border-border px-5 py-5 sm:px-6">
+      <div className="border-b border-border px-4 py-4 sm:px-6 sm:py-5">
         <h2 className="text-base font-semibold leading-6 text-text-primary">
           Your Essentials
         </h2>
       </div>
 
-      <div className="space-y-6 p-5 sm:p-6">
+      <div className="space-y-5 p-4 sm:space-y-6 sm:p-6">
         {/* Always-Visible Essentials */}
         <section className="space-y-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -404,7 +404,7 @@ export function ProfileForm({ profile }: Props) {
               </span>
             </summary>
 
-            <div className="space-y-4 border-t border-border bg-surface p-4">
+            <div className="space-y-4 border-t border-border bg-surface p-3 sm:p-4">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-xs text-text-muted">
                   Add up to 3 recent roles or internships.
@@ -426,7 +426,7 @@ export function ProfileForm({ profile }: Props) {
               {workEntries.map((entry, idx) => (
                 <div
                   key={idx}
-                  className="space-y-4 rounded-xl border border-border bg-surface-secondary p-4"
+                  className="space-y-4 rounded-xl border border-border/80 bg-surface-secondary/70 p-3 sm:p-4"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
@@ -523,7 +523,7 @@ export function ProfileForm({ profile }: Props) {
                         })
                       }
                       placeholder="Summarize your tasks, projects, and results..."
-                      className={inputClass}
+                      className={`${inputClass} min-h-[104px] resize-none`}
                     />
                   </div>
                 </div>
@@ -543,7 +543,7 @@ export function ProfileForm({ profile }: Props) {
               </span>
             </summary>
 
-            <div className="grid grid-cols-1 gap-4 border-t border-border bg-surface p-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 border-t border-border bg-surface p-3 sm:grid-cols-2 sm:p-4">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="degree" className={labelClass}>
                   Highest Degree
@@ -614,7 +614,7 @@ export function ProfileForm({ profile }: Props) {
               </span>
             </summary>
 
-            <div className="space-y-4 border-t border-border bg-surface p-4">
+            <div className="space-y-4 border-t border-border bg-surface p-3 sm:p-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="email" className={labelClass}>

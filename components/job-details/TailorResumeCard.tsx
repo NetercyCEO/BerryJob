@@ -219,7 +219,7 @@ export function TailorResumeCard({
           value={coverLetter}
           onChange={(e) => setCoverLetter(e.target.value)}
           placeholder="Click 'Tailor Resume & Cover Letter' above to generate a custom cover letter for this role."
-          className="w-full rounded-xl border border-border bg-surface-secondary px-4 py-3 text-sm leading-6 text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+          className="block w-full min-w-0 max-w-full resize-none rounded-xl border border-border bg-surface-secondary px-4 py-3 text-sm leading-6 text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
         />
         {saveMsg && <p className="mt-2 text-xs text-success">{saveMsg}</p>}
       </div>

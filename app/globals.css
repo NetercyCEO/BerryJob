@@ -132,6 +132,10 @@
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
   }
+
+  textarea {
+    max-width: 100%;
+  }
 }
 
 .font-display {
