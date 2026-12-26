@@ -2,9 +2,11 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 
+import { HapticBox, IOSHapticOverlay } from "@/components/layout/IOSHapticOverlay";
 import {
   isSoundEnabled,
   setSoundEnabled,
@@ -27,6 +29,7 @@ type Props = {
 };
 
 export function Hero({ isAuthenticated = false }: Props) {
+  const router = useRouter();
   const primaryHref = isAuthenticated ? "/dashboard" : "/login";
   const soundOn = useSyncExternalStore(
     subscribeSoundEnabled,
@@ -47,19 +50,29 @@ export function Hero({ isAuthenticated = false }: Props) {
       data-motion="hero"
       className="hero landing-hero-glow relative flex min-h-[100dvh] flex-col items-center justify-center overflow-x-clip px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] text-center sm:px-6 lg:px-8"
     >
-      <button
-        type="button"
-        onClick={toggleSound}
-        aria-label={soundOn ? "Mute sound effects" : "Enable sound effects"}
-        aria-pressed={soundOn}
-        className="absolute right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface/80 text-text-secondary backdrop-blur-sm transition-colors hover:bg-surface-secondary hover:text-text-primary"
-      >
-        {soundOn ? (
-          <Volume2 className="h-4 w-4 text-accent" />
-        ) : (
-          <VolumeX className="h-4 w-4 text-text-muted" />
-        )}
-      </button>
+      <div className="absolute right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] z-10">
+        <div className="relative inline-flex">
+          <button
+            type="button"
+            data-feedback="custom"
+            onClick={toggleSound}
+            aria-label={soundOn ? "Mute sound effects" : "Enable sound effects"}
+            aria-pressed={soundOn}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface/80 text-text-secondary backdrop-blur-sm transition-colors hover:bg-surface-secondary hover:text-text-primary"
+          >
+            {soundOn ? (
+              <Volume2 className="h-4 w-4 text-accent" />
+            ) : (
+              <VolumeX className="h-4 w-4 text-text-muted" />
+            )}
+          </button>
+          <IOSHapticOverlay
+            className="rounded-full"
+            stopPropagation
+            onTap={toggleSound}
+          />
+        </div>
+      </div>
 
       <div className="hero-stage mx-auto flex w-full max-w-5xl flex-col items-center justify-center gap-[clamp(1.75rem,4.8dvh,3.5rem)]">
         <div className="hero-copy flex max-w-3xl flex-col items-center">
@@ -76,13 +89,21 @@ export function Hero({ isAuthenticated = false }: Props) {
           </h1>
 
           <div className="hero-cta anim-fade mt-[clamp(1.75rem,4.5dvh,3rem)] flex items-center justify-center">
-            <Link
-              href={primaryHref}
-              onClick={() => triggerNavFeedback()}
-              className="landing-button-primary"
+            <HapticBox
+              overlayClassName="rounded-full"
+              onTap={() => {
+                triggerNavFeedback();
+                router.push(primaryHref);
+              }}
             >
-              {isAuthenticated ? "Open Dashboard" : "Get Started"}
-            </Link>
+              <Link
+                href={primaryHref}
+                onClick={() => triggerNavFeedback()}
+                className="landing-button-primary"
+              >
+                {isAuthenticated ? "Open Dashboard" : "Get Started"}
+              </Link>
+            </HapticBox>
           </div>
         </div>
 

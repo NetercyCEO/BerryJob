@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Loader2, Search, Sparkles } from "lucide-react";
 
+import { HapticBox } from "@/components/layout/IOSHapticOverlay";
 import { triggerNavFeedback } from "@/lib/feedback";
 
 type SearchPayload = {
@@ -35,6 +36,7 @@ export function SearchControls({
   successMessage,
   errorMessage,
 }: Props) {
+  const formRef = useRef<HTMLFormElement>(null);
   const [jobTitle, setJobTitle] = useState(defaultJobTitle);
   const [location, setLocation] = useState(defaultLocation);
   const [internshipOnly, setInternshipOnly] = useState(defaultInternshipOnly);
@@ -60,7 +62,7 @@ export function SearchControls({
         </h1>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1.35fr_1fr_auto]">
           <div className="relative">
             <Search
@@ -88,68 +90,99 @@ export function SearchControls({
             className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
           />
 
-          <button
-            type="submit"
+          <HapticBox
+            className="relative block w-full sm:w-auto"
+            overlayClassName="rounded-full"
             disabled={isSearching || !jobTitle.trim()}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-50 sm:w-auto"
+            onTap={() => formRef.current?.requestSubmit()}
           >
-            {isSearching ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Search className="h-4 w-4" />
-            )}
-            Find Jobs
-          </button>
+            <button
+              type="submit"
+              disabled={isSearching || !jobTitle.trim()}
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-50 sm:w-auto"
+            >
+              {isSearching ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Search className="h-4 w-4" />
+              )}
+              Find Jobs
+            </button>
+          </HapticBox>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            aria-pressed={internshipOnly}
-            onClick={() => {
+          <HapticBox
+            overlayClassName="rounded-full"
+            onTap={() => {
               triggerNavFeedback();
               setInternshipOnly((prev) => !prev);
             }}
-            className={`inline-flex min-h-8 items-center rounded-full border px-3.5 py-1 text-xs font-medium transition-colors ${
-              internshipOnly
-                ? "border-accent/40 bg-accent-light text-accent"
-                : "border-border bg-surface-secondary text-text-secondary hover:text-text-primary"
-            }`}
           >
-            {internshipOnly ? "✓ " : ""}Internship (Stage)
-          </button>
+            <button
+              type="button"
+              aria-pressed={internshipOnly}
+              onClick={() => {
+                triggerNavFeedback();
+                setInternshipOnly((prev) => !prev);
+              }}
+              className={`inline-flex min-h-8 items-center rounded-full border px-3.5 py-1 text-xs font-medium transition-colors ${
+                internshipOnly
+                  ? "border-accent/40 bg-accent-light text-accent"
+                  : "border-border bg-surface-secondary text-text-secondary hover:text-text-primary"
+              }`}
+            >
+              {internshipOnly ? "✓ " : ""}Internship (Stage)
+            </button>
+          </HapticBox>
 
-          <button
-            type="button"
-            aria-pressed={mboOnly}
-            onClick={() => {
+          <HapticBox
+            overlayClassName="rounded-full"
+            onTap={() => {
               triggerNavFeedback();
               setMboOnly((prev) => !prev);
             }}
-            className={`inline-flex min-h-8 items-center rounded-full border px-3.5 py-1 text-xs font-medium transition-colors ${
-              mboOnly
-                ? "border-accent/40 bg-accent-light text-accent"
-                : "border-border bg-surface-secondary text-text-secondary hover:text-text-primary"
-            }`}
           >
-            {mboOnly ? "✓ " : ""}Accepts MBO
-          </button>
+            <button
+              type="button"
+              aria-pressed={mboOnly}
+              onClick={() => {
+                triggerNavFeedback();
+                setMboOnly((prev) => !prev);
+              }}
+              className={`inline-flex min-h-8 items-center rounded-full border px-3.5 py-1 text-xs font-medium transition-colors ${
+                mboOnly
+                  ? "border-accent/40 bg-accent-light text-accent"
+                  : "border-border bg-surface-secondary text-text-secondary hover:text-text-primary"
+              }`}
+            >
+              {mboOnly ? "✓ " : ""}Accepts MBO
+            </button>
+          </HapticBox>
 
           {suggestedTitles.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 pl-1">
               <span className="text-xs text-text-muted">From your CV:</span>
               {suggestedTitles.slice(0, 4).map((title) => (
-                <button
+                <HapticBox
                   key={title}
-                  type="button"
-                  onClick={() => {
+                  overlayClassName="rounded-full"
+                  onTap={() => {
                     triggerNavFeedback();
                     setJobTitle(title);
                   }}
-                  className="rounded-full bg-accent-muted px-2.5 py-1 text-xs font-medium text-accent transition-opacity hover:opacity-80"
                 >
-                  {title}
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerNavFeedback();
+                      setJobTitle(title);
+                    }}
+                    className="rounded-full bg-accent-muted px-2.5 py-1 text-xs font-medium text-accent transition-opacity hover:opacity-80"
+                  >
+                    {title}
+                  </button>
+                </HapticBox>
               ))}
             </div>
           )}

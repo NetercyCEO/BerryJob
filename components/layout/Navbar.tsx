@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import {
   KanbanSquare,
@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import { GeminiUsageBar } from "@/components/layout/GeminiUsageBar";
-import { IOSHapticOverlay } from "@/components/layout/IOSHapticOverlay";
+import { HapticBox, IOSHapticOverlay } from "@/components/layout/IOSHapticOverlay";
 import { Logo } from "@/components/layout/Logo";
 import { PwaInstallButton } from "@/components/layout/PwaInstallButton";
 import {
@@ -37,6 +37,7 @@ type Props = {
 
 export function Navbar({ isAuthenticated = false }: Props) {
   const pathname = usePathname();
+  const router = useRouter();
   const soundOn = useSyncExternalStore(
     subscribeSoundEnabled,
     () => isSoundEnabled(),
@@ -91,38 +92,56 @@ export function Navbar({ isAuthenticated = false }: Props) {
           <div className="flex items-center gap-1.5 sm:gap-2">
             <PwaInstallButton />
 
-            <button
-              type="button"
-              data-feedback="custom"
-              onClick={toggleSound}
-              aria-label={soundOn ? "Mute sound effects" : "Enable sound effects"}
-              title={soundOn ? "Sound on" : "Sound off"}
-              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary"
-            >
-              {soundOn ? (
-                <Volume2 className="h-4 w-4 text-accent" />
-              ) : (
-                <VolumeX className="h-4 w-4 text-text-muted" />
-              )}
-            </button>
+            <HapticBox overlayClassName="rounded-full" onTap={toggleSound}>
+              <button
+                type="button"
+                data-feedback="custom"
+                onClick={toggleSound}
+                aria-label={soundOn ? "Mute sound effects" : "Enable sound effects"}
+                title={soundOn ? "Sound on" : "Sound off"}
+                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary"
+              >
+                {soundOn ? (
+                  <Volume2 className="h-4 w-4 text-accent" />
+                ) : (
+                  <VolumeX className="h-4 w-4 text-text-muted" />
+                )}
+              </button>
+            </HapticBox>
 
             {isAuthenticated ? (
-              <Link
-                href="/api/auth/logout"
-                prefetch={false}
-                aria-label="Sign out"
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-2 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary sm:px-3.5 sm:text-sm"
+              <HapticBox
+                overlayClassName="rounded-full"
+                onTap={() => {
+                  triggerNavFeedback();
+                  window.location.assign("/api/auth/logout");
+                }}
               >
-                <LogOut className="h-3.5 w-3.5 text-text-secondary" />
-                <span className="hidden sm:inline">Sign out</span>
-              </Link>
+                <Link
+                  href="/api/auth/logout"
+                  prefetch={false}
+                  aria-label="Sign out"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-2 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary sm:px-3.5 sm:text-sm"
+                >
+                  <LogOut className="h-3.5 w-3.5 text-text-secondary" />
+                  <span className="hidden sm:inline">Sign out</span>
+                </Link>
+              </HapticBox>
             ) : (
-              <Link
-                href="/login"
-                className="landing-button-primary min-h-9 px-4 py-2 text-xs sm:text-sm"
+              <HapticBox
+                overlayClassName="rounded-full"
+                onTap={() => {
+                  triggerNavFeedback();
+                  router.push("/login");
+                }}
               >
-                Start for free
-              </Link>
+                <Link
+                  href="/login"
+                  className="landing-button-primary min-h-9 px-4 py-2 text-xs sm:text-sm"
+                >
+                  Start for free
+                </Link>
+              </HapticBox>
             )}
           </div>
         </div>
@@ -144,24 +163,32 @@ export function Navbar({ isAuthenticated = false }: Props) {
                   : pathname === item.href;
 
               return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={[
-                    "relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium transition-colors",
-                    isActive ? "text-accent" : "text-text-secondary",
-                  ].join(" ")}
-                >
-                  <span
-                    className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
-                      isActive ? "bg-accent-light" : ""
-                    }`}
+                <div key={item.href} className="relative">
+                  <Link
+                    href={item.href}
+                    className={[
+                      "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium transition-colors",
+                      isActive ? "text-accent" : "text-text-secondary",
+                    ].join(" ")}
                   >
-                    <Icon className="h-[18px] w-[18px]" />
-                  </span>
-                  <span>{item.label}</span>
-                  <IOSHapticOverlay />
-                </Link>
+                    <span
+                      className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
+                        isActive ? "bg-accent-light" : ""
+                      }`}
+                    >
+                      <Icon className="h-[18px] w-[18px]" />
+                    </span>
+                    <span>{item.label}</span>
+                  </Link>
+                  <IOSHapticOverlay
+                    className="rounded-xl"
+                    stopPropagation
+                    onTap={() => {
+                      triggerNavFeedback();
+                      router.push(item.href);
+                    }}
+                  />
+                </div>
               );
             })}
           </div>

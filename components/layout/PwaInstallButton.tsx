@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Download, Share, X } from "lucide-react";
 
+import { HapticBox } from "@/components/layout/IOSHapticOverlay";
 import { isIOSDevice, triggerNavFeedback } from "@/lib/feedback";
 
 type BeforeInstallPromptEvent = Event & {
@@ -85,16 +86,21 @@ export function PwaInstallButton() {
 
   return (
     <div className="relative">
-      <button
-        type="button"
-        onClick={() => void handleClick()}
-        aria-label="Install BerryJob app"
-        title="Install app"
-        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary sm:px-3"
+      <HapticBox
+        overlayClassName="rounded-full"
+        onTap={() => void handleClick()}
       >
-        <Download className="h-3.5 w-3.5 text-accent" />
-        <span className="hidden sm:inline">Install</span>
-      </button>
+        <button
+          type="button"
+          onClick={() => void handleClick()}
+          aria-label="Install BerryJob app"
+          title="Install app"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary sm:px-3"
+        >
+          <Download className="h-3.5 w-3.5 text-accent" />
+          <span className="hidden sm:inline">Install</span>
+        </button>
+      </HapticBox>
 
       {showIosHint && (
         <div

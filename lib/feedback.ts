@@ -65,7 +65,7 @@ export function subscribeSoundEnabled(onChange: () => void): () => void {
 export function isIOSDevice(): boolean {
   if (typeof navigator === "undefined") return false;
   return (
-    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    /iPad|iPhone|iPod|CriOS|FxiOS/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
   );
 }
@@ -94,12 +94,12 @@ function normalizePattern(pattern: number | number[]): number[] {
   for (let i = 0; i < raw.length; i++) {
     const val = Number.isFinite(raw[i]) ? Math.max(0, Math.round(raw[i])) : 0;
     if (i % 2 === 0) {
-      normalized.push(val === 0 ? 0 : Math.max(35, val));
+      normalized.push(val === 0 ? 0 : Math.max(40, val));
     } else {
-      normalized.push(Math.max(30, val));
+      normalized.push(Math.max(35, val));
     }
   }
-  return normalized.length > 0 ? normalized : [40];
+  return normalized.length > 0 ? normalized : [45];
 }
 
 function ensureIOSHapticControl(): HTMLLabelElement | null {
@@ -427,8 +427,6 @@ function getAudioOutput(): { ctx: AudioContext; out: AudioNode } | null {
 }
 
 export function vibrate(pattern: number | number[]): void {
-  if (!isSoundEnabled()) return;
-
   const ios = isIOSDevice();
   if (ios) {
     const now = performance.now();

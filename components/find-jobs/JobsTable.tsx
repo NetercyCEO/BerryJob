@@ -1,5 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Building2, SearchX } from "lucide-react";
+
+import { IOSHapticOverlay } from "@/components/layout/IOSHapticOverlay";
+import { triggerNavFeedback } from "@/lib/feedback";
 
 import {
   formatDate,
@@ -55,6 +61,8 @@ function MboBadge({ accepts }: { accepts: Job["accepts_mbo"] }) {
 }
 
 export function JobsTable({ jobs, isLoading = false }: Props) {
+  const router = useRouter();
+
   if (jobs.length === 0 && !isLoading) {
     return (
       <div className="rounded-2xl border border-border bg-surface p-12 text-center shadow-card">
@@ -84,51 +92,60 @@ export function JobsTable({ jobs, isLoading = false }: Props) {
           const score = job.match_score ?? 0;
           const salary = getDisplaySalary(job.salary);
           return (
-            <Link
-              key={job.id}
-              href={`/find-jobs/${job.id}`}
-              className="block rounded-2xl border border-border bg-surface p-4 shadow-card transition-colors active:bg-surface-secondary"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <span className="truncate text-xs font-medium text-text-secondary">
-                  {job.company ?? "Unknown"}
-                </span>
-                <span
-                  className={`flex-shrink-0 rounded-full bg-surface-secondary px-2.5 py-0.5 text-xs font-semibold ${getMatchScoreTextColor(score)}`}
-                >
-                  {score}%
-                </span>
-              </div>
+            <div key={job.id} className="relative">
+              <Link
+                href={`/find-jobs/${job.id}`}
+                className="block rounded-2xl border border-border bg-surface p-4 shadow-card transition-colors active:bg-surface-secondary"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="truncate text-xs font-medium text-text-secondary">
+                    {job.company ?? "Unknown"}
+                  </span>
+                  <span
+                    className={`flex-shrink-0 rounded-full bg-surface-secondary px-2.5 py-0.5 text-xs font-semibold ${getMatchScoreTextColor(score)}`}
+                  >
+                    {score}%
+                  </span>
+                </div>
 
-              <h3 className="mt-1 text-base font-semibold leading-snug text-text-primary">
-                {job.title ?? "Untitled role"}
-              </h3>
+                <h3 className="mt-1 text-base font-semibold leading-snug text-text-primary">
+                  {job.title ?? "Untitled role"}
+                </h3>
 
-              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                {job.location && (
-                  <span className="text-xs text-text-muted">{job.location}</span>
-                )}
-                {salary && (
-                  <span className="text-xs text-text-secondary">· {salary}</span>
-                )}
-                {job.is_internship && (
-                  <span className="inline-flex items-center rounded-full bg-info-lightest px-2 py-0.5 text-[11px] font-medium text-info-foreground">
-                    Stage
-                  </span>
-                )}
-                <MboBadge accepts={job.accepts_mbo} />
-                {job.is_tailored && (
-                  <span className="inline-flex items-center rounded-full bg-accent-light px-2 py-0.5 text-[11px] font-medium text-accent">
-                    Tailored
-                  </span>
-                )}
-                {job.application_status !== "new" && (
-                  <span className="inline-flex items-center rounded-full border border-border bg-surface-secondary px-2 py-0.5 text-[11px] font-medium capitalize text-text-dark">
-                    {job.application_status}
-                  </span>
-                )}
-              </div>
-            </Link>
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  {job.location && (
+                    <span className="text-xs text-text-muted">{job.location}</span>
+                  )}
+                  {salary && (
+                    <span className="text-xs text-text-secondary">· {salary}</span>
+                  )}
+                  {job.is_internship && (
+                    <span className="inline-flex items-center rounded-full bg-info-lightest px-2 py-0.5 text-[11px] font-medium text-info-foreground">
+                      Stage
+                    </span>
+                  )}
+                  <MboBadge accepts={job.accepts_mbo} />
+                  {job.is_tailored && (
+                    <span className="inline-flex items-center rounded-full bg-accent-light px-2 py-0.5 text-[11px] font-medium text-accent">
+                      Tailored
+                    </span>
+                  )}
+                  {job.application_status !== "new" && (
+                    <span className="inline-flex items-center rounded-full border border-border bg-surface-secondary px-2 py-0.5 text-[11px] font-medium capitalize text-text-dark">
+                      {job.application_status}
+                    </span>
+                  )}
+                </div>
+              </Link>
+              <IOSHapticOverlay
+                className="rounded-2xl"
+                stopPropagation
+                onTap={() => {
+                  triggerNavFeedback();
+                  router.push(`/find-jobs/${job.id}`);
+                }}
+              />
+            </div>
           );
         })}
       </div>

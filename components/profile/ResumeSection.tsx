@@ -12,6 +12,8 @@ import {
 
 import { uploadResume } from "@/actions/profile";
 import { notifyGeminiUsageUpdated } from "@/components/layout/GeminiUsageBar";
+import { HapticBox } from "@/components/layout/IOSHapticOverlay";
+import { triggerNavFeedback } from "@/lib/feedback";
 
 type Props = {
   existingResumeUrl: string | null;
@@ -147,19 +149,28 @@ export function ResumeSection({ existingResumeUrl }: Props) {
             </a>
           )}
 
-          <button
-            type="button"
+          <HapticBox
+            overlayClassName="rounded-full"
             disabled={isGenerating}
-            onClick={handleGenerate}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-secondary px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface hover:text-text-primary disabled:opacity-60"
+            onTap={() => {
+              triggerNavFeedback();
+              handleGenerate();
+            }}
           >
-            {isGenerating ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <FileText className="h-3.5 w-3.5" />
-            )}
-            Generate PDF
-          </button>
+            <button
+              type="button"
+              disabled={isGenerating}
+              onClick={handleGenerate}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-secondary px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface hover:text-text-primary disabled:opacity-60"
+            >
+              {isGenerating ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <FileText className="h-3.5 w-3.5" />
+              )}
+              Generate PDF
+            </button>
+          </HapticBox>
         </div>
       </div>
 
@@ -206,14 +217,24 @@ export function ResumeSection({ existingResumeUrl }: Props) {
           onChange={(e) => handleFile(e.target.files?.[0])}
         />
 
-        <button
-          type="button"
+        <HapticBox
+          className="relative mt-3.5 inline-flex"
+          overlayClassName="rounded-full"
           disabled={isUploading}
-          onClick={() => inputRef.current?.click()}
-          className="mt-3.5 inline-flex min-h-9 items-center justify-center rounded-full border border-border bg-surface px-4 py-1.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-60"
+          onTap={() => {
+            triggerNavFeedback();
+            inputRef.current?.click();
+          }}
         >
-          {hasResume ? "Replace PDF" : "Select PDF"}
-        </button>
+          <button
+            type="button"
+            disabled={isUploading}
+            onClick={() => inputRef.current?.click()}
+            className="inline-flex min-h-9 items-center justify-center rounded-full border border-border bg-surface px-4 py-1.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-60"
+          >
+            {hasResume ? "Replace PDF" : "Select PDF"}
+          </button>
+        </HapticBox>
 
         {uploadError && (
           <p className="mt-3 text-sm text-error">{uploadError}</p>
@@ -227,24 +248,34 @@ export function ResumeSection({ existingResumeUrl }: Props) {
       </div>
 
       {hasResume && (
-        <button
-          type="button"
+        <HapticBox
+          className="relative mt-4 block w-full"
+          overlayClassName="rounded-full"
           disabled={isExtracting}
-          onClick={handleAutoFill}
-          className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          onTap={() => {
+            triggerNavFeedback();
+            handleAutoFill();
+          }}
         >
-          {isExtracting ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Extracting profile...
-            </>
-          ) : (
-            <>
-              <Sparkles className="h-4 w-4" />
-              Auto-fill Profile from Resume
-            </>
-          )}
-        </button>
+          <button
+            type="button"
+            disabled={isExtracting}
+            onClick={handleAutoFill}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          >
+            {isExtracting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Extracting profile...
+              </>
+            ) : (
+              <>
+                <Sparkles className="h-4 w-4" />
+                Auto-fill Profile from Resume
+              </>
+            )}
+          </button>
+        </HapticBox>
       )}
 
       {extractError && (

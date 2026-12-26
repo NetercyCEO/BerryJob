@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 
 import { notifyGeminiUsageUpdated } from "@/components/layout/GeminiUsageBar";
+import { HapticBox } from "@/components/layout/IOSHapticOverlay";
+import { triggerNavFeedback } from "@/lib/feedback";
 import type { CompanyResearchDossier } from "@/types";
 
 type Props = {
@@ -108,28 +110,37 @@ export function CompanyResearch({ jobId, research }: Props) {
           </div>
         </div>
 
-        <button
-          type="button"
+        <HapticBox
+          overlayClassName="rounded-lg"
           disabled={isResearching}
-          onClick={handleResearch}
-          className={
-            research
-              ? "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-60"
-              : "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
-          }
+          onTap={() => {
+            triggerNavFeedback();
+            handleResearch();
+          }}
         >
-          {isResearching ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Researching company...
-            </>
-          ) : (
-            <>
-              <Sparkles className="h-4 w-4" />
-              {research ? "Refresh Research" : "Research Company"}
-            </>
-          )}
-        </button>
+          <button
+            type="button"
+            disabled={isResearching}
+            onClick={handleResearch}
+            className={
+              research
+                ? "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-60"
+                : "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+            }
+          >
+            {isResearching ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Researching company...
+              </>
+            ) : (
+              <>
+                <Sparkles className="h-4 w-4" />
+                {research ? "Refresh Research" : "Research Company"}
+              </>
+            )}
+          </button>
+        </HapticBox>
       </div>
 
       {error && (

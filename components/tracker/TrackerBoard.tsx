@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   BookmarkPlus,
@@ -11,6 +12,8 @@ import {
 } from "lucide-react";
 
 import { updateApplicationStatus, updateJobNotes } from "@/actions/jobs";
+import { HapticBox } from "@/components/layout/IOSHapticOverlay";
+import { triggerNavFeedback } from "@/lib/feedback";
 import { formatDate, getMatchScoreTextColor } from "@/lib/utils";
 import type { ApplicationStatus, Job } from "@/types";
 
@@ -51,6 +54,7 @@ type Props = {
 };
 
 export function TrackerBoard({ initialJobs }: Props) {
+  const router = useRouter();
   const [jobs, setJobs] = useState<Job[]>(initialJobs);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [hoverColumn, setHoverColumn] = useState<ApplicationStatus | null>(null);
@@ -114,12 +118,20 @@ export function TrackerBoard({ initialJobs }: Props) {
           </h1>
         </div>
 
-        <Link
-          href="/find-jobs"
-          className="inline-flex min-h-9 items-center justify-center rounded-full border border-border bg-surface px-4 py-2 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary"
+        <HapticBox
+          overlayClassName="rounded-full"
+          onTap={() => {
+            triggerNavFeedback();
+            router.push("/find-jobs");
+          }}
         >
-          Find More Jobs
-        </Link>
+          <Link
+            href="/find-jobs"
+            className="inline-flex min-h-9 items-center justify-center rounded-full border border-border bg-surface px-4 py-2 text-xs font-medium text-text-primary transition-colors hover:bg-surface-secondary"
+          >
+            Find More Jobs
+          </Link>
+        </HapticBox>
       </div>
 
       {errorMsg && (
@@ -150,14 +162,23 @@ export function TrackerBoard({ initialJobs }: Props) {
                     {job.company ?? "Unknown"} · {job.match_score ?? 0}%
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => moveJob(job.id, "saved")}
-                  className="inline-flex flex-shrink-0 items-center gap-1 rounded-lg bg-accent px-2.5 py-1.5 text-xs font-medium text-accent-foreground transition-opacity hover:opacity-90"
+                <HapticBox
+                  className="relative inline-flex flex-shrink-0"
+                  overlayClassName="rounded-lg"
+                  onTap={() => {
+                    triggerNavFeedback();
+                    void moveJob(job.id, "saved");
+                  }}
                 >
-                  <BookmarkPlus className="h-3.5 w-3.5" />
-                  Save
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => moveJob(job.id, "saved")}
+                    className="inline-flex flex-shrink-0 items-center gap-1 rounded-lg bg-accent px-2.5 py-1.5 text-xs font-medium text-accent-foreground transition-opacity hover:opacity-90"
+                  >
+                    <BookmarkPlus className="h-3.5 w-3.5" />
+                    Save
+                  </button>
+                </HapticBox>
               </div>
             ))}
           </div>
@@ -173,20 +194,29 @@ export function TrackerBoard({ initialJobs }: Props) {
             ).length;
             const isActive = activeMobileCol === col.key;
             return (
-              <button
+              <HapticBox
                 key={col.key}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => setActiveMobileCol(col.key)}
-                className={`inline-flex min-h-9 flex-shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                  isActive
-                    ? "border-accent/40 bg-accent-light text-accent"
-                    : "border-border bg-surface text-text-secondary"
-                }`}
+                className="relative inline-flex flex-shrink-0"
+                overlayClassName="rounded-full"
+                onTap={() => {
+                  triggerNavFeedback();
+                  setActiveMobileCol(col.key);
+                }}
               >
-                <span>{col.label}</span>
-                <span className="tabular-nums opacity-80">{count}</span>
-              </button>
+                <button
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setActiveMobileCol(col.key)}
+                  className={`inline-flex min-h-9 flex-shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                    isActive
+                      ? "border-accent/40 bg-accent-light text-accent"
+                      : "border-border bg-surface text-text-secondary"
+                  }`}
+                >
+                  <span>{col.label}</span>
+                  <span className="tabular-nums opacity-80">{count}</span>
+                </button>
+              </HapticBox>
             );
           })}
         </div>

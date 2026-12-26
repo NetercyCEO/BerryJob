@@ -13,6 +13,8 @@ import {
 
 import { saveCoverLetter } from "@/actions/jobs";
 import { notifyGeminiUsageUpdated } from "@/components/layout/GeminiUsageBar";
+import { HapticBox } from "@/components/layout/IOSHapticOverlay";
+import { triggerNavFeedback } from "@/lib/feedback";
 
 type Props = {
   jobId: string;
@@ -124,21 +126,30 @@ export function TailorResumeCard({
       </div>
 
       <div className="mt-5 flex flex-wrap gap-3">
-        <button
-          type="button"
+        <HapticBox
+          overlayClassName="rounded-lg"
           disabled={isTailoring}
-          onClick={handleGenerateTailored}
-          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          onTap={() => {
+            triggerNavFeedback();
+            handleGenerateTailored();
+          }}
         >
-          {isTailoring ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Sparkles className="h-4 w-4" />
-          )}
-          {isTailored
-            ? "Regenerate Tailored CV & Letter"
-            : "Tailor Resume & Cover Letter"}
-        </button>
+          <button
+            type="button"
+            disabled={isTailoring}
+            onClick={handleGenerateTailored}
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          >
+            {isTailoring ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="h-4 w-4" />
+            )}
+            {isTailored
+              ? "Regenerate Tailored CV & Letter"
+              : "Tailor Resume & Cover Letter"}
+          </button>
+        </HapticBox>
 
         {isTailored && (
           <a

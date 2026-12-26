@@ -2,9 +2,10 @@
 
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CheckCircle2, Loader2, Lock, Mail } from "lucide-react";
 
+import { HapticBox, IOSHapticOverlay } from "@/components/layout/IOSHapticOverlay";
 import { Logo } from "@/components/layout/Logo";
 import { triggerNavFeedback } from "@/lib/feedback";
 import { createClient } from "@/lib/supabase/client";
@@ -37,6 +38,7 @@ const inputClass =
 
 export function LoginCard({ error, next }: Props) {
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
   const [mode, setMode] = useState<AuthMode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -172,18 +174,24 @@ export function LoginCard({ error, next }: Props) {
                 { key: "magic", label: "Magic link" },
               ] as const
             ).map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => switchMode(tab.key)}
-                className={`rounded-lg py-1.5 text-xs font-medium transition-colors ${
-                  mode === tab.key
-                    ? "bg-surface text-text-primary shadow-card"
-                    : "text-text-secondary hover:text-text-primary"
-                }`}
-              >
-                {tab.label}
-              </button>
+              <div key={tab.key} className="relative">
+                <button
+                  type="button"
+                  onClick={() => switchMode(tab.key)}
+                  className={`w-full rounded-lg py-1.5 text-xs font-medium transition-colors ${
+                    mode === tab.key
+                      ? "bg-surface text-text-primary shadow-card"
+                      : "text-text-secondary hover:text-text-primary"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+                <IOSHapticOverlay
+                  className="rounded-lg"
+                  stopPropagation
+                  onTap={() => switchMode(tab.key)}
+                />
+              </div>
             ))}
           </div>
 
@@ -206,7 +214,7 @@ export function LoginCard({ error, next }: Props) {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form ref={formRef} onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="auth-email"
@@ -256,18 +264,25 @@ export function LoginCard({ error, next }: Props) {
               </div>
             )}
 
-            <button
-              type="submit"
+            <HapticBox
+              className="relative block w-full"
+              overlayClassName="rounded-full"
               disabled={isLoading}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              onTap={() => formRef.current?.requestSubmit()}
             >
-              {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {mode === "signin"
-                ? "Sign in"
-                : mode === "signup"
-                  ? "Create account"
-                  : "Send Magic Link"}
-            </button>
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              >
+                {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+                {mode === "signin"
+                  ? "Sign in"
+                  : mode === "signup"
+                    ? "Create account"
+                    : "Send Magic Link"}
+              </button>
+            </HapticBox>
           </form>
         </div>
       </div>

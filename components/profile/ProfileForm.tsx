@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { ChevronDown, Loader2, Plus, Trash2, X } from "lucide-react";
 
 import { saveProfile, type WorkExperienceEntry } from "@/actions/profile";
+import { HapticBox } from "@/components/layout/IOSHapticOverlay";
 import { triggerNavFeedback, triggerSuccessFeedback } from "@/lib/feedback";
 import type { EducationTrack, Profile } from "@/types";
 
@@ -143,6 +144,7 @@ function TagInput({
 }
 
 export function ProfileForm({ profile }: Props) {
+  const formRef = useRef<HTMLFormElement>(null);
   const [fullName, setFullName] = useState(profile?.full_name ?? "");
   const [phone, setPhone] = useState(profile?.phone ?? "");
   const [location, setLocation] = useState(profile?.location ?? "");
@@ -266,6 +268,7 @@ export function ProfileForm({ profile }: Props) {
 
   return (
     <form
+      ref={formRef}
       onSubmit={handleSubmit}
       className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card"
     >
@@ -343,21 +346,30 @@ export function ProfileForm({ profile }: Props) {
             </div>
           </div>
 
-          <button
-            type="button"
-            aria-pressed={seekingInternship}
-            onClick={() => {
+          <HapticBox
+            className="relative inline-flex w-full sm:w-auto"
+            overlayClassName="rounded-full"
+            onTap={() => {
               triggerNavFeedback();
               setSeekingInternship((prev) => !prev);
             }}
-            className={`inline-flex min-h-10 w-full items-center justify-center rounded-full border px-4 py-2 text-sm font-medium transition-colors sm:w-auto ${
-              seekingInternship
-                ? "border-accent/40 bg-accent-light text-accent"
-                : "border-border bg-surface-secondary text-text-secondary hover:text-text-primary"
-            }`}
           >
-            {seekingInternship ? "✓ " : ""}Looking for an internship (Stage)
-          </button>
+            <button
+              type="button"
+              aria-pressed={seekingInternship}
+              onClick={() => {
+                triggerNavFeedback();
+                setSeekingInternship((prev) => !prev);
+              }}
+              className={`inline-flex min-h-10 w-full items-center justify-center rounded-full border px-4 py-2 text-sm font-medium transition-colors sm:w-auto ${
+                seekingInternship
+                  ? "border-accent/40 bg-accent-light text-accent"
+                  : "border-border bg-surface-secondary text-text-secondary hover:text-text-primary"
+              }`}
+            >
+              {seekingInternship ? "✓ " : ""}Looking for an internship (Stage)
+            </button>
+          </HapticBox>
 
           <div className="grid grid-cols-1 gap-4">
             <TagInput
@@ -782,14 +794,24 @@ export function ProfileForm({ profile }: Props) {
       </div>
 
       <div className="flex flex-col gap-3 border-t border-border bg-surface-secondary px-5 py-4 sm:px-6">
-        <button
-          type="submit"
+        <HapticBox
+          className="relative block w-full"
+          overlayClassName="rounded-full"
           disabled={isPending}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          onTap={() => {
+            triggerNavFeedback();
+            formRef.current?.requestSubmit();
+          }}
         >
-          {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-          Save Profile
-        </button>
+          <button
+            type="submit"
+            disabled={isPending}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          >
+            {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+            Save Profile
+          </button>
+        </HapticBox>
         {error && <p className="text-center text-sm text-error">{error}</p>}
         {success && (
           <p className="text-center text-sm text-success">

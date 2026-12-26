@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 
+import { HapticBox } from "@/components/layout/IOSHapticOverlay";
 import { triggerNavFeedback } from "@/lib/feedback";
 
 export type MatchFilter = "all" | "high" | "low";
@@ -62,76 +63,120 @@ export function JobFilters({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            aria-pressed={isAllActive}
-            onClick={() => {
+          <HapticBox
+            overlayClassName="rounded-full"
+            onTap={() => {
               triggerNavFeedback();
               onMatchFilterChange("all");
               onInternshipFilterChange("all");
               onMboFilterChange("all");
             }}
-            className={pillClass(isAllActive)}
           >
-            All
-          </button>
+            <button
+              type="button"
+              aria-pressed={isAllActive}
+              onClick={() => {
+                triggerNavFeedback();
+                onMatchFilterChange("all");
+                onInternshipFilterChange("all");
+                onMboFilterChange("all");
+              }}
+              className={pillClass(isAllActive)}
+            >
+              All
+            </button>
+          </HapticBox>
 
-          <button
-            type="button"
-            aria-pressed={matchFilter === "high"}
-            onClick={() => {
+          <HapticBox
+            overlayClassName="rounded-full"
+            onTap={() => {
               triggerNavFeedback();
               onMatchFilterChange(matchFilter === "high" ? "all" : "high");
             }}
-            className={pillClass(matchFilter === "high")}
           >
-            Best Matches (70%+)
-          </button>
+            <button
+              type="button"
+              aria-pressed={matchFilter === "high"}
+              onClick={() => {
+                triggerNavFeedback();
+                onMatchFilterChange(matchFilter === "high" ? "all" : "high");
+              }}
+              className={pillClass(matchFilter === "high")}
+            >
+              Best Matches (70%+)
+            </button>
+          </HapticBox>
 
-          <button
-            type="button"
-            aria-pressed={internshipFilter === "internship"}
-            onClick={() => {
+          <HapticBox
+            overlayClassName="rounded-full"
+            onTap={() => {
               triggerNavFeedback();
               onInternshipFilterChange(
                 internshipFilter === "internship" ? "all" : "internship",
               );
             }}
-            className={pillClass(internshipFilter === "internship")}
           >
-            Internships
-          </button>
+            <button
+              type="button"
+              aria-pressed={internshipFilter === "internship"}
+              onClick={() => {
+                triggerNavFeedback();
+                onInternshipFilterChange(
+                  internshipFilter === "internship" ? "all" : "internship",
+                );
+              }}
+              className={pillClass(internshipFilter === "internship")}
+            >
+              Internships
+            </button>
+          </HapticBox>
 
-          <button
-            type="button"
-            aria-pressed={mboFilter === "yes"}
-            onClick={() => {
+          <HapticBox
+            overlayClassName="rounded-full"
+            onTap={() => {
               triggerNavFeedback();
               onMboFilterChange(mboFilter === "yes" ? "all" : "yes");
             }}
-            className={pillClass(mboFilter === "yes")}
           >
-            Accepts MBO
-          </button>
+            <button
+              type="button"
+              aria-pressed={mboFilter === "yes"}
+              onClick={() => {
+                triggerNavFeedback();
+                onMboFilterChange(mboFilter === "yes" ? "all" : "yes");
+              }}
+              className={pillClass(mboFilter === "yes")}
+            >
+              Accepts MBO
+            </button>
+          </HapticBox>
         </div>
 
-        <button
-          type="button"
-          aria-expanded={isOpen}
-          onClick={() => {
+        <HapticBox
+          overlayClassName="rounded-full"
+          onTap={() => {
             triggerNavFeedback();
             setIsOpen((prev) => !prev);
           }}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary"
         >
-          <SlidersHorizontal className="h-3.5 w-3.5" />
-          More filters
-          {advancedCount > 0 && (
-            <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-accent-foreground">
-              {advancedCount}
-            </span>
-          )}
-        </button>
+          <button
+            type="button"
+            aria-expanded={isOpen}
+            onClick={() => {
+              triggerNavFeedback();
+              setIsOpen((prev) => !prev);
+            }}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            More filters
+            {advancedCount > 0 && (
+              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-accent-foreground">
+                {advancedCount}
+              </span>
+            )}
+          </button>
+        </HapticBox>
       </div>
 
       {isOpen && (

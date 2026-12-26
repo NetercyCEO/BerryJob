@@ -5,6 +5,8 @@ import { useState, useTransition } from "react";
 import { CheckCircle2, ExternalLink, Loader2, Search } from "lucide-react";
 
 import { updateApplicationStatus } from "@/actions/jobs";
+import { HapticBox } from "@/components/layout/IOSHapticOverlay";
+import { triggerNavFeedback } from "@/lib/feedback";
 import type { ApplicationStatus } from "@/types";
 
 type Props = {
@@ -75,17 +77,27 @@ export function ApplyOptionsCard({
       </div>
 
       <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-        <a
-          href={directGoogleHref}
-          target="_blank"
-          rel="noreferrer"
-          onClick={() => setClickedApply(true)}
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90"
+        <HapticBox
+          className="relative flex flex-1"
+          overlayClassName="rounded-lg"
+          onTap={() => {
+            triggerNavFeedback();
+            setClickedApply(true);
+            window.open(directGoogleHref, "_blank", "noopener,noreferrer");
+          }}
         >
-          <Search className="h-4 w-4" />
-          Search &amp; Apply on Google ({company})
-          <ExternalLink className="h-3.5 w-3.5 opacity-90" />
-        </a>
+          <a
+            href={directGoogleHref}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => setClickedApply(true)}
+            className="inline-flex min-h-11 w-full flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90"
+          >
+            <Search className="h-4 w-4" />
+            Search &amp; Apply on Google ({company})
+            <ExternalLink className="h-3.5 w-3.5 opacity-90" />
+          </a>
+        </HapticBox>
 
         {applyUrl && (
           <a
@@ -141,19 +153,28 @@ export function ApplyOptionsCard({
             <p className="text-xs font-medium text-text-primary">
               Submitted your application?
             </p>
-            <button
-              type="button"
+            <HapticBox
+              overlayClassName="rounded-lg"
               disabled={isPending}
-              onClick={handleMarkApplied}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-xs font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              onTap={() => {
+                triggerNavFeedback();
+                handleMarkApplied();
+              }}
             >
-              {isPending ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <CheckCircle2 className="h-3.5 w-3.5" />
-              )}
-              Mark as Applied
-            </button>
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={handleMarkApplied}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-xs font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              >
+                {isPending ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                )}
+                Mark as Applied
+              </button>
+            </HapticBox>
           </div>
         )}
       </div>
