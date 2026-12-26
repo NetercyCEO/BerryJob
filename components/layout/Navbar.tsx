@@ -152,9 +152,9 @@ export function Navbar({ isAuthenticated = false }: Props) {
       {isAuthenticated && (
         <nav
           aria-label="Mobile navigation"
-          className="glass-nav fixed inset-x-0 bottom-0 z-40 border-t border-border pb-[env(safe-area-inset-bottom)] md:hidden"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
         >
-          <div className="grid grid-cols-4 px-2 py-1">
+          <div className="glass-dock pointer-events-auto mx-auto grid max-w-[380px] grid-cols-4 gap-1 rounded-full border border-border/90 p-1.5">
             {navigationItems.map((item) => {
               const Icon = item.icon;
               const isActive =
@@ -167,21 +167,17 @@ export function Navbar({ isAuthenticated = false }: Props) {
                   <Link
                     href={item.href}
                     className={[
-                      "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium transition-colors",
-                      isActive ? "text-accent" : "text-text-secondary",
+                      "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[10px] font-medium transition-all duration-200",
+                      isActive
+                        ? "bg-accent-light text-accent"
+                        : "text-text-secondary hover:text-text-primary",
                     ].join(" ")}
                   >
-                    <span
-                      className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
-                        isActive ? "bg-accent-light" : ""
-                      }`}
-                    >
-                      <Icon className="h-[18px] w-[18px]" />
-                    </span>
+                    <Icon className="h-[18px] w-[18px]" />
                     <span>{item.label}</span>
                   </Link>
                   <IOSHapticOverlay
-                    className="rounded-xl"
+                    className="rounded-full"
                     stopPropagation
                     onTap={() => {
                       triggerNavFeedback();
